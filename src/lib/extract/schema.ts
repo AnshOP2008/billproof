@@ -4,55 +4,71 @@
  * does arithmetic or reformats a number: code parses them with parseAmount.
  */
 import { z } from "zod";
+import { CATEGORIES } from "../receipt/types";
 
+/**
+ * Size limits are checked after the reply arrives rather than sent to the model: Gemini rejects
+ * schemas whose length constraints make its constrained decoder too large.
+ */
 const MAX_TEXT = 120;
-const MAX_PRINTED = 40;
 const MAX_LINE_ITEMS = 60;
 
 export const legibilitySchema = z
   .enum(["clear", "partial", "unreadable"])
   .describe("How clearly the value can be seen on the image");
 
-const textField = (description: string, maxLength: number) =>
-  z.object({
-    text: z.string().max(maxLength).nullable().describe(description),
-    legibility: legibilitySchema,
-  });
+const textField = (description: string) =>
+  z.object({ text: z.string().nullable().describe(description), legibility: legibilitySchema });
 
 const printedAmount = z
   .string()
-  .max(MAX_PRINTED)
   .nullable()
   .describe("The amount exactly as printed, digits and separators only, no symbol; null if absent");
 
 export const lineItemSchema = z.object({
-  description: z.string().max(MAX_TEXT),
-  quantity: z.string().max(MAX_PRINTED).nullable(),
+  description: z.string(),
+  quantity: z.string().nullable(),
   unitPrice: printedAmount,
   amount: printedAmount,
 });
 
-export const extractionSchema = z.object({
-  isReceipt: z.boolean().describe("False if the image is not a receipt, invoice or order summary"),
-  merchant: textField("Business name as printed", MAX_TEXT),
-  date: textField("Purchase date as YYYY-MM-DD; null if not printed", MAX_PRINTED),
-  printedDate: z.string().max(MAX_PRINTED).nullable().describe("The date exactly as printed"),
-  currency: textField("ISO 4217 code such as INR, EUR, JPY or USD", 3),
-  total: textField("Grand total exactly as printed, no symbol", MAX_PRINTED),
-  tax: textField("Total tax (VAT, GST, MwSt, 消費税) exactly as printed", MAX_PRINTED),
-  subtotal: printedAmount,
-  tip: printedAmount,
-  discount: printedAmount,
-  category: textField(
-    "One of: travel, local_transport, lodging, meals, entertainment, office, other",
-    20,
-  ),
-  language: z.string().max(20).nullable().describe("Main language of the receipt, e.g. German"),
-  lineItems: z.array(lineItemSchema).max(MAX_LINE_ITEMS),
-});
+export const extractionSchema = z
+  .object({
+    isReceipt: z.boolean().describe("False if the image is not a receipt, invoice or order"),
+    merchant: textField("Business name as printed"),
+    date: textField("Purchase date as YYYY-MM-DD; null if not printed"),
+    printedDate: z.string().nullable().describe("The date exactly as printed"),
+    currency: textField("ISO 4217 code such as INR, EUR, JPY or USD"),
+    total: textField("Grand total exactly as printed, no symbol"),
+    tax: textField("Total tax (VAT, GST, MwSt, 消費税) exactly as printed"),
+    subtotal: printedAmount,
+    tip: printedAmount,
+    discount: printedAmount,
+    category: z.object({
+      text: z.enum(CATEGORIES).nullable().describe("What was bought"),
+      legibility: legibilitySchema,
+    }),
+    language: z.string().nullable().describe("Main language of the receipt, e.g. German"),
+    lineItems: z.array(lineItemSchema),
+  })
+  .refine((reply) => reply.lineItems.length <= MAX_LINE_ITEMS, "Too many line items")
+  .refine((reply) => longestText(reply) <= MAX_TEXT, "A text value is implausibly long");
+
+function longestText(value: unknown): number {
+  if (typeof value === "string") {
+    return value.length;
+  }
+  if (Array.isArray(value)) {
+    return Math.max(0, ...value.map(longestText));
+  }
+  if (typeof value === "object" && value !== null) {
+    return Math.max(0, ...Object.values(value).map(longestText));
+  }
+  return 0;
+}
 
 export type Extraction = z.infer<typeof extractionSchema>;
-export type ExtractedTextField = Extraction["merchant"];
+export type ExtractedTextField = Extraction["merchant"] | Extraction["category"];
 
 export const EXTRACTION_INSTRUCTIONS = [
   "You read one receipt image and return its fields as JSON.",

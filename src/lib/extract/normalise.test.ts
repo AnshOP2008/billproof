@@ -28,9 +28,14 @@ describe("structured extraction (must-have 2)", () => {
     expect(read.language).toBe("German");
   });
 
-  it("rejects a reply that breaks the schema", () => {
-    const broken = { ...germanReceipt(), total: { text: 23.8, legibility: "clear" } };
-    expect(extractionSchema.safeParse(broken).success).toBe(false);
+  it("rejects a reply that breaks the schema, an unknown category or an implausible size", () => {
+    const parse = (overrides: object) =>
+      extractionSchema.safeParse({ ...germanReceipt(), ...overrides }).success;
+    expect(parse({ total: { text: 23.8, legibility: "clear" } })).toBe(false);
+    expect(parse({ category: { text: "snacks", legibility: "clear" } })).toBe(false);
+    expect(parse({ merchant: { text: "x".repeat(121), legibility: "clear" } })).toBe(false);
+    const item = { description: "Tee", quantity: null, unitPrice: null, amount: "1" };
+    expect(parse({ lineItems: Array.from({ length: 61 }, () => item) })).toBe(false);
   });
 
   it("keeps an unreadable total empty instead of guessing (guardrail: never invent a number)", () => {
@@ -49,11 +54,10 @@ describe("structured extraction (must-have 2)", () => {
         currency: { text: "EURO", legibility: "clear" },
         total: { text: "abc", legibility: "clear" },
         merchant: { text: "1234", legibility: "partial" },
-        category: { text: "snacks", legibility: "clear" },
       }),
       TODAY,
     );
-    for (const field of ["date", "currency", "total", "merchant", "category"] as const) {
+    for (const field of ["date", "currency", "total", "merchant"] as const) {
       expect(read.fields[field].formatValid).toBe(false);
     }
     expect(read.fields.total.value).toBe("abc");

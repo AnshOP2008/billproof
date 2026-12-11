@@ -5,8 +5,8 @@
  */
 import { errorMessage, isRecord } from "../shared/guards";
 
-export interface ProviderAttempt<T> {
-  readonly name: string;
+export interface ProviderAttempt<T, Name extends string = string> {
+  readonly name: Name;
   readonly run: (signal: AbortSignal) => Promise<T>;
 }
 
@@ -15,19 +15,19 @@ export interface ProviderFailure {
   readonly reason: string;
 }
 
-export type ChainResult<T> =
+export type ChainResult<T, Name extends string = string> =
   | {
       readonly ok: true;
       readonly value: T;
-      readonly provider: string;
+      readonly provider: Name;
       readonly failures: readonly ProviderFailure[];
     }
   | { readonly ok: false; readonly failures: readonly ProviderFailure[] };
 
-export async function runWithFallback<T>(
-  attempts: readonly ProviderAttempt<T>[],
+export async function runWithFallback<T, Name extends string>(
+  attempts: readonly ProviderAttempt<T, Name>[],
   timeoutMs: number,
-): Promise<ChainResult<T>> {
+): Promise<ChainResult<T, Name>> {
   const failures: ProviderFailure[] = [];
   for (const attempt of attempts) {
     const controller = new AbortController();
