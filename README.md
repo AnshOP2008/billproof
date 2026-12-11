@@ -24,7 +24,7 @@ checked expense report that adds up. The AI reads; code verifies every number.
 | Lint at zero warnings: complexity ≤ 20, cognitive complexity ≤ 15, depth ≤ 4, ≤ 6 params, no `!`, no `as` casts | [`eslint.config.mjs`](eslint.config.mjs), `npm run lint`                               |
 | Full jsx-a11y strict set and SonarJS recommended rules                                                          | [`eslint.config.mjs`](eslint.config.mjs)                                               |
 | Prettier at 100 columns, LF line endings                                                                        | [`.prettierrc.json`](.prettierrc.json), [`.gitattributes`](.gitattributes)             |
-| ≥ 90 % coverage on `src/lib` or the build fails                                                                 | [`vitest.config.ts`](vitest.config.ts)                                                 |
+| ≥ 90 % coverage on `src/lib` or the build fails                                                                 | [`vitest.config.mts`](vitest.config.ts)                                                |
 | Axe at 0 violations at 390 px and 1280 px                                                                       | [`e2e/home.spec.ts`](e2e/home.spec.ts), [`playwright.config.ts`](playwright.config.ts) |
 | Security headers and CSP, checked by a unit test                                                                | [`src/lib/security/headers.ts`](src/lib/security/headers.ts)                           |
 
