@@ -7,6 +7,7 @@ import type { ReceiptRecord } from "@/lib/pipeline/record";
 import { CurrencyPicker } from "./currency-picker";
 import { DropZone } from "./drop-zone";
 import { ReceiptCard } from "./receipt-card";
+import { SpendCharts } from "./spend-charts";
 import { TotalsPanel } from "./totals-panel";
 import { useLiveReport } from "./use-report";
 
@@ -54,6 +55,7 @@ export function Workspace() {
               <TotalsPanel totals={report.totals} rows={report.rows} titles={titles} />
               <ExportButtons report={report} titles={titles} sharing={sharing} />
             </div>
+            <SpendCharts totals={report.totals} />
             <AskPanel rows={report.rows} currency={currency} paidBy={paidBy} titles={titles} />
           </div>
         </div>
