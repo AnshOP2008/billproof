@@ -1,0 +1,53 @@
+"use client";
+/** The whole review screen: add receipts, watch the agent work, fix what it flags, see totals. */
+import { receiptStage } from "@/lib/pipeline/progress";
+import type { ReceiptRecord } from "@/lib/pipeline/record";
+import { CurrencyPicker } from "./currency-picker";
+import { DropZone } from "./drop-zone";
+import { ReceiptCard } from "./receipt-card";
+import { TotalsPanel } from "./totals-panel";
+import { useLiveReport } from "./use-report";
+
+function titleOf(record: ReceiptRecord): string {
+  return record.page === null ? record.fileName : `${record.fileName}, page ${record.page}`;
+}
+
+export function Workspace() {
+  const { loaded, records, currency, report, progress } = useLiveReport();
+  const rows = new Map(report.rows.map((row) => [row.id, row]));
+  const titles = new Map(records.map((record) => [record.id, titleOf(record)]));
+
+  return (
+    <div className="mt-8 space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <CurrencyPicker value={currency} />
+        <p role="status" className="text-sm font-medium">
+          {progress.busy ? `Agent working: ${progress.done} of ${progress.total} done` : ""}
+        </p>
+      </div>
+      <DropZone reportCurrency={currency} />
+      {loaded && records.length > 0 ? (
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+          <section aria-labelledby="receipts-heading" className="space-y-4">
+            <h2 id="receipts-heading" className="text-lg font-semibold">
+              Receipts ({records.length})
+            </h2>
+            {records.map((record) => (
+              <ReceiptCard
+                key={record.id}
+                record={record}
+                row={rows.get(record.id)}
+                issues={report.issues.get(record.id) ?? []}
+                reportCurrency={currency}
+                canRetry={receiptStage(record) === "stopped"}
+              />
+            ))}
+          </section>
+          <div className="lg:sticky lg:top-4 lg:self-start">
+            <TotalsPanel totals={report.totals} rows={report.rows} titles={titles} />
+          </div>
+        </div>
+      ) : null}
+    </div>
+  );
+}

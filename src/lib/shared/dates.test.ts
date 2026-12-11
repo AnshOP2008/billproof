@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { daysBetween, isIsoDate, weekStart } from "./dates";
+import { daysBetween, isIsoDate, localIsoDate, weekStart } from "./dates";
 
 describe("dates", () => {
   it("accepts real calendar dates only", () => {
@@ -20,5 +20,10 @@ describe("dates", () => {
     expect(weekStart("2026-03-09")).toBe("2026-03-09");
     expect(weekStart("2026-03-15")).toBe("2026-03-09");
     expect(weekStart("2026-03-16")).toBe("2026-03-16");
+  });
+
+  it("gives the device's own calendar date, zero-padded", () => {
+    expect(localIsoDate(new Date(2026, 0, 5, 0, 30))).toBe("2026-01-05");
+    expect(localIsoDate(new Date(2026, 11, 31, 23, 59))).toBe("2026-12-31");
   });
 });

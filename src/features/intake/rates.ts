@@ -10,15 +10,26 @@ export interface RateRequestKey {
   readonly date: string;
 }
 
+/** A failed fetch is not retried for a minute, so an offline report does not keep asking. */
+const RETRY_AFTER_MS = 60_000;
+const recentFailures = new Map<string, { at: number; error: string }>();
+
 export async function ensureRate(request: RateRequestKey): Promise<Result<RateQuote>> {
   const key = rateKey(request.base, request.quote, request.date);
   const stored = await db.rates.get(key);
   if (stored !== undefined) {
     return { ok: true, value: stored.quote };
   }
+  const failed = recentFailures.get(key);
+  if (failed !== undefined && Date.now() - failed.at < RETRY_AFTER_MS) {
+    return { ok: false, error: failed.error };
+  }
   const result = await fetchRate(request);
   if (result.ok) {
+    recentFailures.delete(key);
     await db.rates.put({ key, quote: result.value });
+  } else {
+    recentFailures.set(key, { at: Date.now(), error: result.error });
   }
   return result;
 }

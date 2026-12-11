@@ -5,7 +5,7 @@
  */
 import { validCategory } from "../extract/normalise";
 import type { RateQuote } from "../fx/frankfurter";
-import { convertAmount } from "../money/money";
+import { convertAmount, toMoneyString } from "../money/money";
 import { isCountedInTotals } from "../receipt/confidence";
 import { findDuplicates, type DuplicateMatch } from "../receipt/duplicates";
 import type { ReviewedField } from "../receipt/types";
@@ -92,7 +92,7 @@ function toRow(
     convertedTotal:
       total === null || rate === null
         ? null
-        : convertAmount(total, rate.rate, reportCurrency).toString(),
+        : toMoneyString(convertAmount(total, rate.rate, reportCurrency), reportCurrency),
     counted: trusted && !heldAsDuplicate,
     flags: issues.map((issue) => issue.message),
     ...(heldAsDuplicate && trusted ? { exclusionReason: duplicate.reason } : {}),

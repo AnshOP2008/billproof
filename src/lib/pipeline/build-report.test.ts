@@ -28,7 +28,7 @@ describe("conversion at each receipt's own date (must-have 3)", () => {
       originalTotal: "23.8",
       rate: "90.5",
       rateDate: "2026-03-06",
-      convertedTotal: "2153.9",
+      convertedTotal: "2153.90",
       counted: true,
     });
     expect(report.totals.grandTotal).toBe("2153.90");
@@ -106,14 +106,23 @@ describe("judge test 3: the same receipt twice gives a duplicate warning", () =>
       "INR",
     );
     expect(report.issues.get("a")?.some((issue) => issue.relatedId === "a2")).toBe(true);
-    expect(report.issues.get("a2")?.some((issue) => issue.relatedId === "a")).toBe(true);
+    expect(report.issues.get("a2")).toContainEqual({
+      kind: "duplicate",
+      message:
+        "Possible duplicate: The same file was uploaded twice. Left out of the total until you choose.",
+      relatedId: "a",
+      heldOut: true,
+    });
     expect(report.totals.countedRows).toBe(1);
     expect(report.totals.excludedRows[0]?.reason).toBe("The same file was uploaded twice");
   });
 
   it("counts both when a person says they are different receipts", () => {
     const kept = readRecord("b", {}, { sha256: "a".padEnd(64, "0"), keepDespiteDuplicate: true });
-    expect(buildReport([readRecord("a"), kept], RATES, "INR").totals.countedRows).toBe(2);
+    const report = buildReport([readRecord("a"), kept], RATES, "INR");
+    expect(report.totals.countedRows).toBe(2);
+    expect(report.issues.get("b")?.[0]?.message).toMatch(/You kept both\.$/);
+    expect(report.issues.get("a")?.[0]?.message).toMatch(/This copy is counted\.$/);
   });
 });
 
@@ -121,7 +130,7 @@ describe("judge test 4: correcting a field by hand updates the report and totals
   it("uses the corrected total at once", () => {
     const corrected = withCorrection(readRecord("a"), "total", "100");
     const report = buildReport([corrected], RATES, "INR");
-    expect(report.rows[0]?.convertedTotal).toBe("9050");
+    expect(report.rows[0]?.convertedTotal).toBe("9050.00");
     expect(effectiveField(corrected, "total")).toMatchObject({
       level: "high",
       source: "corrected",

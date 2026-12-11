@@ -12,6 +12,14 @@ export const ACCEPTED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"] as
 export const PROVIDER_NAMES = ["gemini", "groq", "cloudflare", "openrouter"] as const;
 export type ProviderName = (typeof PROVIDER_NAMES)[number];
 
+/** How each provider's model is named to people, in step logs and exports. */
+export const PROVIDER_LABELS: Readonly<Record<ProviderName, string>> = {
+  gemini: "Gemini 3.1 Flash-Lite",
+  groq: "Qwen 3.8 on Groq",
+  cloudflare: "Qwen 3.8 on Cloudflare",
+  openrouter: "Gemma 4 on OpenRouter",
+};
+
 const fieldsSchema = z.object({
   sha256: z.string().regex(/^[0-9a-f]{64}$/, "sha256 must be 64 lowercase hex characters"),
   pass: z.enum(["first", "second"]).default("first"),

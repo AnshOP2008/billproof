@@ -2,21 +2,38 @@
  * The agent for one receipt: each step is logged on the record as it runs, so the review table
  * can show exactly what happened (read by which model, what the checks found, which rate).
  */
+import { PROVIDER_LABELS } from "@/lib/extract/api";
 import { normaliseExtraction, type ReadReceipt } from "@/lib/extract/normalise";
 import { describeRateDate } from "@/lib/fx/frankfurter";
 import { checkedValue, withStep, type ReceiptRecord, type StepLog } from "@/lib/pipeline/record";
+import { localIsoDate } from "@/lib/shared/dates";
 import { needsSecondRead, verifyReading, type Verification } from "@/lib/pipeline/verify";
 import { db } from "./db";
 import { requestExtraction } from "./extract-client";
 import { readTextWithOcr } from "./ocr";
 import { ensureRate } from "./rates";
 
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => localIsoDate(new Date());
 
+/**
+ * Saves the agent's own fields and the step onto the latest stored record, so a correction the
+ * person makes while the agent is still working is kept.
+ */
 async function save(record: ReceiptRecord, step: StepLog): Promise<ReceiptRecord> {
-  const next = withStep(record, step);
-  await db.receipts.put(next);
-  return next;
+  return db.transaction("rw", db.receipts, async () => {
+    const latest = (await db.receipts.get(record.id)) ?? record;
+    const next = withStep(
+      {
+        ...latest,
+        read: record.read,
+        provider: record.provider,
+        verification: record.verification,
+      },
+      step,
+    );
+    await db.receipts.put(next);
+    return next;
+  });
 }
 
 export async function runReceipt(id: string, reportCurrency: string): Promise<void> {
@@ -60,7 +77,7 @@ async function readStep(
   const read = normaliseExtraction(response.extraction, today());
   const fallbacks =
     response.failures.length > 0 ? ` after ${response.failures.length} fallback(s)` : "";
-  const detail = `Read by ${response.provider}${response.cached ? " (cached)" : ""}${fallbacks}`;
+  const detail = `Read by ${PROVIDER_LABELS[response.provider]}${response.cached ? " (cached)" : ""}${fallbacks}`;
   const next = { ...running, read, provider: response.provider };
   return { record: await save(next, { id: "read", status: "done", detail }), read };
 }
@@ -84,7 +101,7 @@ async function verifyStep(record: ReceiptRecord, read: ReadReceipt, image: Blob)
     if (second.ok) {
       const secondRead = normaliseExtraction(second.extraction, today());
       verification = verifyReading({ read, ocrText, secondRead });
-      secondNote = `; second read by ${second.provider}`;
+      secondNote = `; second read by ${PROVIDER_LABELS[second.provider]}`;
     }
   }
   const detail = `${summarise(verification, ocrText !== null)}${secondNote}`;

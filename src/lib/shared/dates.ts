@@ -26,3 +26,9 @@ export function weekStart(isoDate: string): string {
   const daysSinceMonday = (date.getUTCDay() + 6) % 7;
   return new Date(date.getTime() - daysSinceMonday * MS_PER_DAY).toISOString().slice(0, 10);
 }
+
+/** The calendar date on this device, not in UTC: a receipt from 1 a.m. in India is not yesterday. */
+export function localIsoDate(now: Date): string {
+  const pad = (value: number) => String(value).padStart(2, "0");
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+}

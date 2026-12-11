@@ -1,0 +1,140 @@
+"use client";
+/**
+ * One receipt under review: the image, every field with its confidence, the problems found and
+ * what the agent did. Anything not trusted is said plainly, with the action that fixes it.
+ */
+import type { Issue } from "@/lib/pipeline/issues";
+import { effectiveField, type ReceiptRecord } from "@/lib/pipeline/record";
+import { REVIEWED_FIELDS } from "@/lib/receipt/types";
+import type { ReportRow } from "@/lib/report/totals";
+import { keepDespiteDuplicate, removeReceipt, retryReceipt } from "./actions";
+import { FieldRow } from "./field-row";
+import { ReceiptImage } from "./receipt-image";
+import { StepList } from "./step-list";
+
+interface ReceiptCardProps {
+  readonly record: ReceiptRecord;
+  readonly row: ReportRow | undefined;
+  readonly issues: readonly Issue[];
+  readonly reportCurrency: string;
+  readonly canRetry: boolean;
+}
+
+export function ReceiptCard({ record, row, issues, reportCurrency, canRetry }: ReceiptCardProps) {
+  const title = record.page === null ? record.fileName : `${record.fileName}, page ${record.page}`;
+  const headingId = `receipt-${record.id}`;
+  return (
+    <article
+      id={headingId}
+      aria-labelledby={`${headingId}-title`}
+      className="rounded-xl border border-neutral-300 p-4 dark:border-neutral-700"
+    >
+      <header className="flex flex-wrap items-start justify-between gap-2">
+        <h3 id={`${headingId}-title`} className="font-semibold break-all">
+          {title}
+        </h3>
+        <CountedBadge row={row} reportCurrency={reportCurrency} />
+      </header>
+      <div className="mt-3 grid gap-4 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+        <div className="space-y-3">
+          <ReceiptImage id={record.id} label={title} />
+          <StepList steps={record.steps} />
+        </div>
+        <div className="space-y-3">
+          <IssueList issues={issues} recordId={record.id} />
+          <div className="grid gap-2 2xl:grid-cols-2">
+            {REVIEWED_FIELDS.map((field) => (
+              <FieldRow
+                key={field}
+                receiptId={record.id}
+                field={field}
+                effective={effectiveField(record, field)}
+              />
+            ))}
+          </div>
+          <div className="flex flex-wrap gap-3 text-sm">
+            {canRetry ? (
+              <button
+                type="button"
+                onClick={() => void retryReceipt(record.id, reportCurrency)}
+                className="rounded-md border border-neutral-500 px-3 py-1.5 font-medium"
+              >
+                Read again
+              </button>
+            ) : null}
+            <button
+              type="button"
+              onClick={() => void removeReceipt(record.id)}
+              className="rounded-md border border-neutral-500 px-3 py-1.5 font-medium"
+            >
+              Remove receipt
+            </button>
+          </div>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+function CountedBadge({
+  row,
+  reportCurrency,
+}: {
+  row: ReportRow | undefined;
+  reportCurrency: string;
+}) {
+  if (row?.counted === true && row.convertedTotal !== null) {
+    return (
+      <p className="rounded-full bg-green-100 px-3 py-1 text-sm font-semibold text-green-900 dark:bg-green-900 dark:text-green-50">
+        Counted: {row.convertedTotal} {reportCurrency}
+      </p>
+    );
+  }
+  return (
+    <p className="rounded-full bg-amber-100 px-3 py-1 text-sm font-semibold text-amber-900 dark:bg-amber-900 dark:text-amber-50">
+      Not in the total yet
+    </p>
+  );
+}
+
+interface IssueListProps {
+  readonly issues: readonly Issue[];
+  readonly recordId: string;
+}
+
+function IssueList({ issues, recordId }: IssueListProps) {
+  if (issues.length === 0) {
+    return (
+      <p className="text-sm font-medium text-green-800 dark:text-green-300">No problems found.</p>
+    );
+  }
+  return (
+    <ul className="space-y-1 text-sm" aria-label="Problems found">
+      {issues.map((issue) => (
+        <li
+          key={`${issue.kind}-${issue.field ?? issue.relatedId ?? ""}`}
+          className="flex flex-wrap gap-2"
+        >
+          <span>
+            <span aria-hidden="true">⚠ </span>
+            {issue.message}
+          </span>
+          {issue.kind === "duplicate" && issue.relatedId !== undefined ? (
+            <a href={`#receipt-${issue.relatedId}`} className="underline underline-offset-2">
+              See the other receipt
+            </a>
+          ) : null}
+          {issue.heldOut === true ? (
+            <button
+              type="button"
+              onClick={() => void keepDespiteDuplicate(recordId)}
+              className="font-medium underline underline-offset-2"
+            >
+              Not a duplicate: keep both
+            </button>
+          ) : null}
+        </li>
+      ))}
+    </ul>
+  );
+}

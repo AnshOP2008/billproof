@@ -24,6 +24,8 @@ export interface Issue {
   readonly field?: ReviewedField;
   /** The other receipt, for a duplicate. */
   readonly relatedId?: string;
+  /** True on the later copy of a duplicate while it is left out of the totals. */
+  readonly heldOut?: boolean;
 }
 
 export const FIELD_LABELS: Record<ReviewedField, string> = {
@@ -110,11 +112,23 @@ function totalsIssue(record: ReceiptRecord): Issue[] {
 function duplicateIssues(record: ReceiptRecord, duplicates: readonly DuplicateMatch[]): Issue[] {
   return duplicates
     .filter((match) => match.firstId === record.id || match.secondId === record.id)
-    .map((match) => ({
-      kind: "duplicate",
-      message: `Possible duplicate: ${match.reason}`,
-      relatedId: match.firstId === record.id ? match.secondId : match.firstId,
-    }));
+    .map((match) => {
+      const isLater = match.secondId === record.id;
+      const heldOut = isLater && !record.keepDespiteDuplicate;
+      return {
+        kind: "duplicate",
+        message: `Possible duplicate: ${match.reason}. ${duplicateNote(isLater, heldOut)}`,
+        relatedId: isLater ? match.firstId : match.secondId,
+        heldOut,
+      };
+    });
+}
+
+function duplicateNote(isLater: boolean, heldOut: boolean): string {
+  if (!isLater) {
+    return "This copy is counted.";
+  }
+  return heldOut ? "Left out of the total until you choose." : "You kept both.";
 }
 
 function rateIssue(record: ReceiptRecord, hasRate: boolean): Issue[] {
