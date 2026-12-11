@@ -1,0 +1,98 @@
+import { describe, expect, it } from "vitest";
+import { evaluatePolicies, mentionsAny, type PolicyReceipt } from "./evaluate";
+import { ALCOHOL_KEYWORDS, policySchema, type PolicyRule } from "./rules";
+
+const mealLimit: PolicyRule = {
+  kind: "category_limit",
+  id: "meal-limit",
+  label: "Meals max ₹800 per person",
+  category: "meals",
+  maxAmount: "800",
+  per: "person",
+};
+const noAlcohol: PolicyRule = {
+  kind: "forbidden_items",
+  id: "no-alcohol",
+  label: "No alcohol",
+  keywords: [...ALCOHOL_KEYWORDS],
+};
+
+const dinner: PolicyReceipt = {
+  id: "r1",
+  category: "meals",
+  convertedTotal: "4000.00",
+  headcount: 4,
+  lineItems: [
+    { description: "Schnitzel", amount: "18.50" },
+    { description: "Weizen 0,5l", amount: "5.20" },
+  ],
+};
+
+describe("spending policies (bonus: user-set policies)", () => {
+  it("flags a meal over the per-person limit and says by how much", () => {
+    const violations = evaluatePolicies([mealLimit], [dinner], "INR");
+    expect(violations).toEqual([
+      {
+        ruleId: "meal-limit",
+        receiptId: "r1",
+        message: "Meals max ₹800 per person: 1000.00 INR per person, 200.00 over the limit",
+      },
+    ]);
+  });
+
+  it("passes a meal within the limit, other categories, and unconfirmed totals", () => {
+    const cheap = { ...dinner, convertedTotal: "3000.00" };
+    const taxi = { ...dinner, category: "local_transport" as const };
+    const unknown = { ...dinner, convertedTotal: null };
+    expect(evaluatePolicies([mealLimit], [cheap, taxi, unknown], "INR")).toEqual([]);
+  });
+
+  it("applies a per-receipt limit to the whole receipt", () => {
+    const perReceipt = { ...mealLimit, per: "receipt" as const, maxAmount: "3500" };
+    expect(evaluatePolicies([perReceipt], [dinner], "INR")[0]?.message).toContain(
+      "4000.00 INR, 500.00 over",
+    );
+  });
+
+  it("finds alcohol on German and Japanese receipts, naming the line", () => {
+    const tokyo: PolicyReceipt = {
+      ...dinner,
+      id: "r2",
+      lineItems: [{ description: "生ビール 中", amount: "600" }],
+    };
+    const violations = evaluatePolicies([noAlcohol], [dinner, tokyo], "INR");
+    expect(violations.map((violation) => violation.message)).toEqual([
+      'No alcohol: "Weizen 0,5l"',
+      'No alcohol: "生ビール 中"',
+    ]);
+  });
+
+  it("flags a category that is not allowed at all", () => {
+    const rule: PolicyRule = {
+      kind: "category_not_allowed",
+      id: "no-fun",
+      label: "Entertainment is not reimbursed",
+      category: "entertainment",
+    };
+    const show = { ...dinner, category: "entertainment" as const };
+    expect(evaluatePolicies([rule], [show, dinner], "INR")).toHaveLength(1);
+  });
+});
+
+describe("keyword matching", () => {
+  it("matches whole words only, so 'gin' does not hit 'ginger' or 'Engine'", () => {
+    expect(mentionsAny("Ginger ale", ["gin"])).toBe(false);
+    expect(mentionsAny("Gin & tonic", ["gin"])).toBe(true);
+    expect(mentionsAny("Hauswein rot", ["wein"])).toBe(false);
+    expect(mentionsAny("Wein, rot", ["wein"])).toBe(true);
+  });
+});
+
+describe("policy schema (AI output is validated before use)", () => {
+  it("accepts well-formed rules and rejects invented shapes", () => {
+    expect(policySchema.safeParse([mealLimit, noAlcohol]).success).toBe(true);
+    expect(policySchema.safeParse([{ ...mealLimit, maxAmount: "-5" }]).success).toBe(false);
+    expect(policySchema.safeParse([{ ...mealLimit, category: "snacks" }]).success).toBe(false);
+    expect(policySchema.safeParse([{ kind: "vibes", id: "x", label: "x" }]).success).toBe(false);
+  });
+});
