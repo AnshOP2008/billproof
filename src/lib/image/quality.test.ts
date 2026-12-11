@@ -1,0 +1,44 @@
+import { describe, expect, it } from "vitest";
+import { assessQuality, laplacianVariance, toGrayscale, type GrayImage } from "./quality";
+
+const SIZE = 64;
+
+function makeImage(pixel: (x: number, y: number) => number, size = SIZE): GrayImage {
+  const pixels = new Uint8ClampedArray(size * size);
+  for (let y = 0; y < size; y += 1) {
+    for (let x = 0; x < size; x += 1) {
+      pixels[y * size + x] = pixel(x, y);
+    }
+  }
+  return { width: size, height: size, pixels };
+}
+
+/** Sharp black-on-white "text": thin dark stripes every 4 pixels. */
+const sharp = makeImage((x) => (x % 4 === 0 ? 0 : 255));
+/** The same stripes smeared into a smooth gradient, as an out-of-focus photo would be. */
+const blurred = makeImage((x) => 128 + Math.round(100 * Math.sin(x / 6)));
+const flatGrey = makeImage(() => 128);
+
+describe("image quality (judge test 2: blurry or cropped receipts are flagged, not guessed)", () => {
+  it("gives sharp edges a far higher Laplacian variance than a smooth blur", () => {
+    expect(laplacianVariance(sharp)).toBeGreaterThan(laplacianVariance(blurred) * 100);
+    expect(laplacianVariance(flatGrey)).toBe(0);
+  });
+
+  it("passes a sharp, high-contrast image", () => {
+    expect(assessQuality(sharp, { minSide: 32 }).verdict).toBe("ok");
+  });
+
+  it("flags blur, low contrast and tiny images with a reason", () => {
+    expect(assessQuality(blurred, { minSide: 32 })).toMatchObject({ verdict: "blurry" });
+    expect(assessQuality(flatGrey, { minSide: 32 })).toMatchObject({ verdict: "low_contrast" });
+    const tiny = assessQuality(makeImage((x) => (x % 2 === 0 ? 0 : 255), 8));
+    expect(tiny.verdict).toBe("too_small");
+    expect(tiny.reason).toContain("8×8");
+  });
+
+  it("converts RGBA to luminance", () => {
+    const rgba = new Uint8ClampedArray([255, 255, 255, 255, 0, 0, 0, 255, 255, 0, 0, 255]);
+    expect(Array.from(toGrayscale(rgba))).toEqual([255, 0, 76]);
+  });
+});
