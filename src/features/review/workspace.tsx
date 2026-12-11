@@ -3,6 +3,7 @@
 import { AskPanel } from "@/features/ask/ask-panel";
 import { ExportButtons } from "@/features/export/export-buttons";
 import { PolicyPanel } from "@/features/policy/policy-panel";
+import { TelegramPanel } from "@/features/telegram/telegram-panel";
 import { readPolicy } from "@/features/policy/policy-store";
 import { evaluatePolicies } from "@/lib/policy/evaluate";
 import { policyReceiptsFrom } from "@/lib/policy/inputs";
@@ -42,6 +43,13 @@ export function Workspace() {
     records.map((record) => [record.id, { paidBy: record.paidBy, sharedBy: record.sharedBy }]),
   );
 
+  const setup = (
+    <>
+      <PolicyPanel policy={policy} currency={currency} violationCount={violations.length} />
+      <TelegramPanel reportCurrency={currency} />
+    </>
+  );
+
   return (
     <div className="mt-8 space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -69,18 +77,20 @@ export function Workspace() {
               />
             ))}
           </section>
-          <div className="space-y-4 lg:sticky lg:top-4 lg:self-start">
+          <div className="space-y-4">
             <div>
               <TotalsPanel totals={report.totals} rows={report.rows} titles={titles} />
               <ExportButtons report={report} titles={titles} sharing={sharing} />
             </div>
-            <PolicyPanel policy={policy} currency={currency} violationCount={violations.length} />
-            <SettlePanel report={report} sharing={sharing} />
-            <SpendCharts totals={report.totals} />
             <AskPanel rows={report.rows} currency={currency} paidBy={paidBy} titles={titles} />
+            <SpendCharts totals={report.totals} />
+            <SettlePanel report={report} sharing={sharing} />
+            {setup}
           </div>
         </div>
-      ) : null}
+      ) : (
+        <div className="grid gap-4 md:grid-cols-2">{setup}</div>
+      )}
     </div>
   );
 }
