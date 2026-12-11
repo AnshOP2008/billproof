@@ -25,8 +25,9 @@ The latest raw table is in [`eval-results.md`](eval-results.md).
 
 The second model's six misses: it filed cab and taxi rides under travel (3) and food under
 "other" (2), and it **invented a total of 80.00 for the cropped receipt** (the sum of the lines it
-could see). Because that disagrees with the first read, the app marks the field "Unsure" and the
-receipt is kept out of the total until a person confirms it. The flag fires as intended.
+could see). The first read correctly returned no total, and in the app the receipt showed
+"Total missing: enter it by hand" and stayed out of the total; the second read never replaces a
+first-read value, it only raises or lowers confidence.
 
 What the app caught without any model on these samples:
 
