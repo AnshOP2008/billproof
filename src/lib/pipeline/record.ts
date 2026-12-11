@@ -2,6 +2,7 @@
  * One receipt as the browser stores it, and the rules for which value of each field counts:
  * a person's correction or confirmation always wins over what the model read.
  */
+import type { ProviderName } from "../extract/api";
 import type { ReadReceipt } from "../extract/normalise";
 import { validAmount, validCategory, validCurrency, validDate } from "../extract/normalise";
 import type { QualityReport } from "../image/quality";
@@ -30,7 +31,7 @@ export interface ReceiptRecord {
   readonly imageHash: string | null;
   readonly quality: QualityReport | null;
   readonly read: ReadReceipt | null;
-  readonly provider: string | null;
+  readonly provider: ProviderName | null;
   readonly verification: Verification | null;
   readonly corrections: Readonly<Partial<Record<ReviewedField, string>>>;
   readonly confirmed: readonly ReviewedField[];

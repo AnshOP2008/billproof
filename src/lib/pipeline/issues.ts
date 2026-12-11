@@ -59,6 +59,10 @@ export function describeIssues(
 }
 
 function blockingIssue(record: ReceiptRecord): Issue | null {
+  const qualityStep = record.steps.find((step) => step.id === "quality");
+  if (qualityStep?.status === "failed") {
+    return { kind: "unreadable", message: `Could not open the file: ${qualityStep.detail}` };
+  }
   if (record.quality !== null && record.quality.verdict !== "ok") {
     return {
       kind: "unreadable",

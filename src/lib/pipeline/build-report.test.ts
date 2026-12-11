@@ -68,6 +68,18 @@ describe("judge test 2: a blurry or cropped receipt is flagged, not guessed", ()
       detail: "every provider is busy",
     });
     const notReceipt = readRecord("n", { isReceipt: false });
+    const unopened = readRecord(
+      "u",
+      {},
+      {
+        quality: null,
+        read: null,
+        steps: [{ id: "quality", status: "failed", detail: "File is larger than 25 MB" }],
+      },
+    );
+    expect(buildReport([unopened], RATES, "INR").issues.get("u")?.[0]?.message).toBe(
+      "Could not open the file: File is larger than 25 MB",
+    );
     const report = buildReport([missing, failed, notReceipt], RATES, "INR");
     expect(report.issues.get("m")?.[0]).toMatchObject({ kind: "missing", field: "total" });
     expect(report.issues.get("f")?.[0]?.kind).toBe("read_failed");
