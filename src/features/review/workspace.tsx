@@ -1,6 +1,7 @@
 "use client";
 /** The whole review screen: add receipts, watch the agent work, fix what it flags, see totals. */
 import { AskPanel } from "@/features/ask/ask-panel";
+import { ExportButtons } from "@/features/export/export-buttons";
 import { receiptStage } from "@/lib/pipeline/progress";
 import type { ReceiptRecord } from "@/lib/pipeline/record";
 import { CurrencyPicker } from "./currency-picker";
@@ -18,6 +19,9 @@ export function Workspace() {
   const rows = new Map(report.rows.map((row) => [row.id, row]));
   const titles = new Map(records.map((record) => [record.id, titleOf(record)]));
   const paidBy = new Map(records.map((record) => [record.id, record.paidBy]));
+  const sharing = new Map(
+    records.map((record) => [record.id, { paidBy: record.paidBy, sharedBy: record.sharedBy }]),
+  );
 
   return (
     <div className="mt-8 space-y-6">
@@ -46,7 +50,10 @@ export function Workspace() {
             ))}
           </section>
           <div className="space-y-4 lg:sticky lg:top-4 lg:self-start">
-            <TotalsPanel totals={report.totals} rows={report.rows} titles={titles} />
+            <div>
+              <TotalsPanel totals={report.totals} rows={report.rows} titles={titles} />
+              <ExportButtons report={report} titles={titles} sharing={sharing} />
+            </div>
             <AskPanel rows={report.rows} currency={currency} paidBy={paidBy} titles={titles} />
           </div>
         </div>

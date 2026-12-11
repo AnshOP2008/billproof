@@ -29,6 +29,8 @@
     "decimal.js": "^10.6.0",
     "dexie": "^4.4.7",
     "dexie-react-hooks": "^4.4.0",
+    "jspdf": "^4.2.1",
+    "jspdf-autotable": "^5.0.9",
     "next": "16.5.1",
     "pdfjs-dist": "^6.5.438",
     "react": "19.3.1",

@@ -1,0 +1,107 @@
+import { describe, expect, it } from "vitest";
+import type { RateQuote } from "../fx/frankfurter";
+import { buildReport, rateKey } from "../pipeline/build-report";
+import { readRecord } from "../pipeline/fixtures";
+import { withCorrection } from "../pipeline/record";
+import { buildCsv } from "./csv";
+import { NON_LATIN_NOTE, pdfSafe, pdfTables } from "./pdf-tables";
+import { buildSummary, type Sharing } from "./summary";
+
+const RATE: RateQuote = { base: "EUR", quote: "INR", date: "2026-03-06", rate: "90.5" };
+const RATES = new Map([[rateKey("EUR", "INR", "2026-03-07"), RATE]]);
+
+function tripReport() {
+  const records = [
+    readRecord("a"),
+    withCorrection(
+      readRecord("b", { merchant: { text: "Hotel Adlon", legibility: "clear" } }),
+      "total",
+      "150",
+    ),
+    readRecord("c", { total: { text: "9,99", legibility: "unreadable" } }),
+  ];
+  return buildReport(records, RATES, "INR");
+}
+
+const titles = new Map([
+  ["a", "cafe.jpg"],
+  ["b", "hotel.jpg"],
+]);
+const sharing = new Map<string, Sharing>([
+  ["a", { paidBy: "Asha", sharedBy: ["Asha", "Ravi"] }],
+  ["b", { paidBy: "Ravi", sharedBy: [] }],
+]);
+
+describe("judge test 6: the exports agree with the totals", () => {
+  const report = tripReport();
+  const summary = buildSummary({ report, titles, sharing, generatedOn: "2026-12-12" });
+
+  it("shows the same amounts in the PDF, the CSV and the totals", () => {
+    const csvLines = buildCsv(report.rows, report.totals).trim().split("\r\n");
+    const csvAmounts = csvLines.slice(1, 1 + report.rows.length).map((line) => line.split(",")[8]);
+    const [receipts, byCategory] = pdfTables(summary);
+    expect(receipts?.body.map((cells) => cells[6])).toEqual(csvAmounts);
+    expect(csvAmounts).toEqual(["2153.90", "13575.00", "904.10"]);
+    expect(byCategory?.body.at(-1)).toEqual(["Total", report.totals.grandTotal]);
+    expect(report.totals.grandTotal).toBe("15728.90");
+    expect(summary.balanced).toBe(true);
+    expect(summary.reconciliation[1]).toBe(
+      "Re-adding the 2 counted amounts gives 15728.90 INR: matches the report total.",
+    );
+  });
+
+  it("lists what was left out, who owes whom, and the rate used for each row", () => {
+    expect(summary.rows[2]?.original).toBe("9.99 EUR");
+    const noCurrency = buildSummary({
+      report: buildReport(
+        [readRecord("d", { currency: { text: null, legibility: "unreadable" } })],
+        RATES,
+        "INR",
+      ),
+      titles,
+      sharing,
+      generatedOn: "x",
+    });
+    expect(noCurrency.rows[0]?.original).toBe("23.8");
+    expect(summary.excluded).toEqual([
+      { title: "c", reason: "Low-confidence amount waiting for confirmation" },
+    ]);
+    expect(summary.transfers).toEqual([{ from: "Ravi", to: "Asha", amount: "1076.95" }]);
+    expect(summary.rows[0]).toMatchObject({
+      title: "cafe.jpg",
+      original: "23.80 EUR",
+      rate: "90.5 (2026-03-06)",
+      category: "Meals",
+      counted: true,
+    });
+    const titlesOf = pdfTables(summary).map((table) => table.title);
+    expect(titlesOf).toEqual([
+      "Receipts",
+      "By category",
+      "By week",
+      "Left out of the total",
+      "Settle up",
+    ]);
+  });
+
+  it("says so when the totals do not add up", () => {
+    const tampered = { ...report, totals: { ...report.totals, grandTotal: "1.00" } };
+    const broken = buildSummary({ report: tampered, titles, sharing: new Map(), generatedOn: "x" });
+    expect(broken.balanced).toBe(false);
+    expect(broken.reconciliation[1]).toMatch(/does NOT match the report total 1\.00\.$/);
+    expect(pdfTables(broken).map((table) => table.title)).toEqual([
+      "Receipts",
+      "By category",
+      "By week",
+      "Left out of the total",
+    ]);
+  });
+});
+
+describe("text in the PDF", () => {
+  it("keeps Latin-1 text and marks scripts the PDF fonts cannot draw", () => {
+    expect(pdfSafe("Café Einstein")).toBe("Café Einstein");
+    expect(pdfSafe("ローソン")).toBe(NON_LATIN_NOTE);
+    expect(pdfSafe("Lawson ローソン 渋谷")).toBe(`Lawson ${NON_LATIN_NOTE}`);
+  });
+});
