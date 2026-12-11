@@ -19,9 +19,17 @@ interface ReceiptCardProps {
   readonly issues: readonly Issue[];
   readonly reportCurrency: string;
   readonly canRetry: boolean;
+  readonly policyFlags: readonly string[];
 }
 
-export function ReceiptCard({ record, row, issues, reportCurrency, canRetry }: ReceiptCardProps) {
+export function ReceiptCard({
+  record,
+  row,
+  issues,
+  reportCurrency,
+  canRetry,
+  policyFlags,
+}: ReceiptCardProps) {
   const title = record.page === null ? record.fileName : `${record.fileName}, page ${record.page}`;
   const headingId = `receipt-${record.id}`;
   return (
@@ -43,6 +51,18 @@ export function ReceiptCard({ record, row, issues, reportCurrency, canRetry }: R
         </div>
         <div className="space-y-3">
           <IssueList issues={issues} recordId={record.id} />
+          {policyFlags.length > 0 ? (
+            <ul
+              className="space-y-1 text-sm font-medium text-amber-800 dark:text-amber-300"
+              aria-label="Policy flags"
+            >
+              {policyFlags.map((flag) => (
+                <li key={flag}>
+                  <span aria-hidden="true">⚑ </span>Policy: {flag}
+                </li>
+              ))}
+            </ul>
+          ) : null}
           <div className="grid gap-2 2xl:grid-cols-2">
             {REVIEWED_FIELDS.map((field) => (
               <FieldRow

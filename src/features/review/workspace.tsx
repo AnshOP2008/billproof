@@ -2,6 +2,11 @@
 /** The whole review screen: add receipts, watch the agent work, fix what it flags, see totals. */
 import { AskPanel } from "@/features/ask/ask-panel";
 import { ExportButtons } from "@/features/export/export-buttons";
+import { PolicyPanel } from "@/features/policy/policy-panel";
+import { readPolicy } from "@/features/policy/policy-store";
+import { evaluatePolicies } from "@/lib/policy/evaluate";
+import { policyReceiptsFrom } from "@/lib/policy/inputs";
+import { useLiveQuery } from "dexie-react-hooks";
 import { receiptStage } from "@/lib/pipeline/progress";
 import type { ReceiptRecord } from "@/lib/pipeline/record";
 import { CurrencyPicker } from "./currency-picker";
@@ -16,9 +21,21 @@ function titleOf(record: ReceiptRecord): string {
   return record.page === null ? record.fileName : `${record.fileName}, page ${record.page}`;
 }
 
+const NO_POLICY = { text: "", rules: [] };
+
 export function Workspace() {
   const { loaded, records, currency, report, progress } = useLiveReport();
   const rows = new Map(report.rows.map((row) => [row.id, row]));
+  const policy = useLiveQuery(readPolicy) ?? NO_POLICY;
+  const violations = evaluatePolicies(
+    policy.rules,
+    policyReceiptsFrom(records, report.rows),
+    currency,
+  );
+  const flagsFor = (id: string) =>
+    violations
+      .filter((violation) => violation.receiptId === id)
+      .map((violation) => violation.message);
   const titles = new Map(records.map((record) => [record.id, titleOf(record)]));
   const paidBy = new Map(records.map((record) => [record.id, record.paidBy]));
   const sharing = new Map(
@@ -48,6 +65,7 @@ export function Workspace() {
                 issues={report.issues.get(record.id) ?? []}
                 reportCurrency={currency}
                 canRetry={receiptStage(record) === "stopped"}
+                policyFlags={flagsFor(record.id)}
               />
             ))}
           </section>
@@ -56,6 +74,7 @@ export function Workspace() {
               <TotalsPanel totals={report.totals} rows={report.rows} titles={titles} />
               <ExportButtons report={report} titles={titles} sharing={sharing} />
             </div>
+            <PolicyPanel policy={policy} currency={currency} violationCount={violations.length} />
             <SettlePanel report={report} sharing={sharing} />
             <SpendCharts totals={report.totals} />
             <AskPanel rows={report.rows} currency={currency} paidBy={paidBy} titles={titles} />
