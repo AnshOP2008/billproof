@@ -1,0 +1,14 @@
+# Security updates still raise alerts; version-update pull requests are capped at zero
+# so the repository keeps a single branch.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
