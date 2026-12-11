@@ -1,5 +1,6 @@
 "use client";
 /** The whole review screen: add receipts, watch the agent work, fix what it flags, see totals. */
+import { AskPanel } from "@/features/ask/ask-panel";
 import { receiptStage } from "@/lib/pipeline/progress";
 import type { ReceiptRecord } from "@/lib/pipeline/record";
 import { CurrencyPicker } from "./currency-picker";
@@ -16,6 +17,7 @@ export function Workspace() {
   const { loaded, records, currency, report, progress } = useLiveReport();
   const rows = new Map(report.rows.map((row) => [row.id, row]));
   const titles = new Map(records.map((record) => [record.id, titleOf(record)]));
+  const paidBy = new Map(records.map((record) => [record.id, record.paidBy]));
 
   return (
     <div className="mt-8 space-y-6">
@@ -43,8 +45,9 @@ export function Workspace() {
               />
             ))}
           </section>
-          <div className="lg:sticky lg:top-4 lg:self-start">
+          <div className="space-y-4 lg:sticky lg:top-4 lg:self-start">
             <TotalsPanel totals={report.totals} rows={report.rows} titles={titles} />
+            <AskPanel rows={report.rows} currency={currency} paidBy={paidBy} titles={titles} />
           </div>
         </div>
       ) : null}

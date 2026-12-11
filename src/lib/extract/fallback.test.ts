@@ -50,6 +50,16 @@ describe("AI provider fallback chain", () => {
 
   it("describes errors without leaking request details", () => {
     expect(describeError({ statusCode: 503 })).toBe("provider answered 503");
+    const body = JSON.stringify({ error: { message: "tool call validation failed" } });
+    expect(describeError({ statusCode: 400, responseBody: body })).toBe(
+      "provider answered 400: tool call validation failed",
+    );
+    expect(describeError({ statusCode: 400, responseBody: "not json" })).toBe(
+      "provider answered 400",
+    );
+    expect(describeError({ statusCode: 400, responseBody: '{"error":"plain"}' })).toBe(
+      "provider answered 400",
+    );
     expect(describeError("plain")).toBe("plain");
     expect(describeError(42)).toBe("unknown error");
     expect(describeError(new Error("x".repeat(500)))).toHaveLength(160);

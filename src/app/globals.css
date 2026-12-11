@@ -35,6 +35,13 @@ body {
   outline-offset: 2px;
 }
 
+/* A receipt opened from an answer chip or the "not counted" list is outlined until the next jump. */
+article:target {
+  outline: 3px solid var(--focus);
+  outline-offset: 4px;
+  scroll-margin-top: 1rem;
+}
+
 .skip-link {
   position: absolute;
   left: 0.5rem;

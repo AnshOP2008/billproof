@@ -58,7 +58,7 @@ export function parseExtractRequest(form: FormData): Result<ExtractRequest> {
   return success({ image, mediaType, sha256, pass, avoidProvider });
 }
 
-const failureSchema = z.object({ provider: z.string(), reason: z.string() });
+export const failureSchema = z.object({ provider: z.string(), reason: z.string() });
 
 export const extractResponseSchema = z.discriminatedUnion("ok", [
   z.object({

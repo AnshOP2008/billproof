@@ -1,0 +1,59 @@
+import { describe, expect, it } from "vitest";
+import { checkAnswer } from "./answer";
+
+const context = {
+  knownIds: new Set(["cafe", "lunch"]),
+  evidence: ['{"total":"3190.20","count":2,"receiptIds":["cafe","lunch"]}'],
+};
+
+describe("checking the agent's answer", () => {
+  it("accepts numbers the tools returned, in any common format", () => {
+    const checked = checkAnswer(
+      {
+        text: "You spent 3,190.20 INR on meals across 2 receipts.",
+        receiptIds: ["cafe", "lunch"],
+        answerable: true,
+      },
+      context,
+    );
+    expect(checked.unverifiedNumbers).toEqual([]);
+    expect(checked.receiptIds).toEqual(["cafe", "lunch"]);
+  });
+
+  it("flags numbers no tool returned and drops unknown or repeated receipt ids", () => {
+    const checked = checkAnswer(
+      {
+        text: " About 3,200 INR, roughly 1500 each. ",
+        receiptIds: ["cafe", "cafe", "ghost"],
+        answerable: true,
+      },
+      context,
+    );
+    expect(checked).toEqual({
+      text: "About 3,200 INR, roughly 1500 each.",
+      receiptIds: ["cafe"],
+      answerable: true,
+      unverifiedNumbers: ["3,200", "1500"],
+    });
+  });
+
+  it("passes through a can't-answer reply", () => {
+    const checked = checkAnswer(
+      { text: "The receipts do not say who you met.", receiptIds: [], answerable: false },
+      context,
+    );
+    expect(checked).toMatchObject({ answerable: false, unverifiedNumbers: [] });
+  });
+
+  it("takes receipt ids out of the sentence, since the links show them", () => {
+    const checked = checkAnswer(
+      {
+        text: "Meals came to 3190.20 INR 【cafe, lunch】. See (cafe) too.",
+        receiptIds: ["cafe"],
+        answerable: true,
+      },
+      context,
+    );
+    expect(checked.text).toBe("Meals came to 3190.20 INR. See too.");
+  });
+});

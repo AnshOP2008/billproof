@@ -47,12 +47,32 @@ export async function runWithFallback<T, Name extends string>(
   return { ok: false, failures };
 }
 
-/** A short, key-free reason: the HTTP status when there is one, otherwise the error message. */
+/** A short, key-free reason: the HTTP status and the provider's own error message if it sent one. */
 export function describe(error: unknown): string {
   if (isRecord(error) && typeof error.statusCode === "number") {
-    return error.statusCode === 429
-      ? "rate limited (429)"
-      : `provider answered ${error.statusCode}`;
+    if (error.statusCode === 429) {
+      return "rate limited (429)";
+    }
+    const message = providerMessage(error.responseBody);
+    const status = `provider answered ${error.statusCode}`;
+    return message === null ? status : `${status}: ${message}`;
   }
-  return errorMessage(error).slice(0, 160);
+  return errorMessage(error).slice(0, MAX_REASON_LENGTH);
+}
+
+const MAX_REASON_LENGTH = 160;
+
+/** The `error.message` of a JSON error body, as OpenAI-style and Google APIs send it. */
+function providerMessage(body: unknown): string | null {
+  if (typeof body !== "string") {
+    return null;
+  }
+  try {
+    const parsed: unknown = JSON.parse(body);
+    const inner = isRecord(parsed) ? parsed.error : undefined;
+    const message = isRecord(inner) ? inner.message : undefined;
+    return typeof message === "string" ? message.slice(0, MAX_REASON_LENGTH) : null;
+  } catch {
+    return null;
+  }
 }
