@@ -107,7 +107,8 @@ function originalAmount(total: string | null, currency: string | null): string {
   return currency === null ? total : `${toMoneyString(total, currency)} ${currency}`;
 }
 
-function transfersFor(report: Report, sharing: ReadonlyMap<string, Sharing>) {
+/** Fewest transfers that settle who paid against who shared, over the counted receipts. */
+export function transfersFor(report: Report, sharing: ReadonlyMap<string, Sharing>) {
   const currency = report.totals.currency;
   const expenses: SharedExpense[] = report.rows.filter(isCountable).flatMap((row) => {
     const shared = sharing.get(row.id);

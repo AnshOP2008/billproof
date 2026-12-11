@@ -10,6 +10,7 @@ import {
   type ReceiptRecord,
 } from "@/lib/pipeline/record";
 import type { ReviewedField } from "@/lib/receipt/types";
+import { validateSplit } from "@/lib/settle/people";
 import { localIsoDate } from "@/lib/shared/dates";
 import type { Result } from "@/lib/shared/result";
 import { db } from "@/features/intake/db";
@@ -60,6 +61,19 @@ export async function retryReceipt(id: string, reportCurrency: string): Promise<
     steps: record.steps.filter((step) => step.id === "quality"),
   }));
   enqueueReceipts([id], reportCurrency);
+}
+
+/** Saves who paid and who shares a receipt, after checking the names. */
+export async function setSplit(
+  id: string,
+  paidByText: string,
+  sharedByText: string,
+): Promise<Result<unknown>> {
+  const split = validateSplit(paidByText, sharedByText);
+  if (split.ok) {
+    await updateRecord(id, (record) => ({ ...record, ...split.value }));
+  }
+  return split;
 }
 
 export async function readReportCurrency(): Promise<string> {
