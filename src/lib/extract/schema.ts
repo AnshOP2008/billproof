@@ -45,7 +45,12 @@ export const extractionSchema = z
     tip: printedAmount,
     discount: printedAmount,
     category: z.object({
-      text: z.enum(CATEGORIES).nullable().describe("What was bought"),
+      text: z
+        .enum(CATEGORIES)
+        .nullable()
+        .describe(
+          "What was bought. travel: flights and long-distance trains or buses; local_transport: taxis, cabs, rideshare, metro, parking, tolls; lodging: hotels; meals: food and drink",
+        ),
       legibility: legibilitySchema,
     }),
     language: z.string().nullable().describe("Main language of the receipt, e.g. German"),

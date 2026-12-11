@@ -6,6 +6,7 @@
 import { useEffect, useId, useState } from "react";
 import { ACCEPTED_FILES, addFiles, MAX_FILES_PER_DROP } from "@/features/intake/add-files";
 import { enqueueReceipts } from "@/features/intake/queue";
+import { loadSampleTrip } from "@/features/samples/load-sample";
 import { errorMessage } from "@/lib/shared/guards";
 
 interface DropZoneProps {
@@ -31,6 +32,18 @@ export function DropZone({ reportCurrency }: DropZoneProps) {
     }
   }
 
+  async function loadSamples() {
+    setMessage("Loading the sample trip…");
+    try {
+      const count = await loadSampleTrip(reportCurrency);
+      setMessage(
+        `Added ${count} sample receipts from a trip to Bengaluru, Delhi, Berlin, Tokyo and New York.`,
+      );
+    } catch (error) {
+      setMessage(`Could not load the samples: ${errorMessage(error)}`);
+    }
+  }
+
   usePageFileEvents(accept, setDragging);
 
   return (
@@ -47,6 +60,13 @@ export function DropZone({ reportCurrency }: DropZoneProps) {
       >
         Add receipts
       </label>
+      <button
+        type="button"
+        onClick={() => void loadSamples()}
+        className="ml-3 rounded-lg border-2 border-blue-700 px-5 py-2.5 font-semibold text-blue-800 hover:bg-blue-50 dark:border-blue-400 dark:text-blue-300 dark:hover:bg-blue-950"
+      >
+        Load sample trip
+      </button>
       <input
         id={inputId}
         type="file"

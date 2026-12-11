@@ -1,0 +1,134 @@
+[
+  {
+    "file": "01-cab-bengaluru-inr.jpg",
+    "judgeTest": 1,
+    "note": "Indian rupees, GST, DD/MM date",
+    "expect": {
+      "merchant": "Namma Airport Cabs",
+      "date": "2026-03-02",
+      "currency": "INR",
+      "total": "845.25",
+      "category": "local_transport"
+    }
+  },
+  {
+    "file": "02-dhaba-delhi-hindi.jpg",
+    "judgeTest": 1,
+    "note": "Hindi, Devanagari script",
+    "expect": {
+      "merchant": "शर्मा भोजनालय",
+      "date": "2026-03-03",
+      "currency": "INR",
+      "total": "1323.00",
+      "category": "meals"
+    }
+  },
+  {
+    "file": "03-gasthaus-berlin-eur.jpg",
+    "judgeTest": 1,
+    "note": "German, euros with decimal commas, beer on the bill",
+    "expect": {
+      "merchant": "Gasthaus Zum Löwen",
+      "date": "2026-03-05",
+      "currency": "EUR",
+      "total": "59.10",
+      "category": "meals"
+    }
+  },
+  {
+    "file": "04-hotel-berlin-eur.jpg",
+    "judgeTest": 1,
+    "note": "German hotel invoice, two VAT rates",
+    "expect": {
+      "merchant": "Hotel Spreeblick",
+      "date": "2026-03-07",
+      "currency": "EUR",
+      "total": "296.00",
+      "category": "lodging"
+    }
+  },
+  {
+    "file": "05-ramen-tokyo-jpy.jpg",
+    "judgeTest": 1,
+    "note": "Japanese, yen has no decimals, beer on the bill",
+    "expect": {
+      "merchant": "らーめん一番",
+      "date": "2026-03-09",
+      "currency": "JPY",
+      "total": "3510",
+      "category": "meals"
+    }
+  },
+  {
+    "file": "06-konbini-tokyo-jpy.jpg",
+    "judgeTest": 1,
+    "note": "Japanese convenience store, reduced tax rate",
+    "expect": {
+      "merchant": "ファミリーマート",
+      "date": "2026-03-10",
+      "currency": "JPY",
+      "total": "656",
+      "category": "meals"
+    }
+  },
+  {
+    "file": "07-coffee-nyc-usd.jpg",
+    "judgeTest": 1,
+    "note": "US dollars, sales tax and a tip",
+    "expect": {
+      "merchant": "Hudson Street Coffee",
+      "date": "2026-03-12",
+      "currency": "USD",
+      "total": "12.62",
+      "category": "meals"
+    }
+  },
+  {
+    "file": "08-taxi-nyc-total-mismatch.jpg",
+    "judgeTest": 2,
+    "note": "Printed total is 5.00 more than its lines: flagged, not trusted",
+    "expect": {
+      "merchant": "Metro Yellow Cab",
+      "date": "2026-03-13",
+      "currency": "USD",
+      "total": "52.94",
+      "category": "local_transport"
+    }
+  },
+  {
+    "file": "09-pharmacy-blurry.jpg",
+    "judgeTest": 2,
+    "note": "Too blurry to read: must be flagged, not guessed",
+    "expect": {
+      "merchant": null,
+      "date": null,
+      "currency": null,
+      "total": null,
+      "category": null
+    }
+  },
+  {
+    "file": "10-dinner-cropped.jpg",
+    "judgeTest": 2,
+    "note": "Cut off above the total: the total must be flagged as missing",
+    "expect": {
+      "merchant": "Trattoria Bella",
+      "date": "2026-03-14",
+      "currency": "USD",
+      "total": null,
+      "category": "meals"
+    }
+  },
+  {
+    "file": "11-gasthaus-photo-again.jpg",
+    "judgeTest": 3,
+    "note": "Second photo of receipt 03, tilted and darker: a duplicate",
+    "expect": {
+      "merchant": "Gasthaus Zum Löwen",
+      "date": "2026-03-05",
+      "currency": "EUR",
+      "total": "59.10",
+      "category": "meals"
+    }
+  }
+]

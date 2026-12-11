@@ -28,9 +28,37 @@ describe("duplicate detection (must-have 4, judge test 3)", () => {
     ]);
   });
 
-  it("catches a re-photographed receipt by its image hash", () => {
-    const retaken = candidate({ id: "b", sha256: "hash-b", imageHash: "ffff0000ffff0007" });
+  it("catches a re-photographed receipt by its image hash and amount", () => {
+    const retaken = candidate({
+      id: "b",
+      sha256: "hash-b",
+      imageHash: "ffff0000ffff0007",
+      merchant: "Einstein",
+    });
     expect(findDuplicates([base, retaken])[0]?.kind).toBe("same_image");
+  });
+
+  it("does not call receipts with the same layout duplicates when their details differ", () => {
+    const lookalike = { sha256: "hash-b", imageHash: "ffff0000ffff0007" };
+    expect(findDuplicates([base, candidate({ id: "b", ...lookalike, total: "41.00" })])).toEqual(
+      [],
+    );
+    expect(findDuplicates([base, candidate({ id: "b", ...lookalike, currency: "USD" })])).toEqual(
+      [],
+    );
+    expect(
+      findDuplicates([base, candidate({ id: "b", ...lookalike, date: "2026-03-12" })]),
+    ).toEqual([]);
+    const unread = candidate({ id: "b", ...lookalike, total: null, date: null, currency: null });
+    expect(findDuplicates([base, unread])).toEqual([]);
+    const misread = candidate({
+      id: "b",
+      ...lookalike,
+      merchant: "Einst. Cafe",
+      date: null,
+      currency: null,
+    });
+    expect(findDuplicates([base, misread])[0]?.kind).toBe("same_image");
   });
 
   it("catches the same purchase on a different photo by its details", () => {

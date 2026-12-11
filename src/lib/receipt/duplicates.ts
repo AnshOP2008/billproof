@@ -1,7 +1,9 @@
 /**
  * Layered duplicate detection, strongest evidence first:
  *  1. identical file (SHA-256),
- *  2. same image re-photographed or re-compressed (dHash within a few bits),
+ *  2. similar image (dHash within a few bits) and the same amount: printed receipts share a
+ *     layout, so a close hash alone is not evidence, but with a matching total it catches a
+ *     re-photographed copy whose merchant or date was read differently,
  *  3. same merchant, date within a day and amount within 1 %.
  * Matches are sent to review, never deleted automatically. Pairwise comparison is O(n²), which
  * is fine for a report of a few hundred receipts.
@@ -56,8 +58,11 @@ function compare(
   }
   if (first.imageHash !== null && second.imageHash !== null) {
     const distance = hammingDistance(first.imageHash, second.imageHash);
-    if (distance <= MAX_IMAGE_HASH_DISTANCE) {
-      return { kind: "same_image", reason: "Looks like the same receipt photographed again" };
+    if (distance <= MAX_IMAGE_HASH_DISTANCE && sameAmount(first, second)) {
+      return {
+        kind: "same_image",
+        reason: "Similar photo with the same amount: likely the same receipt photographed again",
+      };
     }
   }
   if (haveSameDetails(first, second)) {
@@ -86,6 +91,20 @@ function haveSameDetails(first: DuplicateCandidate, second: DuplicateCandidate):
     Math.abs(daysBetween(first.date, second.date)) <= MAX_DAYS_APART &&
     amountsClose(first.total, second.total)
   );
+}
+
+/** Both totals known, in the same currency (or one unknown), and within 1 %; dates not far apart. */
+function sameAmount(first: DuplicateCandidate, second: DuplicateCandidate): boolean {
+  if (first.total === null || second.total === null) {
+    return false;
+  }
+  const currencyClash =
+    first.currency !== null && second.currency !== null && first.currency !== second.currency;
+  const dateClash =
+    first.date !== null &&
+    second.date !== null &&
+    Math.abs(daysBetween(first.date, second.date)) > MAX_DAYS_APART;
+  return !currencyClash && !dateClash && amountsClose(first.total, second.total);
 }
 
 function amountsClose(first: string, second: string): boolean {
