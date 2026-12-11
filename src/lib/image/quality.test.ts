@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { assessQuality, laplacianVariance, toGrayscale, type GrayImage } from "./quality";
+import {
+  assessQuality,
+  contrastOf,
+  laplacianVariance,
+  toGrayscale,
+  type GrayImage,
+} from "./quality";
 
 const SIZE = 64;
 
@@ -35,6 +41,12 @@ describe("image quality (judge test 2: blurry or cropped receipts are flagged, n
     const tiny = assessQuality(makeImage((x) => (x % 2 === 0 ? 0 : 255), 8));
     expect(tiny.verdict).toBe("too_small");
     expect(tiny.reason).toContain("8×8");
+  });
+
+  it("scores degenerate images as 0 instead of dividing by zero", () => {
+    const empty: GrayImage = { width: 0, height: 0, pixels: new Uint8ClampedArray(0) };
+    expect(laplacianVariance(makeImage(() => 9, 2))).toBe(0);
+    expect(contrastOf(empty)).toBe(0);
   });
 
   it("converts RGBA to luminance", () => {

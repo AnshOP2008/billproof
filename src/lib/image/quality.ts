@@ -6,6 +6,7 @@
  * edges, a blurred photo does not. Callers downscale images to a fixed width first so scores
  * are comparable; the thresholds were calibrated on the sample pack at that width.
  */
+import { valueAt } from "../shared/arrays";
 
 export interface GrayImage {
   readonly width: number;
@@ -40,9 +41,9 @@ export function toGrayscale(rgba: Uint8ClampedArray): Uint8ClampedArray {
   const gray = new Uint8ClampedArray(rgba.length / 4);
   for (let index = 0; index < gray.length; index += 1) {
     const offset = index * 4;
-    const red = rgba[offset] ?? 0;
-    const green = rgba[offset + 1] ?? 0;
-    const blue = rgba[offset + 2] ?? 0;
+    const red = valueAt(rgba, offset);
+    const green = valueAt(rgba, offset + 1);
+    const blue = valueAt(rgba, offset + 2);
     gray[index] = Math.round(0.299 * red + 0.587 * green + 0.114 * blue);
   }
   return gray;
@@ -50,7 +51,7 @@ export function toGrayscale(rgba: Uint8ClampedArray): Uint8ClampedArray {
 
 /** Variance of the 4-neighbour Laplacian over the interior pixels. */
 export function laplacianVariance({ width, height, pixels }: GrayImage): number {
-  const at = (x: number, y: number) => pixels[y * width + x] ?? 0;
+  const at = (x: number, y: number) => valueAt(pixels, y * width + x);
   let sum = 0;
   let sumOfSquares = 0;
   let count = 0;

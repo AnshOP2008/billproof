@@ -65,6 +65,11 @@ describe("fetchRate", () => {
     const garbled = vi.fn<typeof fetch>().mockResolvedValue(jsonResponse({ rate: "x" }));
     expect((await fetchRate(request, { fetcher: garbled })).ok).toBe(false);
     const offline = vi.fn<typeof fetch>().mockRejectedValue(new TypeError("fetch failed"));
+    const odd = vi.fn<typeof fetch>().mockRejectedValue("boom");
+    expect(await fetchRate(request, { fetcher: odd })).toEqual({
+      ok: false,
+      error: "Exchange-rate API unreachable: unknown error",
+    });
     expect(await fetchRate(request, { fetcher: offline })).toEqual({
       ok: false,
       error: "Exchange-rate API unreachable: fetch failed",

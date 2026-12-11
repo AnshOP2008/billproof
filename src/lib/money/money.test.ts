@@ -40,7 +40,7 @@ describe("parseAmount", () => {
     expect(parseAmount(input)?.toString()).toBe(expected);
   });
 
-  it.each(["", "abc", "1.2.3,4,5", "--5", "12-3"])("refuses to guess at %j", (input) => {
+  it.each(["", "abc", "1.2.3,4,5", "--5", "12-3", "1.2.3"])("refuses to guess at %j", (input) => {
     expect(parseAmount(input)).toBeNull();
   });
 

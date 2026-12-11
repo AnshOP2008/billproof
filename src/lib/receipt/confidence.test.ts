@@ -19,6 +19,15 @@ describe("computed confidence per field (must-have 5)", () => {
     expect(scoreField({ ...clear, arithmetic: "mismatch" }).level).toBe("low");
   });
 
+  it("is low when the model saw the field but could not read it", () => {
+    expect(scoreField({ ...clear, legibility: "unreadable" }).level).toBe("low");
+  });
+
+  it("notes when a second model read the same value", () => {
+    const result = scoreField({ ...clear, secondReadAgrees: true });
+    expect(result.reasons).toContain("A second model read the same value");
+  });
+
   it("drops to low when a second model read disagrees", () => {
     expect(scoreField({ ...clear, secondReadAgrees: false }).level).toBe("low");
   });

@@ -15,8 +15,8 @@ export function isCurrencyCode(value: string): boolean {
 
 /** Minor-unit digits from the platform's currency data: 2 for INR and EUR, 0 for JPY. */
 export function fractionDigits(currency: string): number {
-  const options = new Intl.NumberFormat("en", { style: "currency", currency }).resolvedOptions();
-  return options.maximumFractionDigits ?? 2;
+  const parts = new Intl.NumberFormat("en", { style: "currency", currency }).formatToParts(1);
+  return parts.find((part) => part.type === "fraction")?.value.length ?? 0;
 }
 
 export function toDecimal(value: AmountInput): Decimal {
