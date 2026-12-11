@@ -21,6 +21,8 @@ export interface ReportRow {
   /** False while any amount-related field is low confidence and unconfirmed. */
   readonly counted: boolean;
   readonly flags: readonly string[];
+  /** Why the row is left out of the totals, when the reason is not about the amount itself. */
+  readonly exclusionReason?: string;
 }
 
 export interface ReportTotals {
@@ -65,6 +67,9 @@ export function buildTotals(rows: readonly ReportRow[], currency: string): Repor
 }
 
 function exclusionReason(row: ReportRow): string {
+  if (row.exclusionReason !== undefined) {
+    return row.exclusionReason;
+  }
   if (row.convertedTotal === null) {
     return "Amount could not be converted yet";
   }

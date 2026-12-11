@@ -44,3 +44,15 @@ export interface LineItem {
   /** Line amount as an exact decimal string. */
   readonly amount: string | null;
 }
+
+/** Builds a value for every reviewed field; the compiler checks that none is missing. */
+export function mapReviewedFields<T>(build: (field: ReviewedField) => T): Record<ReviewedField, T> {
+  return {
+    merchant: build("merchant"),
+    date: build("date"),
+    currency: build("currency"),
+    total: build("total"),
+    tax: build("tax"),
+    category: build("category"),
+  };
+}
