@@ -6,8 +6,10 @@
 Turn a pile of receipts — photos, PDFs and screenshots, in any language and currency — into a
 checked expense report that adds up. The AI reads; code verifies every number.
 
-> **Status:** in active development during the hackathon window. This README is updated in the
-> same commit as the code, so it only describes what exists.
+Built for a team trip across four countries, with receipts in Hindi, German and Japanese,
+paid in rupees, euros, yen and dollars. By hand that is an evening of typing, looking up old
+exchange rates and arguing over who owes whom; here it is one drop, a few confirmations and a
+download. This README is updated in the same commit as the code and describes only what exists.
 
 ## For evaluators
 
@@ -25,7 +27,23 @@ checked expense report that adds up. The AI reads; code verifies every number.
 | 3   | `11-gasthaus-photo-again.jpg` (a second photo of receipt 03)                        | "Possible duplicate", left out of the total until you choose; "keep both" puts it back                                                                               | [`duplicates.test.ts`](src/lib/receipt/duplicates.test.ts), e2e [`journey.spec.ts`](e2e/journey.spec.ts)                                                                  |
 | 4   | Change any total, date, currency or category                                        | The card, the totals, the charts and the exports update at once; the field is marked "Corrected by you"                                                              | [`build-report.test.ts`](src/lib/pipeline/build-report.test.ts), [`report.test.ts`](src/lib/report/report.test.ts), e2e [`journey.spec.ts`](e2e/journey.spec.ts)          |
 | 5   | Ask "What did I spend on meals?"                                                    | An answer built from tool calls over your rows, with chips linking to each receipt used, and a warning on any number the tools did not produce                       | [`handle-ask.test.ts`](src/lib/ask/handle-ask.test.ts), e2e [`ask-and-keyboard.spec.ts`](e2e/ask-and-keyboard.spec.ts)                                                    |
-| 6   | Download CSV and PDF                                                                | Every row, category subtotal and the grand total match the screen to the paisa/cent; the PDF ends with a reconciliation line                                         | [`summary.test.ts`](src/lib/report/summary.test.ts), [`report.test.ts`](src/lib/report/report.test.ts), e2e [`journey.spec.ts`](e2e/journey.spec.ts)                      |
+| 6   | Download CSV and PDF                                                                | Every row, category subtotal and the grand total match the screen to the paisa/cent; policy flags are listed in both; the PDF ends with a reconciliation line        | [`summary.test.ts`](src/lib/report/summary.test.ts), [`report.test.ts`](src/lib/report/report.test.ts), e2e [`journey.spec.ts`](e2e/journey.spec.ts)                      |
+
+### How we meet the brief
+
+| Must-have                                              | Where                                                                                                                                                          | Proof                                                                                                                                                                            |
+| ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. Photos, PDFs, screenshots, many at once             | [`features/intake`](src/features/intake), [`drop-zone.tsx`](src/features/review/drop-zone.tsx)                                                                 | every e2e spec uploads through the real file input                                                                                                                               |
+| 2. Structured extraction in any language and currency  | [`lib/extract`](src/lib/extract), [`server/ai/readers.ts`](src/server/ai/readers.ts)                                                                           | [`normalise.test.ts`](src/lib/extract/normalise.test.ts), [`EVAL.md`](docs/EVAL.md)                                                                                              |
+| 3. Convert at each receipt's own date                  | [`lib/fx`](src/lib/fx), [`build-report.ts`](src/lib/pipeline/build-report.ts)                                                                                  | [`frankfurter.test.ts`](src/lib/fx/frankfurter.test.ts)                                                                                                                          |
+| 4. Flag unreadable, missing, mismatched and duplicates | [`issues.ts`](src/lib/pipeline/issues.ts), [`duplicates.ts`](src/lib/receipt/duplicates.ts)                                                                    | [`judge-flags.spec.ts`](e2e/judge-flags.spec.ts), [`journey.spec.ts`](e2e/journey.spec.ts)                                                                                       |
+| 5. Confidence per field; review and correct            | [`confidence.ts`](src/lib/receipt/confidence.ts), [`field-row.tsx`](src/features/review/field-row.tsx)                                                         | [`confidence.test.ts`](src/lib/receipt/confidence.test.ts), [`journey.spec.ts`](e2e/journey.spec.ts)                                                                             |
+| 6. Ask questions of the report                         | [`lib/ask`](src/lib/ask), [`server/ai/ask-agents.ts`](src/server/ai/ask-agents.ts)                                                                             | [`handle-ask.test.ts`](src/lib/ask/handle-ask.test.ts), [`ask-and-keyboard.spec.ts`](e2e/ask-and-keyboard.spec.ts)                                                               |
+| 7. Export CSV and PDF that add up                      | [`lib/report`](src/lib/report), [`features/export`](src/features/export)                                                                                       | [`summary.test.ts`](src/lib/report/summary.test.ts)                                                                                                                              |
+| Bonuses: charts, split costs, policies, Telegram       | [`spend-charts.tsx`](src/features/review/spend-charts.tsx), [`lib/settle`](src/lib/settle), [`lib/policy`](src/lib/policy), [`lib/telegram`](src/lib/telegram) | [`settle-up.test.ts`](src/lib/settle/settle-up.test.ts) (oracle), [`evaluate.test.ts`](src/lib/policy/evaluate.test.ts), [`telegram.test.ts`](src/lib/telegram/telegram.test.ts) |
+
+The full requirement → test table, with counts and coverage, is in
+[`docs/TEST_REPORT.md`](docs/TEST_REPORT.md).
 
 ### How a receipt becomes a report line
 
@@ -43,12 +61,42 @@ checked expense report that adds up. The AI reads; code verifies every number.
 Bonuses: spend charts, split costs with the fewest settle-up payments, a spending policy written in
 plain words and turned into checked rules, and a Telegram bot for sending receipts from a phone.
 
+### How the AI is used, and what happens when it is wrong
+
+| AI job                                  | Model (fallbacks)                                                | What code checks                                                                                            |
+| --------------------------------------- | ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Read a receipt into fields              | Gemini 3.1 Flash-Lite (Qwen 3.8 on Groq, on Cloudflare; Gemma 4) | zod schema; amounts parsed in code; arithmetic; OCR cross-check; second read by a different model if unsure |
+| Answer a question about the report      | GPT-OSS 120B on Groq (Gemini)                                    | Maths runs in code tools; any number no tool returned is flagged; receipt links must be real ids            |
+| Turn a policy in plain words into rules | Gemini (Groq)                                                    | Rules must fit a zod schema; code evaluates them; rules that fail are named, not dropped silently           |
+
+On the sample trip both reads got **50 of 50 fields** right after one prompt fix; before it, the
+second model filed taxis under travel and once **invented a total** for a cropped receipt. That
+invented total never reached the report: a second read only changes confidence, and nothing
+below "Sure" is counted until a person confirms it. Method, misses and limits:
+[`docs/EVAL.md`](docs/EVAL.md). When every provider fails, the receipt says why and its fields
+can be typed by hand; the rest of the report keeps working.
+
 ### Decisions the brief left open
 
 - **Duplicate:** the same file; or a similar photo with the same amount; or the same merchant, a date
   within one day and an amount within 1 %. Duplicates are held out, never deleted.
 - **Blurry:** variance of the Laplacian below 100, or contrast below 20, or a side under 200 px.
 - **Limits:** 50 files per drop, 25 MB per file, 10 pages per PDF, 500 receipts per question.
+
+### Known limitations
+
+- The eval uses 10 receipts rendered by our own script; real phone photos will be harder.
+- The PDF's built-in fonts cannot draw Devanagari or Japanese, so those names are marked "see the
+  CSV" in the PDF; the CSV and the screen keep the original text.
+- HEIC photos work only where the browser can decode them; otherwise the app asks for JPG.
+- A report lives in one browser; move it by exporting.
+- Free model tiers have small rate limits; a busy minute falls through the chain to slower models.
+
+## Documentation
+
+[Architecture](docs/ARCHITECTURE.md) · [Decisions (ADRs)](docs/adr/) ·
+[Test report](docs/TEST_REPORT.md) · [Eval](docs/EVAL.md) · [Engineering log](docs/ENGINEERING_LOG.md) ·
+[Security](SECURITY.md) · [Accessibility](docs/ACCESSIBILITY.md) · [Performance](docs/PERFORMANCE.md)
 
 ## Quality standards (enforced, not aspirational)
 
@@ -76,8 +124,16 @@ production build (`npm run build` first).
 
 ## Tech stack
 
-Next.js (App Router), React, TypeScript, Tailwind CSS, Vitest, fast-check, Playwright,
-axe-core, deployed on Vercel. The code was written with Claude Code as an AI coding assistant.
+- **App:** Next.js (App Router), React, TypeScript, Tailwind CSS, Dexie (IndexedDB), zod,
+  decimal.js, jsPDF with jspdf-autotable, pdf.js, Tesseract.js (English, German and Japanese
+  data, self-hosted).
+- **AI:** Vercel AI SDK; Gemini 3.1 Flash-Lite (Google AI Studio), Qwen 3.8 and GPT-OSS 120B
+  (Groq), Qwen 3.8 (Cloudflare Workers AI), Gemma 4 (OpenRouter).
+- **Services:** Frankfurter (ECB exchange rates), Upstash Redis (cache, rate limits, Telegram
+  pairing), Telegram Bot API, Vercel.
+- **Quality:** Vitest, fast-check, Playwright, axe-core, ESLint (typescript-eslint, SonarJS,
+  jsx-a11y), Prettier, CodeQL, gitleaks, Dependabot.
+- The code was written with Claude Code as an AI coding assistant.
 
 ## Licence
 
