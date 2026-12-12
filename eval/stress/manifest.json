@@ -1,0 +1,112 @@
+[
+  {
+    "file": "s01-gst-invoice-cgst-sgst.png",
+    "note": "Indian tax invoice, CGST 9 % + SGST 9 %, PNG",
+    "expect": {
+      "merchant": "Udupi Grand Restaurant",
+      "date": "2026-11-14",
+      "currency": "INR",
+      "total": "1569.00",
+      "category": "meals"
+    }
+  },
+  {
+    "file": "s02-konbini-8-and-10-percent.jpg",
+    "note": "Japanese, reduced 8 % and standard 10 % consumption tax, tax-inclusive prices",
+    "expect": {
+      "merchant": "ファミリーストア 渋谷店",
+      "date": "2026-11-20",
+      "currency": "JPY",
+      "total": "1958",
+      "category": "meals"
+    }
+  },
+  {
+    "file": "s03-diner-tip-and-discount.jpg",
+    "note": "US diner, coupon discount, sales tax, tip written on the slip, month-name date",
+    "expect": {
+      "merchant": "Blue Plate Diner",
+      "date": "2026-11-08",
+      "currency": "USD",
+      "total": "48.36",
+      "category": "meals"
+    }
+  },
+  {
+    "file": "s04-online-order-screenshot.png",
+    "note": "Screenshot of an online order page (web layout, not a paper receipt), GBP",
+    "expect": {
+      "merchant": "Parcelbox",
+      "date": "2026-11-18",
+      "currency": "GBP",
+      "total": "80.47",
+      "category": "office"
+    }
+  },
+  {
+    "file": "s05-chinese-restaurant-cny.jpg",
+    "note": "Simplified Chinese, yuan, YYYY-MM-DD",
+    "expect": {
+      "merchant": "老北京饺子馆",
+      "date": "2026-11-22",
+      "currency": "CNY",
+      "total": "214.00",
+      "category": "meals"
+    }
+  },
+  {
+    "file": "s06-arabic-cafe-aed.jpg",
+    "note": "Arabic, right to left, UAE dirhams, VAT 5 %",
+    "expect": {
+      "merchant": "مقهى الواحة",
+      "date": "2026-11-25",
+      "currency": "AED",
+      "total": "73.50",
+      "category": "meals"
+    }
+  },
+  {
+    "file": "s07-faded-tilted-thermal.jpg",
+    "note": "Faded thermal paper photographed at an angle",
+    "expect": {
+      "merchant": "Kiosk am Hauptbahnhof",
+      "date": "2026-11-27",
+      "currency": "EUR",
+      "total": "12.40",
+      "category": "meals"
+    }
+  },
+  {
+    "file": "s08-handwritten-taxi-total.jpg",
+    "note": "Printed taxi slip with the date and total filled in by hand",
+    "expect": {
+      "merchant": "City Taxi Co-op",
+      "date": "2026-11-29",
+      "currency": "USD",
+      "total": "37.00",
+      "category": "local_transport"
+    }
+  },
+  {
+    "file": "s09-invoice-page-1.png",
+    "note": "Two-page PDF invoice, page 1: seller, date and line items, no total",
+    "expect": {
+      "merchant": "Studio Nordlicht",
+      "date": "2026-11-30",
+      "currency": "EUR",
+      "total": null,
+      "category": "other"
+    }
+  },
+  {
+    "file": "s09-invoice-page-2.png",
+    "note": "Two-page PDF invoice, page 2: VAT and the total only, no date printed",
+    "expect": {
+      "merchant": "Studio Nordlicht",
+      "date": null,
+      "currency": "EUR",
+      "total": "2973.10",
+      "category": "other"
+    }
+  }
+]
