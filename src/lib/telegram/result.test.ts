@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readRecord } from "../pipeline/fixtures";
 import type { ReportRow } from "../report/totals";
-import { formatReply, handleResult, summaryFor, TELEGRAM_FILE } from "./result";
+import { formatReply, handleResult, repliesDue, summaryFor, TELEGRAM_FILE } from "./result";
 import { memoryPairingStore } from "./store";
 
 const row = (overrides: Partial<ReportRow> = {}): ReportRow => ({
@@ -51,6 +51,30 @@ describe("the reply to a receipt sent from Telegram", () => {
   it("recognises the files the bot names", () => {
     expect(TELEGRAM_FILE.test("telegram-900002.jpg")).toBe(true);
     expect(TELEGRAM_FILE.test("03-gasthaus-berlin-eur.jpg")).toBe(false);
+  });
+});
+
+describe("repliesDue", () => {
+  const now = Date.parse("2026-12-12T10:10:00.000Z");
+  const recent = { addedAt: "2026-12-12T10:00:00.000Z" };
+  const done = [{ id: "checks" as const, status: "done" as const, detail: "" }];
+
+  it("answers each finished Telegram receipt once, and only recent ones", () => {
+    const records = [
+      readRecord("tg", {}, { ...recent, fileName: "telegram-1.jpg", steps: done }),
+      readRecord("old", {}, { fileName: "telegram-2.jpg", steps: done }),
+      readRecord("drop", {}, { ...recent, fileName: "lunch.jpg", steps: done }),
+      readRecord("busy", {}, { ...recent, fileName: "telegram-3.jpg", steps: [] }),
+      readRecord("said", {}, { ...recent, fileName: "telegram-4.jpg", steps: done }),
+    ];
+    const rows = new Map(records.map((record) => [record.id, row({ id: record.id })]));
+    expect(repliesDue(records, rows, new Set(["said"]), now)).toEqual(["tg"]);
+  });
+
+  it("waits while a counted receipt's exchange rate is still loading", () => {
+    const records = [readRecord("tg", {}, { ...recent, fileName: "telegram-1.jpg", steps: done })];
+    const loading = new Map([["tg", row({ id: "tg", convertedTotal: null })]]);
+    expect(repliesDue(records, loading, new Set(), now)).toEqual([]);
   });
 });
 

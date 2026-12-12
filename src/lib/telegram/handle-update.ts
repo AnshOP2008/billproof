@@ -21,7 +21,7 @@ export const BOT_REPLIES = {
   paired: "Paired. Send receipt photos or PDFs here and they will appear in your report.",
   badCode: "That code is unknown or expired. In the app, press Connect Telegram for a new one.",
   notPaired: "First pair this chat: in the app, press Connect Telegram and send the code it shows.",
-  queued: "Got it. The receipt is on its way to your report.",
+  queued: "Got it. The receipt is on its way to your report; I will reply once it is read.",
   tooLarge: "That file is over 3 MB. Send it as a photo instead.",
   unsupported: "Send a photo, an image or a PDF of the receipt.",
   help: "Send a receipt photo or PDF. To pair, send /start followed by the code from the app.",

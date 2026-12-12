@@ -204,7 +204,7 @@ export const TOUR_STEPS: readonly TourStep[] = [
   {
     anchor: "telegram",
     title: "Send receipts from your phone",
-    body: "Pair a Telegram chat once with a code, then send photos to the bot. They appear here as receipts.",
+    body: "Pair a Telegram chat once with a code, then send photos to the bot. They appear here as receipts, and the bot replies with what was counted or what needs a look.",
     buttons: [["Connect Telegram", "Shows a one-time code and a link to the bot."]],
   },
   {

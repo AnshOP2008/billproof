@@ -9,6 +9,7 @@ import { StatementPanel } from "@/features/statement/statement-panel";
 import { ExportButtons } from "@/features/export/export-buttons";
 import { PolicyPanel } from "@/features/policy/policy-panel";
 import { TelegramPanel } from "@/features/telegram/telegram-panel";
+import { useTelegramReplies } from "@/features/telegram/use-telegram-replies";
 import { GuidedTour } from "@/features/tour/guided-tour";
 import { receiptTitle } from "@/lib/pipeline/continuation";
 import { receiptStage } from "@/lib/pipeline/progress";
@@ -32,6 +33,7 @@ export function Workspace() {
   const titles = new Map(records.map((record) => [record.id, receiptTitle(record)]));
   const attendees = new Map(records.map((record) => [record.id, record.attendees ?? []]));
   const checks = useChecks(records, report, currency, titles);
+  useTelegramReplies(records, report.rows, currency);
   const hasReceipts = loaded && records.length > 0;
   const fingerprint = reportFingerprint(currency, report.totals.grandTotal, report.rows);
   const paidBy = new Map(records.map((record) => [record.id, record.paidBy]));

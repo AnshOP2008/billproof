@@ -6,6 +6,7 @@
  */
 import { z } from "zod";
 import { toMoneyString } from "../money/money";
+import { receiptStage } from "../pipeline/progress";
 import type { ReceiptRecord } from "../pipeline/record";
 import { isCountable, type ReportRow } from "../report/totals";
 import { isIsoDate } from "../shared/dates";
@@ -57,6 +58,31 @@ export function summaryFor(
     counted,
     note,
   };
+}
+
+/** Receipts older than this when first seen get no reply: they came before this session. */
+export const REPLY_WINDOW_MS = 30 * 60 * 1000;
+
+/** Telegram receipts that are done (counted, flagged or stopped) and not yet answered. */
+export function repliesDue(
+  records: readonly ReceiptRecord[],
+  rows: ReadonlyMap<string, ReportRow>,
+  replied: ReadonlySet<string>,
+  now: number,
+): string[] {
+  return records
+    .filter((record) => {
+      const stage = receiptStage(record);
+      const row = rows.get(record.id);
+      const rateLoading = row?.counted === true && row.convertedTotal === null;
+      return (
+        TELEGRAM_FILE.test(record.fileName) &&
+        !replied.has(record.id) &&
+        now - Date.parse(record.addedAt) < REPLY_WINDOW_MS &&
+        (stage === "stopped" || (stage === "finished" && !rateLoading))
+      );
+    })
+    .map((record) => record.id);
 }
 
 export function formatReply(summary: ResultSummary): string {
