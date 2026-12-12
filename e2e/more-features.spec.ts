@@ -188,3 +188,39 @@ test("a report can be set aside, reopened, and a past report deleted", async ({ 
   await expect(page.getByRole("list", { name: "Past reports" })).toHaveCount(0);
   await expect(page.getByText("Deleted “Receipts of 2026-03-05”.")).toBeVisible();
 });
+
+test("a card statement shows which charges have no receipt, and one click adds them", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByLabel("Report currency").selectOption("EUR");
+  await addLostTaxi(page);
+  await expect(totals(page)).toContainText("32.50 EUR");
+
+  const panel = page.locator('[data-tour="statement"]');
+  await panel.getByText("Check against your card statement").click();
+  const upload = panel.getByLabel("Card statement (CSV)");
+  await upload.setInputFiles({
+    name: "bad.csv",
+    mimeType: "text/csv",
+    buffer: Buffer.from("When,What\n2026-03-05,taxi\n"),
+  });
+  await expect(panel.getByRole("status")).toContainText("Could not find a date and an amount");
+
+  const csv =
+    "Datum;Verwendungszweck;Betrag\n06.03.2026;TAXI TEGEL;-32,50\n07.03.2026;HOTEL MITTE;-120,00\n08.03.2026;ERSTATTUNG;15,00\n";
+  await upload.setInputFiles({ name: "march.csv", mimeType: "text/csv", buffer: Buffer.from(csv) });
+  await expect(panel).toContainText("march.csv: 1 of 2 charges have a receipt.");
+  await expect(panel).toContainText("Not matched: 1 refund or payment.");
+  const missing = panel.getByRole("list", { name: "Charges with no receipt" });
+  await expect(missing).toContainText("2026-03-07 · HOTEL MITTE · 120.00 EUR");
+  await expect(panel.getByRole("list", { name: "Matched charges" })).toContainText("32.50 EUR");
+
+  await missing.getByRole("button", { name: "Add without a receipt" }).click();
+  await expect(panel).toContainText("march.csv: 2 of 2 charges have a receipt.");
+  await expect(totals(page)).toContainText("152.50 EUR");
+  await expect(page.locator("article", { hasText: "No receipt: HOTEL MITTE" })).toBeVisible();
+
+  await panel.getByRole("button", { name: "Forget this statement" }).click();
+  await expect(panel).not.toContainText("march.csv");
+});

@@ -5,6 +5,7 @@ import { AskPanel } from "@/features/ask/ask-panel";
 import { BackupPanel } from "@/features/backup/backup-panel";
 import { DetailsPanel } from "@/features/details/details-panel";
 import { HistoryPanel } from "@/features/history/history-panel";
+import { StatementPanel } from "@/features/statement/statement-panel";
 import { ExportButtons } from "@/features/export/export-buttons";
 import { PolicyPanel } from "@/features/policy/policy-panel";
 import { TelegramPanel } from "@/features/telegram/telegram-panel";
@@ -125,6 +126,7 @@ export function Workspace() {
                 />
               </div>
               {checks.readiness === null ? null : <ReadinessPanel readiness={checks.readiness} />}
+              <StatementPanel rows={report.rows} reportCurrency={currency} titles={titles} />
               <AskPanel
                 rows={report.rows}
                 currency={currency}

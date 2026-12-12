@@ -124,6 +124,20 @@ export const TOUR_STEPS: readonly TourStep[] = [
     body: "A checklist of everything still to chase: receipts to retake, fields to confirm, duplicates, policy flags and audit notes. Each item links to its receipt.",
   },
   {
+    anchor: "statement",
+    title: "Check against your card statement",
+    body: "Load the CSV your bank lets you download. Each charge is matched to a receipt with the same amount (a bank's exchange margin is allowed on converted ones), dated up to a week earlier. The file stays in this tab.",
+    buttons: [
+      ["Card statement (CSV)", "Picks the statement file; the result appears at once."],
+      ["Try the sample statement", "Loads a card statement made for the sample trip."],
+      [
+        "Add without a receipt",
+        "Adds a charge that has no receipt to the report, marked as declared.",
+      ],
+      ["Forget this statement", "Clears the result; nothing was saved."],
+    ],
+  },
+  {
     anchor: "totals",
     title: "The total you can trust",
     body: "Only checked amounts are counted. Anything left out is listed with the reason, so nothing disappears silently. Tax is totalled per currency for VAT or GST reclaims.",
