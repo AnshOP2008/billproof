@@ -10,6 +10,7 @@ import { isCountedInTotals } from "../receipt/confidence";
 import { findDuplicates, type DuplicateMatch } from "../receipt/duplicates";
 import type { ReviewedField } from "../receipt/types";
 import { buildTotals, type ReportRow, type ReportTotals } from "../report/totals";
+import { DECLARED_NOTE } from "./declared";
 import { describeIssues, type Issue } from "./issues";
 import { checkedValue, effectiveField, type ReceiptRecord } from "./record";
 
@@ -95,7 +96,10 @@ function toRow(
         ? null
         : toMoneyString(convertAmount(total, rate.rate, reportCurrency), reportCurrency),
     counted: trusted && !heldAsDuplicate,
-    flags: issues.map((issue) => issue.message),
+    flags: [
+      ...(record.declared === true ? [DECLARED_NOTE] : []),
+      ...issues.map((issue) => issue.message),
+    ],
     ...(heldAsDuplicate && trusted ? { exclusionReason: duplicate.reason } : {}),
   };
 }

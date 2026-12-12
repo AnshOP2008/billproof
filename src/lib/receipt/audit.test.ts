@@ -7,6 +7,7 @@ const receipt = (id: string, merchant: string | null, date: string | null): Audi
   title: `${id}.jpg`,
   merchant,
   date,
+  declared: false,
 });
 
 describe("audit notes", () => {
@@ -60,5 +61,15 @@ describe("audit notes", () => {
     expect(notes.get("early")).toEqual(["Dated before the trip starts (2026-03-01)"]);
     expect(notes.get("late")).toEqual(["Dated after the trip ends (2026-03-12)"]);
     expect(notes.has("in")).toBe(false);
+  });
+
+  it("marks an expense entered without a receipt", async () => {
+    const { NO_RECEIPT_NOTE } = await import("./audit");
+    const notes = auditNotes(
+      [{ ...receipt("lost", "Taxi", "2026-03-04"), declared: true }],
+      [],
+      NO_TRIP,
+    );
+    expect(notes.get("lost")).toEqual([NO_RECEIPT_NOTE]);
   });
 });

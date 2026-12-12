@@ -8,6 +8,7 @@ import { describeRateDate } from "@/lib/fx/frankfurter";
 import { checkedValue, withStep, type ReceiptRecord, type StepLog } from "@/lib/pipeline/record";
 import { localIsoDate } from "@/lib/shared/dates";
 import { needsSecondRead, verifyReading, type Verification } from "@/lib/pipeline/verify";
+import { applyRememberedCategory } from "./category-memory";
 import { db } from "./db";
 import { requestExtraction } from "./extract-client";
 import { readTextWithOcr } from "./ocr";
@@ -50,7 +51,9 @@ export async function runReceipt(id: string, reportCurrency: string): Promise<vo
   if (afterRead === null) {
     return;
   }
-  const verified = await verifyStep(afterRead.record, afterRead.read, image.blob);
+  const remembered = await applyRememberedCategory(id);
+  const latest = remembered === null ? afterRead.record : await db.receipts.get(id);
+  const verified = await verifyStep(latest ?? afterRead.record, afterRead.read, image.blob);
   const converted = await convertStep(verified, reportCurrency);
   await save(converted, {
     id: "checks",

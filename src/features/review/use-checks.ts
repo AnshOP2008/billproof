@@ -43,8 +43,12 @@ export function useChecks(
     currency,
   );
   const policyFlags = messagesByReceipt(violations);
+  const declared = new Set(
+    records.filter((record) => record.declared === true).map((record) => record.id),
+  );
   const audit = auditNotes(
     report.rows.map((row) => ({
+      declared: declared.has(row.id),
       id: row.id,
       title: titles.get(row.id) ?? row.id,
       merchant: row.merchant,

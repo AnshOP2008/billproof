@@ -10,10 +10,12 @@ import {
   type ReceiptRecord,
 } from "@/lib/pipeline/record";
 import type { ReviewedField } from "@/lib/receipt/types";
+import { declaredRecord, type DeclaredInput } from "@/lib/pipeline/declared";
 import { validateSplit } from "@/lib/settle/people";
 import { localIsoDate } from "@/lib/shared/dates";
 import type { Result } from "@/lib/shared/result";
 import { db } from "@/features/intake/db";
+import { rememberCategory } from "@/features/intake/category-memory";
 import { enqueueReceipts } from "@/features/intake/queue";
 
 const CURRENCY_KEY = "reportCurrency";
@@ -35,6 +37,10 @@ export async function correctField(
   const checked = validateCorrection(field, text, localIsoDate(new Date()));
   if (checked.ok) {
     await updateRecord(id, (record) => withCorrection(record, field, checked.value));
+    const record = field === "category" ? await db.receipts.get(id) : undefined;
+    if (record !== undefined) {
+      await rememberCategory(record, checked.value);
+    }
   }
   return checked;
 }
@@ -83,4 +89,14 @@ export async function readReportCurrency(): Promise<string> {
 
 export async function setReportCurrency(code: string): Promise<void> {
   await db.settings.put({ key: CURRENCY_KEY, value: code });
+}
+
+/** Adds an expense whose receipt was lost; returns why it was refused, if it was. */
+export async function addDeclaredExpense(input: DeclaredInput): Promise<Result<string>> {
+  const result = declaredRecord(crypto.randomUUID(), input, new Date());
+  if (!result.ok) {
+    return result;
+  }
+  await db.receipts.put(result.value);
+  return { ok: true, value: result.value.id };
 }

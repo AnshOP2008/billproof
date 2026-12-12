@@ -3,7 +3,8 @@
  * change the totals; they are shown on the receipt, in the checklist and in the PDF.
  *  - split purchase: two receipts from the same merchant on the same day (often a way round a
  *    per-receipt limit), unless they are already flagged as duplicates of each other;
- *  - outside the trip: a receipt dated before the trip starts or after it ends.
+ *  - outside the trip: a receipt dated before the trip starts or after it ends;
+ *  - no receipt: an expense entered by hand, which many policies accept only below a limit.
  */
 import { normaliseMerchant } from "./duplicates";
 
@@ -12,7 +13,10 @@ export interface AuditInput {
   readonly title: string;
   readonly merchant: string | null;
   readonly date: string | null;
+  readonly declared: boolean;
 }
+
+export const NO_RECEIPT_NOTE = "No receipt: entered by hand, so an approver may ask why";
 
 export interface TripDates {
   readonly start: string;
@@ -34,6 +38,9 @@ export function auditNotes(
     );
 
   receipts.forEach((receipt, index) => {
+    if (receipt.declared) {
+      add(receipt.id, NO_RECEIPT_NOTE);
+    }
     if (receipt.merchant === null || receipt.date === null) {
       return;
     }

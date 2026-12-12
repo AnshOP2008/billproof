@@ -2,6 +2,7 @@
 /** The whole review screen: add receipts, watch the agent work, fix what it flags, see totals. */
 import "@/lib/shared/zod-config";
 import { AskPanel } from "@/features/ask/ask-panel";
+import { BackupPanel } from "@/features/backup/backup-panel";
 import { DetailsPanel } from "@/features/details/details-panel";
 import { ExportButtons } from "@/features/export/export-buttons";
 import { PolicyPanel } from "@/features/policy/policy-panel";
@@ -10,6 +11,7 @@ import { GuidedTour } from "@/features/tour/guided-tour";
 import { receiptStage } from "@/lib/pipeline/progress";
 import type { ReceiptRecord } from "@/lib/pipeline/record";
 import { CurrencyPicker } from "./currency-picker";
+import { DeclareForm } from "./declare-form";
 import { DropZone } from "./drop-zone";
 import { ReadinessPanel } from "./readiness-panel";
 import { ReceiptCard } from "./receipt-card";
@@ -44,6 +46,7 @@ export function Workspace() {
         violationCount={checks.violationCount}
       />
       <TelegramPanel reportCurrency={currency} />
+      <BackupPanel />
     </>
   );
 
@@ -59,6 +62,7 @@ export function Workspace() {
         </p>
       </div>
       <DropZone reportCurrency={currency} />
+      <DeclareForm reportCurrency={currency} />
       {loaded && records.length > 0 ? (
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
           <section aria-labelledby="receipts-heading" className="space-y-4">

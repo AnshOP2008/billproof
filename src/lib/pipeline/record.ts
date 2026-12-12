@@ -41,6 +41,10 @@ export interface ReceiptRecord {
   readonly sharedBy: readonly string[];
   /** Set when a person has checked a duplicate warning and wants this receipt counted anyway. */
   readonly keepDespiteDuplicate: boolean;
+  /** Entered by hand because the receipt was lost; there is no image and no AI reading. */
+  readonly declared?: true;
+  /** Fields set from the person's earlier correction for the same merchant. */
+  readonly remembered?: readonly ReviewedField[];
 }
 
 export type ValueSource = "corrected" | "confirmed" | "read" | "missing";
@@ -52,12 +56,22 @@ export interface EffectiveField {
   readonly source: ValueSource;
 }
 
+function correctionReason(record: ReceiptRecord, field: ReviewedField): string {
+  if (record.declared === true) {
+    return "Entered by you (no receipt)";
+  }
+  return record.remembered?.includes(field) === true
+    ? "Remembered from your earlier correction for this merchant"
+    : "Corrected by you";
+}
+
 const UNREAD: FieldConfidence = { level: "low", reasons: ["Not read yet"] };
 
 export function effectiveField(record: ReceiptRecord, field: ReviewedField): EffectiveField {
   const correction = record.corrections[field];
   if (correction !== undefined) {
-    return { value: correction, level: "high", reasons: ["Corrected by you"], source: "corrected" };
+    const reason = correctionReason(record, field);
+    return { value: correction, level: "high", reasons: [reason], source: "corrected" };
   }
   const read = record.read?.fields[field];
   const confidence = record.verification?.fields[field] ?? UNREAD;
@@ -115,7 +129,20 @@ export function withCorrection(
   field: ReviewedField,
   value: string,
 ): ReceiptRecord {
-  return { ...record, corrections: { ...record.corrections, [field]: value } };
+  const remembered = (record.remembered ?? []).filter((entry) => entry !== field);
+  return { ...record, corrections: { ...record.corrections, [field]: value }, remembered };
+}
+
+/** Applies a category the person chose before for this merchant, unless they already chose one. */
+export function withRememberedCategory(record: ReceiptRecord, category: string): ReceiptRecord {
+  if (record.corrections.category !== undefined) {
+    return record;
+  }
+  return {
+    ...record,
+    corrections: { ...record.corrections, category },
+    remembered: [...(record.remembered ?? []), "category"],
+  };
 }
 
 export function withConfirmation(record: ReceiptRecord, field: ReviewedField): ReceiptRecord {
