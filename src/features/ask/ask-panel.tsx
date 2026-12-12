@@ -4,8 +4,8 @@
  * tools the agent used, and warns about any number the tools did not return.
  */
 import { useId, useState, type FormEvent } from "react";
-import type { AskResponse } from "@/lib/ask/api";
-import { MAX_QUESTION_LENGTH, QUESTION_MODEL_LABELS } from "@/lib/ask/api";
+import { MAX_QUESTION_LENGTH, type AskResponse } from "@/lib/ask/api";
+import { describeAnswerSource, readReply } from "@/lib/ask/reply-view";
 import { toAskRows } from "@/lib/ask/rows";
 import type { ReportRow } from "@/lib/report/totals";
 import { localIsoDate } from "@/lib/shared/dates";
@@ -29,7 +29,7 @@ export function AskPanel({ rows, currency, paidBy, titles }: AskPanelProps) {
   const inputId = useId();
   const [question, setQuestion] = useState("");
   const [busy, setBusy] = useState(false);
-  const [reply, setReply] = useState<AskResponse | null>(null);
+  const [reply, setReply] = useState<unknown>(null);
 
   async function ask(text: string) {
     setQuestion(text);
@@ -98,7 +98,7 @@ export function AskPanel({ rows, currency, paidBy, titles }: AskPanelProps) {
       </div>
       <div role="status" aria-live="polite" className="mt-3 text-sm">
         {busy ? "Working it out with the report's numbers…" : null}
-        {reply === null ? null : <Reply reply={reply} titles={titles} />}
+        {reply === null ? null : <Reply reply={readReply(reply)} titles={titles} />}
       </div>
       <p className="text-muted mt-2 text-xs">
         Your question and the report rows (merchant, date, category, amounts) are sent to an AI
@@ -136,17 +136,7 @@ function Reply({ reply, titles }: { reply: AskResponse; titles: ReadonlyMap<stri
           ))}
         </ul>
       ) : null}
-      <p className="text-muted text-xs">
-        {QUESTION_MODEL_LABELS[reply.provider] ?? reply.provider}
-        {reply.tools.length > 0
-          ? ` used ${reply.tools.map((used) => used.name).join(", ")}`
-          : " answered without tools"}
-        .{reply.failures.length > 0 ? ` Tried first: ${describeFailures(reply.failures)}.` : null}
-      </p>
+      <p className="text-muted text-xs">{describeAnswerSource(reply)}</p>
     </div>
   );
-}
-
-function describeFailures(failures: readonly { provider: string; reason: string }[]): string {
-  return failures.map((failed) => failed.provider + " (" + failed.reason + ")").join(", ");
 }
