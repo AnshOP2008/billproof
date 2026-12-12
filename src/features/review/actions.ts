@@ -12,6 +12,7 @@ import {
 import type { ReviewedField } from "@/lib/receipt/types";
 import { validateCharged } from "@/lib/pipeline/charged";
 import { declaredRecord, type DeclaredInput } from "@/lib/pipeline/declared";
+import { parseAttendees } from "@/lib/receipt/attendees";
 import { mileageRecord, type MileageInput } from "@/lib/pipeline/mileage";
 import { validateSplit } from "@/lib/settle/people";
 import { localIsoDate } from "@/lib/shared/dates";
@@ -45,6 +46,19 @@ export async function correctField(
     }
   }
   return checked;
+}
+
+/** Saves who was at a meal or event; an empty list clears it. */
+export async function setAttendees(id: string, text: string): Promise<Result<unknown>> {
+  const parsed = parseAttendees(text);
+  if (parsed.ok) {
+    await updateRecord(id, (record) => {
+      const next = { ...record };
+      delete next.attendees;
+      return parsed.value.length === 0 ? next : { ...next, attendees: parsed.value };
+    });
+  }
+  return parsed;
 }
 
 /** Uses the amount from the person's bank statement for this receipt, in the report currency. */

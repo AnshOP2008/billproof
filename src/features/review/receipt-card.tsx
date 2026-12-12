@@ -13,6 +13,8 @@ import { FieldRow } from "./field-row";
 import { ReceiptImage } from "./receipt-image";
 import { ChargedEditor } from "./charged-editor";
 import { SplitEditor } from "./split-editor";
+import { AttendeesEditor } from "./attendees-editor";
+import { ATTENDEE_CATEGORIES } from "@/lib/receipt/attendees";
 import { StepList } from "./step-list";
 
 interface ReceiptCardProps {
@@ -94,6 +96,12 @@ export function ReceiptCard({
           </div>
           {record.read !== null || record.declared === true ? (
             <ChargedEditor record={record} reportCurrency={reportCurrency} />
+          ) : null}
+          {(row !== undefined &&
+            row.category !== null &&
+            ATTENDEE_CATEGORIES.includes(row.category)) ||
+          (record.attendees ?? []).length > 0 ? (
+            <AttendeesEditor record={record} row={row} reportCurrency={reportCurrency} />
           ) : null}
           <SplitEditor record={record} />
           <div data-tour="receipt-actions" className="flex flex-wrap gap-3 text-sm">

@@ -101,8 +101,14 @@ export const TOUR_STEPS: readonly TourStep[] = [
   {
     anchor: "split",
     title: "Who paid, who shares",
-    body: "For a group trip, say who paid this receipt and who shares it. The Split costs panel then works out who owes whom.",
-    buttons: [["Save split", "Saves the names; one payer, any number of people sharing."]],
+    body: "For a group trip, say who paid this receipt and who shares it. The Split costs panel then works out who owes whom. Meal and entertainment receipts also ask who was there.",
+    buttons: [
+      ["Save split", "Saves the names; one payer, any number of people sharing."],
+      [
+        "Save attendees",
+        "On meals and events: saves who attended and shows the cost per person, which per-person policy limits use.",
+      ],
+    ],
   },
   {
     anchor: "receipt-actions",

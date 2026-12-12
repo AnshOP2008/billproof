@@ -244,3 +244,22 @@ test("the report downloads as a Xero import file, money out negative", async ({ 
   );
   await expect(panel.getByRole("status")).toContainText("Xero file saved: 1 expenses in EUR");
 });
+
+test("a business dinner records who was there and shows the cost per person", async ({ page }) => {
+  await page.goto("/");
+  await page.getByLabel("Report currency").selectOption("EUR");
+  await page.getByText("Lost a receipt? Add the expense by hand").click();
+  await page.getByLabel("Where").fill("Client dinner");
+  await page.getByLabel("Date", { exact: true }).fill("2026-03-05");
+  await page.getByLabel("Amount").fill("100");
+  await page.getByLabel("Currency", { exact: true }).fill("EUR");
+  await page.getByLabel("Category", { exact: true }).selectOption("meals");
+  await page.getByRole("button", { name: "Add expense without a receipt" }).click();
+
+  const card = page.locator("article", { hasText: "Client dinner" });
+  await card.getByText("Who was there?").click();
+  await card.getByLabel(/Attendees/).fill("Me, Priya (Acme), Ken (Acme), priya (acme)");
+  await card.getByRole("button", { name: "Save attendees" }).click();
+  await expect(card.getByText("3 people: 33.33 EUR each")).toBeVisible();
+  await expect(card.getByLabel(/Attendees/)).toHaveValue("Me, Priya (Acme), Ken (Acme)");
+});
