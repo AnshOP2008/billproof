@@ -103,6 +103,14 @@ _Test:_ [`continuation.test.ts`](../src/lib/pipeline/continuation.test.ts) (incl
 test: no page is in two groups, and only a group's last page has a total) and
 [`pdf-invoice.spec.ts`](../e2e/pdf-invoice.spec.ts) with the real PDF.
 
+**15. Two fields on the page were both named "To".**
+_Found:_ the full local CI run after adding mileage entries: the report-details e2e test could
+not tell the trip end field from the new mileage field. _Cause:_ both labels read "To", so a
+screen reader user would also hear two identical fields. _Fix:_ the mileage fields are "Drove
+from" and "Drove to". _Test:_ [`finish-report.spec.ts`](../e2e/finish-report.spec.ts) and the
+mileage test in [`more-features.spec.ts`](../e2e/more-features.spec.ts) find each field by its
+exact label.
+
 ## Tooling problems and their causes
 
 - **A stale production server was tested by mistake:** a `next start` left running on the e2e
