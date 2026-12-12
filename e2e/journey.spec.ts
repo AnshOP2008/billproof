@@ -53,8 +53,12 @@ test("judge tests 3, 4 and 6: duplicate held out, correction flows into totals a
   await expect(copy.getByText(/Possible duplicate/)).toBeVisible({ timeout: 60_000 });
   await expect(reportTotal(page)).toContainText("59.10 EUR");
 
+  const checklist = page.locator('[data-tour="readiness"]');
+  await expect(checklist).toContainText("Left out of the total until you choose");
   await copy.getByRole("button", { name: /keep both/ }).click();
   await expect(reportTotal(page)).toContainText("118.20 EUR");
+  // Settled: neither copy is left on the to-do list.
+  await expect(checklist).not.toContainText("Possible duplicate");
 
   const first = page.locator("article", { hasText: "03-gasthaus-berlin-eur.jpg" });
   await first.getByLabel("Total", { exact: true }).fill("60,00");

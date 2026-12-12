@@ -55,6 +55,33 @@ describe("ready to file", () => {
     ]);
   });
 
+  it("chases a duplicate only on the copy still held out, and not once both are kept", () => {
+    const pending = readiness({
+      ...base,
+      rows: [row("a", true), row("b", false)],
+      issues: new Map([
+        ["a", [{ kind: "duplicate", message: "Possible duplicate. This copy is counted." }]],
+        ["b", [{ kind: "duplicate", message: "Possible duplicate. Left out.", heldOut: true }]],
+      ]),
+    });
+    expect(pending.count).toBe(1);
+    expect(pending.receipts).toEqual([
+      { receiptId: "b", title: "b.jpg", problems: ["Possible duplicate. Left out."] },
+    ]);
+    const kept = readiness({
+      ...base,
+      rows: [row("a", true), row("b", true)],
+      issues: new Map([
+        ["a", [{ kind: "duplicate", message: "Possible duplicate. This copy is counted." }]],
+        [
+          "b",
+          [{ kind: "duplicate", message: "Possible duplicate. You kept both.", heldOut: false }],
+        ],
+      ]),
+    });
+    expect(kept).toEqual({ ready: true, receipts: [], general: [], count: 0 });
+  });
+
   it("chases a receipt left out of the total even with no named problem", () => {
     const result = readiness({ ...base, rows: [row("a", false)] });
     expect(result.receipts[0]?.problems).toEqual(["Not in the total yet: confirm the amount"]);

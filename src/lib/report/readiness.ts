@@ -28,11 +28,19 @@ export interface ReadinessInput {
   readonly details: ReportDetails;
 }
 
+/**
+ * A duplicate is a to-do only on the copy still held out of the totals: the first copy is always
+ * counted, and once someone keeps both, the pair is settled.
+ */
+function stillToChase(issue: Issue): boolean {
+  return issue.kind !== "duplicate" || issue.heldOut === true;
+}
+
 export function readiness(input: ReadinessInput): Readiness {
   const receipts: ChaseItem[] = [];
   for (const row of input.rows) {
     const problems = [
-      ...(input.issues.get(row.id) ?? []).map((issue) => issue.message),
+      ...(input.issues.get(row.id) ?? []).filter(stillToChase).map((issue) => issue.message),
       ...(input.policyFlags.get(row.id) ?? []).map((flag) => `Policy: ${flag}`),
       ...(input.auditNotes.get(row.id) ?? []).map((note) => `Audit: ${note}`),
     ];
