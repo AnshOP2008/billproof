@@ -21,7 +21,9 @@ download. This README is updated in the same commit as the code and describes on
   11 receipts from a trip to Bengaluru, Delhi, Berlin, Tokyo and New York, or press
   **Take the tour** for a guided walk through every part of the screen.
 - **Your receipts stay in your browser** (IndexedDB). Each image goes to an AI model only to be
-  read; there is no account and no server database of receipts.
+  read; there is no account and no server database of receipts. (Photos sent through the
+  optional Telegram bot pass through Telegram; the server only queues their file ids until the
+  paired browser collects them.)
 
 ### The six judge tests
 
