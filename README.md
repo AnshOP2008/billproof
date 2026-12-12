@@ -56,7 +56,7 @@ The full requirement → test table, with counts and coverage, is in
 | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | It works    | One click: **Load sample trip**. The six judge tests above, automated in [`e2e/`](e2e) on a production build; field accuracy 50/50 with real models in [`EVAL.md`](docs/EVAL.md); a provider outage falls through four models, then to typing by hand                                                                                                                                                                   |
 | Use of AI   | Schema-constrained vision reading with a [four-provider chain](src/lib/extract/fallback.ts); [confidence computed from evidence](src/lib/receipt/confidence.ts) with a second read by a different model; a [tool-calling Q&A agent](src/lib/ask/tools.ts); policies turned into [validated rules](src/lib/policy/rules.ts)                                                                                              |
-| Engineering | 283 unit and property tests at 99.3 % coverage, a settle-up oracle, 39 e2e runs with axe, a [live smoke script](scripts/verify-live.mjs), Lighthouse 100 in all four categories on desktop (mobile 98/100/100/100), [CI](.github/workflows/ci.yml) (lint, types, tests, build, audit, gitleaks, e2e), [CodeQL](.github/workflows/codeql.yml), Dependabot, [ADRs](docs/adr/), [engineering log](docs/ENGINEERING_LOG.md) |
+| Engineering | 290 unit and property tests at 99.3 % coverage, a settle-up oracle, 41 e2e runs with axe, a [live smoke script](scripts/verify-live.mjs), Lighthouse 100 in all four categories on desktop (mobile 98/100/100/100), [CI](.github/workflows/ci.yml) (lint, types, tests, build, audit, gitleaks, e2e), [CodeQL](.github/workflows/codeql.yml), Dependabot, [ADRs](docs/adr/), [engineering log](docs/ENGINEERING_LOG.md) |
 | Usefulness  | Any language and currency, rates for each receipt's own date, a ready-to-file checklist, report details and a budget, tax per currency for reclaims, split costs with fewest payments, spending policies in plain words, receipts from Telegram or the phone camera, a PDF with every receipt image; no sign-up, receipts stay in the browser and details and policy are remembered for next month                      |
 | Demo        | [`docs/DEMO.md`](docs/DEMO.md): three minutes, the six judge tests in order, all on the sample trip                                                                                                                                                                                                                                                                                                                     |
 
@@ -86,8 +86,9 @@ plain words and turned into checked rules, and a Telegram bot for sending receip
 - **Audit notes** an approver would raise: two receipts from the same merchant on the same day
   (a purchase split to dodge a limit), receipts dated outside the trip, and receipts more than 60
   days older than the report's last day (a common claim deadline), and a tax amount far from
-  every standard VAT/GST rate for the currency (often the subtotal misread as tax). They never
-  change totals.
+  every standard VAT/GST rate for the currency (often the subtotal misread as tax), and an image
+  whose own metadata says it was generated or edited by AI, or saved by a photo editor (read from
+  the original file before it is re-encoded). They never change totals.
 - **Tax per currency** (VAT, GST, PDV, PPN) over the counted receipts, for reclaiming it.
 - **A PDF you can send:** details, every table, the reconciliation line, and an image of every
   receipt at the end. Hindi, Japanese, Cyrillic and Thai names are drawn by the browser's own
@@ -161,6 +162,8 @@ can be typed by hand; the rest of the report keeps working.
   most likely in which printed name counts as the merchant.
 - In the PDF, non-Latin names are drawn as images, so they cannot be selected or searched there;
   the CSV keeps the exact text. A currency the ECB does not publish is converted only from an amount typed from a bank statement.
+- The AI-image check reads only what the file says about itself. Metadata is easy to strip, so a
+  clean file proves nothing; it catches careless fakes and honest edits, not a determined forger.
 - HEIC photos work only where the browser can decode them; otherwise the app asks for JPG.
 - A report lives in one browser until you save a backup file; there is no account or cloud sync by design.
 - Free model tiers have small rate limits; a busy minute falls through the chain to slower models.
