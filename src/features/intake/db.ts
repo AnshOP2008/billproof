@@ -4,6 +4,7 @@
  */
 import Dexie, { type EntityTable } from "dexie";
 import type { RateQuote } from "@/lib/fx/frankfurter";
+import type { ArchivedReport } from "@/lib/history/archive";
 import type { ReceiptRecord } from "@/lib/pipeline/record";
 
 export interface StoredImage {
@@ -26,6 +27,7 @@ export class ReceiptDatabase extends Dexie {
   declare images: EntityTable<StoredImage, "id">;
   declare rates: EntityTable<StoredRate, "key">;
   declare settings: EntityTable<StoredSetting, "key">;
+  declare archives: EntityTable<ArchivedReport, "id">;
 
   constructor() {
     super("receipts-to-report");
@@ -35,6 +37,8 @@ export class ReceiptDatabase extends Dexie {
       rates: "key",
       settings: "key",
     });
+    // Version 2 adds past reports; existing data is kept as it is.
+    this.version(2).stores({ archives: "id, archivedAt" });
   }
 }
 

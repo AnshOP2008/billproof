@@ -2,7 +2,7 @@
 import { db } from "@/features/intake/db";
 import { parseDetails, type ReportDetails } from "@/lib/report/details";
 
-const DETAILS_KEY = "reportDetails";
+export const DETAILS_KEY = "reportDetails";
 
 export async function readDetails(): Promise<ReportDetails> {
   const stored = await db.settings.get(DETAILS_KEY);
