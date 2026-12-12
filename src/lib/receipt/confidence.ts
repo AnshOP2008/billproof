@@ -15,6 +15,8 @@ export interface FieldEvidence {
   readonly arithmetic?: "match" | "mismatch" | "not_checkable";
   /** Did a second model, asked only for low-confidence receipts, read the same value? */
   readonly secondReadAgrees?: boolean;
+  /** For the date: how the ISO date compares with the printed digits (printed-date.ts). */
+  readonly printedDate?: "contradicts" | "ambiguous";
 }
 
 export interface FieldConfidence {
@@ -54,6 +56,10 @@ export function scoreField(evidence: FieldEvidence): FieldConfidence {
   if (evidence.arithmetic === "match") {
     reasons.push("Line items add up to it");
   }
+  if (evidence.printedDate === "ambiguous") {
+    level = lower(level);
+    reasons.push("The printed date could be day-first or month-first: check the order");
+  }
   if (isDoublyConfirmed(evidence)) {
     level = "high";
   }
@@ -76,6 +82,9 @@ function findBlocker(evidence: FieldEvidence): string | null {
   }
   if (evidence.secondReadAgrees === false) {
     return "A second model read a different value";
+  }
+  if (evidence.printedDate === "contradicts") {
+    return "It does not match the date printed on the receipt";
   }
   return null;
 }

@@ -92,3 +92,30 @@ describe("computed confidence (must-have 5)", () => {
     expect(verification.totals.status).toBe("match");
   });
 });
+
+describe("date checked against the printed digits", () => {
+  const dated = (text: string, printedDate: string) =>
+    verifyReading({
+      read: read({ date: { text, legibility: "clear" }, printedDate }),
+      ocrText: null,
+      secondRead: null,
+    }).fields.date;
+
+  it("keeps a date read in the local order", () => {
+    expect(dated("2026-03-07", "07.03.2026").level).toBe("high");
+  });
+
+  it("asks for a check when a euro receipt's two-way date was read month-first", () => {
+    const date = dated("2026-07-03", "07/03/2026");
+    expect(date.level).toBe("medium");
+    expect(date.reasons).toContain(
+      "The printed date could be day-first or month-first: check the order",
+    );
+  });
+
+  it("holds out a date that matches no reading of the printed one", () => {
+    const date = dated("2026-03-17", "07.03.2026");
+    expect(date.level).toBe("low");
+    expect(date.reasons).toContain("It does not match the date printed on the receipt");
+  });
+});

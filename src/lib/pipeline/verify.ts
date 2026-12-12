@@ -7,6 +7,7 @@ import Decimal from "decimal.js";
 import type { ReadField, ReadReceipt } from "../extract/normalise";
 import { scoreField, type FieldConfidence, type FieldEvidence } from "../receipt/confidence";
 import { merchantSimilarity, MIN_MERCHANT_SIMILARITY } from "../receipt/duplicates";
+import { checkPrintedDate } from "../receipt/printed-date";
 import { checkTotals, type TotalsCheck } from "../receipt/totals-check";
 import { mapReviewedFields, type ReviewedField } from "../receipt/types";
 import { foundByOcr } from "./ocr-match";
@@ -40,7 +41,14 @@ export function verifyReading({ read, ocrText, secondRead }: VerificationInput):
   });
   const ocr = ocrText?.slice(0, MAX_OCR_CHARACTERS) ?? null;
   const fields = mapReviewedFields((field) =>
-    scoreField(evidenceFor(field, read.fields[field], { ocr, totals, secondRead })),
+    scoreField(
+      evidenceFor(field, read.fields[field], {
+        ocr,
+        totals,
+        secondRead,
+        currency: trusted(read.fields.currency),
+      }),
+    ),
   );
   return { fields, totals };
 }
@@ -49,6 +57,7 @@ interface Context {
   readonly ocr: string | null;
   readonly totals: TotalsCheck;
   readonly secondRead: ReadReceipt | null;
+  readonly currency: string | null;
 }
 
 function evidenceFor(field: ReviewedField, read: ReadField, context: Context): FieldEvidence {
@@ -63,7 +72,16 @@ function evidenceFor(field: ReviewedField, read: ReadField, context: Context): F
     ...(ocrFound === undefined ? {} : { ocrFound }),
     ...(field === "total" ? { arithmetic: context.totals.status } : {}),
     ...(secondReadAgrees === undefined ? {} : { secondReadAgrees }),
+    ...(field === "date" ? printedDateEvidence(read, context.currency) : {}),
   };
+}
+
+function printedDateEvidence(read: ReadField, currency: string | null) {
+  if (read.value === null || !read.formatValid) {
+    return {};
+  }
+  const check = checkPrintedDate(read.printed, read.value, currency);
+  return check === "contradicts" || check === "ambiguous" ? { printedDate: check } : {};
 }
 
 function sameValue(field: ReviewedField, first: ReadField, second: ReadField): boolean {
