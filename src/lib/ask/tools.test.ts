@@ -28,8 +28,19 @@ describe("Q&A tools", () => {
       receiptIds: ["cafe", "lunch"],
     });
     expect(sumReceipts(TRIP, { category: "office" }, "INR").average).toBeNull();
+    expect(meals.otherCategories).toEqual([]);
     const all = sumReceipts(TRIP, { includeUncounted: true }, "INR");
     expect(all).toMatchObject({ total: "27648.40", count: 4, withoutAmount: 1, groups: [] });
+  });
+
+  it("names what other categories come to when the one asked about is empty", () => {
+    const travel = sumReceipts(TRIP, { category: "travel", from: "2026-03-09" }, "INR");
+    expect(travel).toMatchObject({ total: "0.00", count: 0, receiptIds: [] });
+    expect(travel.otherCategories).toEqual([
+      { key: "lodging", total: "15951.00", count: 1, receiptIds: ["hotel"] },
+      { key: "meals", total: "1063.40", count: 1, receiptIds: ["lunch"] },
+    ]);
+    expect(sumReceipts(TRIP, { from: "2027-01-01" }, "INR").otherCategories).toEqual([]);
   });
 
   it("groups by category, merchant, week, month and payer", () => {

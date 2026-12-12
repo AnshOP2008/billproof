@@ -100,33 +100,63 @@ function groupKey(row: AskRow, groupBy: NonNullable<SumInput["groupBy"]>): strin
   }
 }
 
-export function sumReceipts(rows: readonly AskRow[], input: SumInput, currency: string) {
-  const matched = filterRows(rows, input);
-  const priced = matched.filter((row) => row.amount !== null);
-  const format = (values: readonly string[]) => toMoneyString(sumAmounts(values), currency);
-  const amounts = (group: readonly AskRow[]) => group.flatMap((row) => row.amount ?? []);
-  const groupBy = input.groupBy ?? "none";
+type GroupTotal = { key: string; total: string; count: number; receiptIds: string[] };
+
+function groupTotals(
+  priced: readonly AskRow[],
+  groupBy: NonNullable<SumInput["groupBy"]>,
+  currency: string,
+): GroupTotal[] {
   const groups = new Map<string, AskRow[]>();
   for (const row of priced) {
     const key = groupKey(row, groupBy);
     groups.set(key, [...(groups.get(key) ?? []), row]);
   }
+  return [...groups].map(([key, group]) => ({
+    key,
+    total: toMoneyString(sumAmounts(group.flatMap((row) => row.amount ?? [])), currency),
+    count: group.length,
+    receiptIds: group.map((row) => row.id),
+  }));
+}
+
+export function sumReceipts(rows: readonly AskRow[], input: SumInput, currency: string) {
+  const matched = filterRows(rows, input);
+  const priced = matched.filter((row) => row.amount !== null);
+  const amounts = priced.flatMap((row) => row.amount ?? []);
+  const groupBy = input.groupBy ?? "none";
   return {
     currency,
-    total: format(amounts(priced)),
+    total: toMoneyString(sumAmounts(amounts), currency),
     count: priced.length,
-    average: priced.length === 0 ? null : averageOf(amounts(priced), currency),
+    average: priced.length === 0 ? null : averageOf(amounts, currency),
     withoutAmount: matched.length - priced.length,
     groups:
       groupBy === "none"
         ? []
-        : [...groups].map(([key, group]) => ({
+        : groupTotals(priced, groupBy, currency).map(({ key, total, count }) => ({
             key,
-            total: format(amounts(group)),
-            count: group.length,
+            total,
+            count,
           })),
     receiptIds: priced.map((row) => row.id),
+    otherCategories: priced.length === 0 ? otherCategories(rows, input, currency) : [],
   };
+}
+
+/**
+ * When a category filter finds nothing, what the other categories in the same period come to,
+ * so "travel in March" on a trip of taxis and a hotel is not a dead end. Each total is still
+ * computed here, with the receipts that make it up.
+ */
+function otherCategories(rows: readonly AskRow[], input: SumInput, currency: string): GroupTotal[] {
+  if (input.category === undefined) {
+    return [];
+  }
+  const samePeriod: SumInput = { ...input };
+  delete samePeriod.category;
+  const priced = filterRows(rows, samePeriod).filter((row) => row.amount !== null);
+  return groupTotals(priced, "category", currency);
 }
 
 function averageOf(values: readonly string[], currency: string): string {
