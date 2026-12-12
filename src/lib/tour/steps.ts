@@ -146,14 +146,17 @@ export const TOUR_STEPS: readonly TourStep[] = [
   {
     anchor: "totals",
     title: "The total you can trust",
-    body: "Only checked amounts are counted. Anything left out is listed with the reason, so nothing disappears silently. Tax is totalled per currency for VAT or GST reclaims.",
+    body: "An amount the app is unsure of is left out until you confirm or correct it. Anything left out is listed with the reason, so nothing disappears silently. Tax is totalled per currency for VAT or GST reclaims.",
   },
   {
     anchor: "export",
     title: "Download the report",
     body: "Both files list every receipt, category subtotals and the grand total, and the PDF ends with a line proving it all reconciles.",
     buttons: [
-      ["Download CSV", "For Excel or Google Sheets, with exact amounts and every flag."],
+      [
+        "Download CSV",
+        "For Excel or Google Sheets, with exact amounts, every flag and who attended each meal.",
+      ],
       ["Download PDF", "To send to an approver, with an image of every receipt."],
       [
         "For accounting software",
