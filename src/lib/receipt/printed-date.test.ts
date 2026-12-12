@@ -1,6 +1,6 @@
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { checkPrintedDate, readingsOf, usualOrder } from "./printed-date";
+import { checkPrintedDate, monthOfWord, readingsOf, usualOrder } from "./printed-date";
 
 describe("checkPrintedDate", () => {
   it("accepts a date that can only be read one way", () => {
@@ -38,12 +38,26 @@ describe("checkPrintedDate", () => {
     expect(checkPrintedDate("MAR 13 2026", "2026-03-13", "USD")).toBe("consistent");
     expect(checkPrintedDate("Mar 12, 2026 8:14 AM", "2026-03-12", "USD")).toBe("consistent");
     expect(checkPrintedDate("18 November 2026", "2026-11-18", "GBP")).toBe("consistent");
+  });
+
+  it("reads month names in German, French, Spanish, Italian and Portuguese", () => {
+    expect(checkPrintedDate("Berlin, 7. März 2026 19:42", "2026-03-07", "EUR")).toBe("consistent");
+    expect(checkPrintedDate("Le 1er mars 2026", "2026-03-01", "EUR")).toBe("consistent");
+    expect(checkPrintedDate("3 févr. 2026", "2026-02-03", "EUR")).toBe("consistent");
+    expect(checkPrintedDate("5 de marzo de 2026", "2026-03-05", "EUR")).toBe("consistent");
+    expect(checkPrintedDate("12 ago 2026", "2026-08-12", "EUR")).toBe("consistent");
+    expect(checkPrintedDate("9 de dezembro de 2026", "2026-12-09", "BRL")).toBe("consistent");
+    expect(checkPrintedDate("7. März 2026", "2026-07-03", "EUR")).toBe("contradicts");
+    expect(monthOfWord("Août")).toBe(8);
+    expect(monthOfWord("Maybe")).toBe(0);
+    expect(checkPrintedDate("Maybe 12, 2026", "2026-05-12", "USD")).toBe("unknown");
     expect(checkPrintedDate("Sept. 3rd, 2026", "2026-09-03", "USD")).toBe("consistent");
     expect(checkPrintedDate("Nov 8, 2026", "2026-11-18", "USD")).toBe("contradicts");
   });
 
-  it("leaves other languages' month names to the other checks", () => {
-    expect(checkPrintedDate("13 Mär 2026", "2026-03-13", "EUR")).toBe("unknown");
+  it("leaves unlisted languages' month names to the other checks", () => {
+    expect(checkPrintedDate("13 maart 2026", "2026-03-13", "EUR")).toBe("unknown");
+    expect(checkPrintedDate("13 Mär 2026", "2026-03-13", "EUR")).toBe("consistent");
     expect(checkPrintedDate(null, "2026-03-13", "USD")).toBe("unknown");
     expect(checkPrintedDate("31/02/2026", "2026-02-28", "EUR")).toBe("unknown");
   });

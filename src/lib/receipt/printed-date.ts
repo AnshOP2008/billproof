@@ -8,8 +8,9 @@
  *  - it matches one of two valid readings: the order is a guess, settled only when the currency
  *    has a clear local convention (month-first for USD and PHP, year-first for JPY, CNY, KRW
  *    and TWD, day-first for most others) and the model followed it;
- *  - otherwise it is consistent. English month names ("Mar 12, 2026") are read too; other
- *    languages' month names are left to the OCR and second-model checks.
+ *  - otherwise it is consistent. Month names in English, German, French, Spanish,
+ *    Italian and Portuguese ("Mar 12, 2026", "7. März 2026") are read too; other languages'
+ *    month names are left to the OCR and second-model checks.
  */
 import { isIsoDate } from "../shared/dates";
 
@@ -24,10 +25,52 @@ const YEAR_FIRST_CURRENCIES = new Set(["JPY", "CNY", "KRW", "TWD"]);
 const MIXED = new Set(["CAD"]);
 
 const YEAR_FIRST = /^\D*(\d{4})\s*[./\-年]\s*(\d{1,2})\s*[./\-月]\s*(\d{1,2})(?!\d)/;
-const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
-/** "Mar 12, 2026", "MAR 13 2026" or "18 November 2026": English month names only. */
-const NAMED_MONTH_FIRST = /\b([a-z]{3})[a-z]*\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4})\b/i;
-const NAMED_DAY_FIRST = /\b(\d{1,2})(?:st|nd|rd|th)?\s+([a-z]{3})[a-z]*\.?,?\s+(\d{4})\b/i;
+/**
+ * Month words, without accents, in the languages of the sample receipts' neighbours: English,
+ * German, French, Spanish, Italian and Portuguese, full names and the usual short forms. Whole
+ * words only, so "maybe" is not May.
+ */
+const MONTH_WORDS: readonly (readonly string[])[] = [
+  [
+    "january",
+    "jan",
+    "januar",
+    "janner",
+    "janvier",
+    "janv",
+    "enero",
+    "ene",
+    "gennaio",
+    "gen",
+    "janeiro",
+  ],
+  ["february", "feb", "februar", "fevrier", "fevr", "febrero", "febbraio", "fevereiro", "fev"],
+  ["march", "mar", "marz", "maerz", "mars", "marzo", "marco"],
+  ["april", "apr", "avril", "avr", "abril", "abr", "aprile"],
+  ["may", "mai", "mayo", "maggio", "mag", "maio"],
+  ["june", "jun", "juni", "juin", "junio", "giugno", "giu", "junho"],
+  ["july", "jul", "juli", "juillet", "juil", "julio", "luglio", "lug", "julho"],
+  ["august", "aug", "aout", "agosto", "ago"],
+  [
+    "september",
+    "sep",
+    "sept",
+    "septembre",
+    "septiembre",
+    "setiembre",
+    "settembre",
+    "set",
+    "setembro",
+  ],
+  ["october", "oct", "okt", "oktober", "octobre", "octubre", "ottobre", "ott", "outubro"],
+  ["november", "nov", "novembre", "noviembre", "novembro"],
+  ["december", "dec", "dez", "dezember", "decembre", "diciembre", "dic", "dicembre", "dezembro"],
+];
+/** "Mar 12, 2026" or "MAR 13 2026". */
+const NAMED_MONTH_FIRST = /(?<!\p{L})(\p{L}{3,9})\.?\s(\d{1,2})(?:st|nd|rd|th)?,?\s(\d{4})\b/u;
+/** "18 November 2026", "7. März 2026", "1er mars 2026" or "5 de marzo de 2026". */
+const NAMED_DAY_FIRST =
+  /\b(\d{1,2})(?:st|nd|rd|th|er|\.)?\s(?:de\s)?(\p{L}{3,9})\.?,?\s(?:de\s)?(\d{4})\b/u;
 const YEAR_LAST = /^\D*(\d{1,2})\s*[./\-]\s*(\d{1,2})\s*[./\-]\s*(\d{4}|\d{2})(?!\d)/;
 
 /** The local order for a currency, or null when there is no single convention. */
@@ -82,18 +125,29 @@ function onlyValid(candidates: readonly [Order, string | null][]): Map<Order, st
   return readings;
 }
 
+/** The month number for a month word in any listed language, or 0. */
+export function monthOfWord(word: string): number {
+  const plain = word.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+  return MONTH_WORDS.findIndex((words) => words.includes(plain)) + 1;
+}
+
 function namedMonthDate(text: string): string | null {
   const monthFirst = NAMED_MONTH_FIRST.exec(text);
   const dayFirst = NAMED_DAY_FIRST.exec(text);
-  const [name, day, year] =
-    monthFirst === null
-      ? [dayFirst?.[2], dayFirst?.[1], dayFirst?.[3]]
-      : [monthFirst[1], monthFirst[2], monthFirst[3]];
-  const month = MONTHS.indexOf((name ?? "").toLowerCase()) + 1;
-  if (month === 0 || day === undefined || year === undefined) {
-    return null;
+  const candidates: (readonly [string, string, string])[] = [];
+  if (monthFirst !== null) {
+    candidates.push([monthFirst[1] ?? "", monthFirst[2] ?? "", monthFirst[3] ?? ""]);
   }
-  return iso(year, String(month), day);
+  if (dayFirst !== null) {
+    candidates.push([dayFirst[2] ?? "", dayFirst[1] ?? "", dayFirst[3] ?? ""]);
+  }
+  for (const [word, day, year] of candidates) {
+    const month = monthOfWord(word);
+    if (month > 0) {
+      return iso(year, String(month), day);
+    }
+  }
+  return null;
 }
 
 export function checkPrintedDate(
