@@ -13,6 +13,7 @@ import { receiptStage } from "@/lib/pipeline/progress";
 import { EMPTY_DETAILS } from "@/lib/report/details";
 import { CurrencyPicker } from "./currency-picker";
 import { DeclareForm } from "./declare-form";
+import { MileageForm } from "./mileage-form";
 import { DropZone } from "./drop-zone";
 import { ReadinessPanel } from "./readiness-panel";
 import { ReceiptCard } from "./receipt-card";
@@ -65,6 +66,7 @@ export function Workspace() {
       </div>
       <DropZone reportCurrency={currency} />
       <DeclareForm reportCurrency={currency} />
+      <MileageForm reportCurrency={currency} />
       {/* One tree for both layouts, so the panels keep their state when the first receipt arrives. */}
       <div
         className={

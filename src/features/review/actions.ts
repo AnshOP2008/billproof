@@ -12,6 +12,7 @@ import {
 import type { ReviewedField } from "@/lib/receipt/types";
 import { validateCharged } from "@/lib/pipeline/charged";
 import { declaredRecord, type DeclaredInput } from "@/lib/pipeline/declared";
+import { mileageRecord, type MileageInput } from "@/lib/pipeline/mileage";
 import { validateSplit } from "@/lib/settle/people";
 import { localIsoDate } from "@/lib/shared/dates";
 import type { Result } from "@/lib/shared/result";
@@ -117,6 +118,16 @@ export async function setReportCurrency(code: string): Promise<void> {
 /** Adds an expense whose receipt was lost; returns why it was refused, if it was. */
 export async function addDeclaredExpense(input: DeclaredInput): Promise<Result<string>> {
   const result = declaredRecord(crypto.randomUUID(), input, new Date());
+  if (!result.ok) {
+    return result;
+  }
+  await db.receipts.put(result.value);
+  return { ok: true, value: result.value.id };
+}
+
+/** Adds a mileage entry; its total is distance × rate, worked out in code. */
+export async function addMileage(input: MileageInput): Promise<Result<string>> {
+  const result = mileageRecord(crypto.randomUUID(), input, new Date());
   if (!result.ok) {
     return result;
   }

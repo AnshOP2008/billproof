@@ -51,6 +51,12 @@ export interface ReceiptRecord {
   readonly joinedPages?: readonly number[];
   /** What the bank actually charged, typed from a statement; replaces the converted amount. */
   readonly charged?: { readonly amount: string; readonly currency: string };
+  /** Set on a mileage entry: its total is distance × rate, worked out in code. */
+  readonly mileage?: {
+    readonly distance: string;
+    readonly unit: "km" | "mi";
+    readonly rate: string;
+  };
 }
 
 export type ValueSource = "corrected" | "confirmed" | "read" | "missing";

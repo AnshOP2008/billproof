@@ -142,3 +142,22 @@ test("the amount on a bank statement replaces the converted amount, and can be u
   await card.getByRole("button", { name: "Use the ECB rate" }).click();
   await expect(totals(page)).not.toContainText("3290.75");
 });
+
+test("a mileage entry is worked out in code, counted and marked in the CSV", async ({ page }) => {
+  await page.goto("/");
+  await page.getByLabel("Report currency").selectOption("EUR");
+  await page.getByText("Drove for work? Add mileage").click();
+  const form = page.locator("form").filter({ has: page.getByLabel("Distance") });
+  await form.getByLabel("From", { exact: true }).fill("Office");
+  await form.getByLabel("To", { exact: true }).fill("Client site");
+  await form.getByLabel("Distance").fill("42");
+  await form.getByLabel("Rate per km or mile (EUR)").fill("0.30");
+  await form.getByRole("button", { name: "Add mileage" }).click();
+  const card = page.locator("article", { hasText: "Mileage: Office → Client site" });
+  await expect(card.getByText("Counted: 12.60 EUR")).toBeVisible();
+  await expect(totals(page)).toContainText("12.60");
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download CSV" }).click();
+  const csv = await readFile(await (await download).path(), "utf8");
+  expect(csv).toContain("Mileage: 42 km at 0.3 EUR/km, worked out in code");
+});

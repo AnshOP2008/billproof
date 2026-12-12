@@ -11,6 +11,7 @@ import type { ReviewedField } from "../receipt/types";
 import { buildTotals, type ReportRow, type ReportTotals } from "../report/totals";
 import { chargedIn, convertRow } from "./charged";
 import { DECLARED_NOTE } from "./declared";
+import { mileageNote } from "./mileage";
 import { describeIssues, type Issue } from "./issues";
 import { checkedValue, effectiveField, type ReceiptRecord } from "./record";
 
@@ -103,6 +104,7 @@ function toRow(
     counted: trusted && !heldAsDuplicate,
     flags: [
       ...(record.declared === true ? [DECLARED_NOTE] : []),
+      ...(record.mileage === undefined ? [] : [mileageNote(record.mileage, currency ?? "")]),
       ...(conversion.note === null ? [] : [conversion.note]),
       ...issues.map((issue) => issue.message),
     ],
