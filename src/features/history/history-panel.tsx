@@ -12,6 +12,8 @@ interface HistoryPanelProps {
   readonly busy: boolean;
 }
 
+const EMPTY_NOW = "Saved to past reports. This report is empty now.";
+
 const BUTTON = "rounded-md border border-current px-3 py-1 font-medium disabled:opacity-50";
 
 export function HistoryPanel({ current, receiptCount, busy }: HistoryPanelProps) {
@@ -20,7 +22,7 @@ export function HistoryPanel({ current, receiptCount, busy }: HistoryPanelProps)
 
   async function startNew() {
     await startNewReport(current);
-    setMessage("Saved to past reports. This report is empty now.");
+    setMessage(EMPTY_NOW);
   }
 
   async function reopen(archive: ArchivedReport) {
@@ -90,7 +92,7 @@ export function HistoryPanel({ current, receiptCount, busy }: HistoryPanelProps)
             ))}
           </ul>
         ) : null}
-        <p role="status">{message}</p>
+        <p role="status">{message === EMPTY_NOW && receiptCount > 0 ? "" : message}</p>
       </div>
     </details>
   );

@@ -173,6 +173,18 @@ test("a report can be set aside, reopened, and a past report deleted", async ({ 
   const past = page.getByRole("list", { name: "Past reports" });
   await expect(past).toContainText("Receipts of 2026-03-05");
   await expect(past).toContainText("1 receipt, 32.50 EUR");
+  const emptyNow = page.getByText("This report is empty now.");
+  await expect(emptyNow).toBeVisible();
+  // The form is still open: add the taxi again, and the stale message goes.
+  await page.getByLabel("Where").fill("Taxi from Tegel");
+  await page.getByLabel("Date", { exact: true }).fill("2026-03-05");
+  await page.getByLabel("Amount").fill("32,50");
+  await page.getByLabel("Currency", { exact: true }).fill("EUR");
+  await page.getByRole("button", { name: "Add expense without a receipt" }).click();
+  await expect(page.locator("article")).toHaveCount(1);
+  await expect(emptyNow).toBeHidden();
+  await page.getByRole("button", { name: "Remove receipt" }).click();
+  await expect(page.locator("article")).toHaveCount(0);
 
   await past.getByRole("button", { name: "Reopen" }).click();
   await expect(page.locator("article", { hasText: "No receipt: Taxi from Tegel" })).toBeVisible();
