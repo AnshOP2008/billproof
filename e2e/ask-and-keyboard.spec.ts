@@ -102,3 +102,40 @@ test("keyboard only: add a receipt, correct its total and download the CSV", asy
   const csv = await readFile(await (await download).path(), "utf8");
   expect(csv).toContain("25.00");
 });
+
+test("a checked answer can go into the PDF as its summary, and be left out again", async ({
+  page,
+}) => {
+  test.setTimeout(90_000);
+  await mockReading(page);
+  await page.route("**/api/ask", (route) =>
+    route.fulfill({
+      json: {
+        ok: true,
+        answer: {
+          text: "One meal in Berlin, 23.80 EUR, all counted.",
+          receiptIds: [],
+          answerable: true,
+          unverifiedNumbers: [],
+        },
+        provider: "groq",
+        tools: [{ name: "sum", summary: "all: 23.80" }],
+        failures: [],
+      },
+    }),
+  );
+  await page.goto("/");
+  await addGermanReceipt(page);
+  await page.getByRole("button", { name: "Summarise this report for my manager" }).click();
+  await page.getByRole("button", { name: "Add this answer to the PDF as its summary" }).click();
+  await expect(page.getByRole("button", { name: "Added to the PDF" })).toBeDisabled();
+  await expect(page.getByText("Summary (written by AI; every number checked")).toBeVisible();
+
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download PDF" }).click();
+  const pdf = await readFile(await (await download).path(), "latin1");
+  expect(pdf).toContain("One meal in Berlin, 23.80 EUR, all counted.");
+
+  await page.getByRole("button", { name: "Leave it out of the PDF" }).click();
+  await expect(page.getByText("Summary (written by AI; every number checked")).toHaveCount(0);
+});

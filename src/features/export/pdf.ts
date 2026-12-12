@@ -4,6 +4,7 @@
  * so it costs nothing on first load.
  */
 import type { jsPDF as JsPdf } from "jspdf";
+import { AI_SUMMARY_HEADING } from "@/lib/report/ai-summary";
 import { fitInBox } from "@/lib/report/fit";
 import { needsSystemFont, pdfTables } from "@/lib/report/pdf-tables";
 import type { ReportSummary } from "@/lib/report/summary";
@@ -52,6 +53,19 @@ export async function renderReportPdf(summary: ReportSummary): Promise<Blob> {
   if (summary.budgetLine !== null) {
     y += GAP * 0.8;
     writeLine(doc, summary.budgetLine, MARGIN, y, 10);
+  }
+  if (summary.aiSummary !== null) {
+    y += GAP;
+    writeLine(doc, AI_SUMMARY_HEADING, MARGIN, y, 11);
+    const width = doc.internal.pageSize.getWidth() - 2 * MARGIN;
+    const wrapped: unknown = doc.splitTextToSize(summary.aiSummary, width);
+    const lines = Array.isArray(wrapped)
+      ? wrapped.filter((line): line is string => typeof line === "string")
+      : [summary.aiSummary];
+    for (const line of lines) {
+      y += GAP * 0.8;
+      writeLine(doc, line, MARGIN, y, 10);
+    }
   }
   y += GAP / 2;
 

@@ -1,8 +1,11 @@
 "use client";
 /** CSV and PDF downloads of the current report, built in the browser. */
+import { useLiveQuery } from "dexie-react-hooks";
 import { useState } from "react";
+import { clearAiSummary, readAiSummary } from "@/features/ask/summary-store";
 import type { Report } from "@/lib/pipeline/build-report";
 import { buildCsv } from "@/lib/report/csv";
+import { AI_SUMMARY_HEADING, summaryFor } from "@/lib/report/ai-summary";
 import { EMPTY_DETAILS } from "@/lib/report/details";
 import { buildSummary, type Sharing } from "@/lib/report/summary";
 import { localIsoDate } from "@/lib/shared/dates";
@@ -16,13 +19,21 @@ interface ExportButtonsProps {
   readonly titles: ReadonlyMap<string, string>;
   readonly sharing: ReadonlyMap<string, Sharing>;
   readonly checks: Checks;
+  readonly fingerprint: string;
 }
 
 const BUTTON_CLASS =
   "rounded-md border border-neutral-500 px-3 py-1.5 text-sm font-semibold disabled:opacity-60";
 
-export function ExportButtons({ report, titles, sharing, checks }: ExportButtonsProps) {
+export function ExportButtons({
+  report,
+  titles,
+  sharing,
+  checks,
+  fingerprint,
+}: ExportButtonsProps) {
   const [status, setStatus] = useState("");
+  const aiSummary = summaryFor(useLiveQuery(readAiSummary) ?? null, fingerprint);
   const today = localIsoDate(new Date());
 
   function exportCsv() {
@@ -45,6 +56,7 @@ export function ExportButtons({ report, titles, sharing, checks }: ExportButtons
         policyFlags: checks.policyFlags,
         auditNotes: checks.audit,
         details: checks.details ?? EMPTY_DETAILS,
+        aiSummary,
       });
       downloadBlob(await renderReportPdf(summary), `expense-report-${today}.pdf`);
       setStatus(
@@ -73,6 +85,19 @@ export function ExportButtons({ report, titles, sharing, checks }: ExportButtons
           Download PDF
         </button>
       </div>
+      {aiSummary === null ? null : (
+        <div className="rounded-lg border border-neutral-300 p-2 text-xs dark:border-neutral-700">
+          <p className="font-semibold">{AI_SUMMARY_HEADING}</p>
+          <p>{aiSummary}</p>
+          <button
+            type="button"
+            onClick={() => void clearAiSummary()}
+            className="mt-1 underline underline-offset-2"
+          >
+            Leave it out of the PDF
+          </button>
+        </div>
+      )}
       <p role="status" className="text-muted text-xs">
         {status}
       </p>

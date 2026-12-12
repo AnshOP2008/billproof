@@ -6,10 +6,12 @@
 import { useId, useState, type FormEvent } from "react";
 import { MAX_QUESTION_LENGTH, type AskResponse } from "@/lib/ask/api";
 import { describeAnswerSource, readReply } from "@/lib/ask/reply-view";
+import { canAddToReport } from "@/lib/report/ai-summary";
 import { toAskRows } from "@/lib/ask/rows";
 import type { ReportRow } from "@/lib/report/totals";
 import { localIsoDate } from "@/lib/shared/dates";
 import { askQuestion } from "./ask-client";
+import { saveAiSummary } from "./summary-store";
 
 const SUGGESTIONS = [
   "How much did we spend on local transport in March?",
@@ -25,18 +27,22 @@ interface AskPanelProps {
   readonly currency: string;
   readonly paidBy: ReadonlyMap<string, string | null>;
   readonly titles: ReadonlyMap<string, string>;
+  /** Identifies the report as it is now; a summary is saved with the report it was written for. */
+  readonly fingerprint: string;
 }
 
-export function AskPanel({ rows, currency, paidBy, titles }: AskPanelProps) {
+export function AskPanel({ rows, currency, paidBy, titles, fingerprint }: AskPanelProps) {
   const inputId = useId();
   const [question, setQuestion] = useState("");
   const [busy, setBusy] = useState(false);
   const [reply, setReply] = useState<unknown>(null);
+  const [askedFor, setAskedFor] = useState("");
 
   async function ask(text: string) {
     setQuestion(text);
     setBusy(true);
     setReply(null);
+    setAskedFor(fingerprint);
     setReply(
       await askQuestion({
         question: text,
@@ -101,7 +107,9 @@ export function AskPanel({ rows, currency, paidBy, titles }: AskPanelProps) {
       </div>
       <div role="status" aria-live="polite" className="mt-3 text-sm">
         {busy ? "Working it out with the report's numbers…" : null}
-        {reply === null ? null : <Reply reply={readReply(reply)} titles={titles} />}
+        {reply === null ? null : (
+          <Reply reply={readReply(reply)} titles={titles} askedFor={askedFor} />
+        )}
       </div>
       <p className="text-muted mt-2 text-xs">
         Your question and the report rows (merchant, date, category, amounts) are sent to an AI
@@ -111,7 +119,14 @@ export function AskPanel({ rows, currency, paidBy, titles }: AskPanelProps) {
   );
 }
 
-function Reply({ reply, titles }: { reply: AskResponse; titles: ReadonlyMap<string, string> }) {
+interface ReplyProps {
+  readonly reply: AskResponse;
+  readonly titles: ReadonlyMap<string, string>;
+  readonly askedFor: string;
+}
+
+function Reply({ reply, titles, askedFor }: ReplyProps) {
+  const [added, setAdded] = useState(false);
   if (!reply.ok) {
     return <p className="font-medium text-red-800 dark:text-red-300">{reply.error}</p>;
   }
@@ -140,6 +155,20 @@ function Reply({ reply, titles }: { reply: AskResponse; titles: ReadonlyMap<stri
         </ul>
       ) : null}
       <p className="text-muted text-xs">{describeAnswerSource(reply)}</p>
+      {canAddToReport(answer) ? (
+        <button
+          type="button"
+          disabled={added}
+          onClick={() =>
+            void saveAiSummary({ text: answer.text, fingerprint: askedFor }).then(() => {
+              setAdded(true);
+            })
+          }
+          className="rounded-md border border-current px-3 py-1 text-xs font-medium disabled:opacity-60"
+        >
+          {added ? "Added to the PDF" : "Add this answer to the PDF as its summary"}
+        </button>
+      ) : null}
     </div>
   );
 }

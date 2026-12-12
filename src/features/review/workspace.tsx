@@ -11,6 +11,7 @@ import { TelegramPanel } from "@/features/telegram/telegram-panel";
 import { GuidedTour } from "@/features/tour/guided-tour";
 import { receiptTitle } from "@/lib/pipeline/continuation";
 import { receiptStage } from "@/lib/pipeline/progress";
+import { reportFingerprint } from "@/lib/report/ai-summary";
 import { EMPTY_DETAILS } from "@/lib/report/details";
 import { CurrencyPicker } from "./currency-picker";
 import { DeclareForm } from "./declare-form";
@@ -30,6 +31,7 @@ export function Workspace() {
   const titles = new Map(records.map((record) => [record.id, receiptTitle(record)]));
   const checks = useChecks(records, report, currency, titles);
   const hasReceipts = loaded && records.length > 0;
+  const fingerprint = reportFingerprint(currency, report.totals.grandTotal, report.rows);
   const paidBy = new Map(records.map((record) => [record.id, record.paidBy]));
   const sharing = new Map(
     records.map((record) => [record.id, { paidBy: record.paidBy, sharedBy: record.sharedBy }]),
@@ -114,10 +116,22 @@ export function Workspace() {
                   titles={titles}
                   budget={checks.budget}
                 />
-                <ExportButtons report={report} titles={titles} sharing={sharing} checks={checks} />
+                <ExportButtons
+                  report={report}
+                  titles={titles}
+                  sharing={sharing}
+                  checks={checks}
+                  fingerprint={fingerprint}
+                />
               </div>
               {checks.readiness === null ? null : <ReadinessPanel readiness={checks.readiness} />}
-              <AskPanel rows={report.rows} currency={currency} paidBy={paidBy} titles={titles} />
+              <AskPanel
+                rows={report.rows}
+                currency={currency}
+                paidBy={paidBy}
+                titles={titles}
+                fingerprint={fingerprint}
+              />
               <SpendCharts totals={report.totals} />
               <SettlePanel report={report} sharing={sharing} />
             </>

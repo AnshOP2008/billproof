@@ -43,6 +43,7 @@ export interface ReportSummary {
   /** "Prepared by: …" lines for the header, and the budget line when a budget is set. */
   readonly details: readonly string[];
   readonly budgetLine: string | null;
+  readonly aiSummary: string | null;
   readonly transfers: readonly {
     readonly from: string;
     readonly to: string;
@@ -72,6 +73,8 @@ export interface SummaryInput {
   readonly policyFlags: PolicyFlags;
   readonly auditNotes: PolicyFlags;
   readonly details: ReportDetails;
+  /** A checked AI summary written for this exact report, or null. */
+  readonly aiSummary?: string | null;
 }
 
 export function buildSummary({
@@ -82,6 +85,7 @@ export function buildSummary({
   policyFlags,
   auditNotes,
   details,
+  aiSummary = null,
 }: SummaryInput): ReportSummary {
   const { rows, totals } = report;
   const currency = totals.currency;
@@ -94,6 +98,7 @@ export function buildSummary({
   return {
     currency,
     generatedOn,
+    aiSummary,
     grandTotal: totals.grandTotal,
     rows: rows.map((row) => ({
       id: row.id,
