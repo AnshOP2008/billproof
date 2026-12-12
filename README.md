@@ -71,7 +71,9 @@ The full requirement → test table, with counts and coverage, is in
    structured output checked by a zod schema. Providers fall back in order (Gemini, Qwen on Groq,
    Qwen on Cloudflare, Gemma on OpenRouter) on errors, timeouts or rate limits.
 3. **Verification, in code:** line items + tax + tip − discount must equal the total; an OCR pass in
-   the browser (Tesseract) must find the same numbers; low-confidence receipts get a second read
+   the browser (Tesseract) must find the same numbers and currency marks; the date must fit the
+   digits printed on the receipt, read in the currency's usual day/month order (a date that
+   contradicts them is held back); low-confidence receipts get a second read
    from a different model. Each field gets a level (Sure, Check, Unsure) with the reasons shown.
 4. **Report, in code:** exact decimal arithmetic, currency conversion at the receipt date's rate,
    duplicate detection, and nothing uncertain counted until a person confirms it.
