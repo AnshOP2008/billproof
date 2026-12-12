@@ -30,6 +30,20 @@ export function evaluatePolicies(
   );
 }
 
+/** Each receipt's violation messages, for the receipt cards and the exports. */
+export function messagesByReceipt(
+  violations: readonly PolicyViolation[],
+): ReadonlyMap<string, readonly string[]> {
+  const grouped = new Map<string, string[]>();
+  for (const violation of violations) {
+    grouped.set(violation.receiptId, [
+      ...(grouped.get(violation.receiptId) ?? []),
+      violation.message,
+    ]);
+  }
+  return grouped;
+}
+
 function checkRule(
   rule: PolicyRule,
   receipt: PolicyReceipt,

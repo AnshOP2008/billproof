@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { evaluatePolicies, mentionsAny, type PolicyReceipt } from "./evaluate";
+import { evaluatePolicies, mentionsAny, messagesByReceipt, type PolicyReceipt } from "./evaluate";
 import { ALCOHOL_KEYWORDS, policySchema, type PolicyRule } from "./rules";
 
 const mealLimit: PolicyRule = {
@@ -94,5 +94,18 @@ describe("policy schema (AI output is validated before use)", () => {
     expect(policySchema.safeParse([{ ...mealLimit, maxAmount: "-5" }]).success).toBe(false);
     expect(policySchema.safeParse([{ ...mealLimit, category: "snacks" }]).success).toBe(false);
     expect(policySchema.safeParse([{ kind: "vibes", id: "x", label: "x" }]).success).toBe(false);
+  });
+});
+
+describe("policy flags per receipt (shown on cards and in exports)", () => {
+  it("groups every violation message under its receipt, in order", () => {
+    const grouped = messagesByReceipt([
+      { ruleId: "no-alcohol", receiptId: "r1", message: "No alcohol: beer" },
+      { ruleId: "meal-limit", receiptId: "r2", message: "Over the meal limit" },
+      { ruleId: "no-alcohol", receiptId: "r1", message: "No alcohol: wine" },
+    ]);
+    expect(grouped.get("r1")).toEqual(["No alcohol: beer", "No alcohol: wine"]);
+    expect(grouped.get("r2")).toEqual(["Over the meal limit"]);
+    expect(grouped.get("r3")).toBeUndefined();
   });
 });

@@ -31,10 +31,17 @@ const sharing = new Map<string, Sharing>([
   ["a", { paidBy: "Asha", sharedBy: ["Asha", "Ravi"] }],
   ["b", { paidBy: "Ravi", sharedBy: [] }],
 ]);
+const policyFlags = new Map([["a", ['No alcohol: "Pils 0,5l"']]]);
 
 describe("judge test 6: the exports agree with the totals", () => {
   const report = tripReport();
-  const summary = buildSummary({ report, titles, sharing, generatedOn: "2026-12-12" });
+  const summary = buildSummary({
+    report,
+    titles,
+    sharing,
+    generatedOn: "2026-12-12",
+    policyFlags,
+  });
 
   it("shows the same amounts in the PDF, the CSV and the totals", () => {
     const csvLines = buildCsv(report.rows, report.totals).trim().split("\r\n");
@@ -61,6 +68,7 @@ describe("judge test 6: the exports agree with the totals", () => {
       titles,
       sharing,
       generatedOn: "x",
+      policyFlags: new Map(),
     });
     expect(noCurrency.rows[0]?.original).toBe("23.8");
     expect(summary.excluded).toEqual([
@@ -80,13 +88,35 @@ describe("judge test 6: the exports agree with the totals", () => {
       "By category",
       "By week",
       "Left out of the total",
+      "Policy flags",
       "Settle up",
     ]);
   });
 
+  it("carries policy flags into the CSV and the PDF without changing any amount", () => {
+    const plainCsv = buildCsv(report.rows, report.totals);
+    const flaggedCsv = buildCsv(report.rows, report.totals, policyFlags);
+    const amounts = (csv: string) => csv.split("\r\n").map((line) => line.split(",")[8]);
+    expect(amounts(flaggedCsv)).toEqual(amounts(plainCsv));
+    const [header, cafe, hotel] = flaggedCsv.split("\r\n");
+    expect(header?.endsWith(",Policy")).toBe(true);
+    expect(cafe?.endsWith(',"No alcohol: ""Pils 0,5l"""')).toBe(true);
+    expect(hotel?.endsWith(",")).toBe(true);
+    expect(summary.rows[0]?.policy).toBe('No alcohol: "Pils 0,5l"');
+    const policyTable = pdfTables(summary).find((table) => table.title === "Policy flags");
+    expect(policyTable?.body).toEqual([["cafe.jpg", 'No alcohol: "Pils 0,5l"']]);
+    expect(summary.balanced).toBe(true);
+  });
+
   it("says so when the totals do not add up", () => {
     const tampered = { ...report, totals: { ...report.totals, grandTotal: "1.00" } };
-    const broken = buildSummary({ report: tampered, titles, sharing: new Map(), generatedOn: "x" });
+    const broken = buildSummary({
+      report: tampered,
+      titles,
+      sharing: new Map(),
+      generatedOn: "x",
+      policyFlags: new Map(),
+    });
     expect(broken.balanced).toBe(false);
     expect(broken.reconciliation[1]).toMatch(/does NOT match the report total 1\.00\.$/);
     expect(pdfTables(broken).map((table) => table.title)).toEqual([

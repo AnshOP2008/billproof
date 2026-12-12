@@ -9,6 +9,7 @@ import { sumAmounts, toMoneyString } from "../money/money";
 import { CATEGORIES, CATEGORY_LABELS } from "../receipt/types";
 import { computeBalances, fromMinorUnits, type SharedExpense } from "../settle/balances";
 import { settleUp } from "../settle/settle-up";
+import type { PolicyFlags } from "./csv";
 import { isCountable } from "./totals";
 
 export interface SummaryRow {
@@ -21,6 +22,7 @@ export interface SummaryRow {
   readonly amount: string;
   readonly counted: boolean;
   readonly flags: string;
+  readonly policy: string;
 }
 
 export interface ReportSummary {
@@ -31,6 +33,7 @@ export interface ReportSummary {
   readonly byCategory: readonly { readonly label: string; readonly amount: string }[];
   readonly byWeek: readonly { readonly week: string; readonly amount: string }[];
   readonly excluded: readonly { readonly title: string; readonly reason: string }[];
+  readonly policyViolations: readonly { readonly title: string; readonly message: string }[];
   readonly transfers: readonly {
     readonly from: string;
     readonly to: string;
@@ -50,6 +53,7 @@ export interface SummaryInput {
   readonly titles: ReadonlyMap<string, string>;
   readonly sharing: ReadonlyMap<string, Sharing>;
   readonly generatedOn: string;
+  readonly policyFlags: PolicyFlags;
 }
 
 export function buildSummary({
@@ -57,6 +61,7 @@ export function buildSummary({
   titles,
   sharing,
   generatedOn,
+  policyFlags,
 }: SummaryInput): ReportSummary {
   const { rows, totals } = report;
   const currency = totals.currency;
@@ -80,6 +85,7 @@ export function buildSummary({
       amount: row.convertedTotal ?? "",
       counted: isCountable(row),
       flags: row.flags.join("; "),
+      policy: (policyFlags.get(row.id) ?? []).join("; "),
     })),
     byCategory: CATEGORIES.flatMap((category) => {
       const amount = totals.byCategory[category];
@@ -90,6 +96,12 @@ export function buildSummary({
       title: titles.get(excluded.id) ?? excluded.id,
       reason: excluded.reason,
     })),
+    policyViolations: rows.flatMap((row) =>
+      (policyFlags.get(row.id) ?? []).map((message) => ({
+        title: titles.get(row.id) ?? row.id,
+        message,
+      })),
+    ),
     transfers: transfersFor(report, sharing),
     reconciliation: [
       `${rows.length} receipts in the report; ${counted.length} counted; ${totals.excludedRows.length} left out and listed with the reason.`,

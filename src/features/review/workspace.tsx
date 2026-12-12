@@ -5,7 +5,7 @@ import { ExportButtons } from "@/features/export/export-buttons";
 import { PolicyPanel } from "@/features/policy/policy-panel";
 import { TelegramPanel } from "@/features/telegram/telegram-panel";
 import { readPolicy } from "@/features/policy/policy-store";
-import { evaluatePolicies } from "@/lib/policy/evaluate";
+import { evaluatePolicies, messagesByReceipt } from "@/lib/policy/evaluate";
 import { policyReceiptsFrom } from "@/lib/policy/inputs";
 import { useLiveQuery } from "dexie-react-hooks";
 import { receiptStage } from "@/lib/pipeline/progress";
@@ -33,10 +33,7 @@ export function Workspace() {
     policyReceiptsFrom(records, report.rows),
     currency,
   );
-  const flagsFor = (id: string) =>
-    violations
-      .filter((violation) => violation.receiptId === id)
-      .map((violation) => violation.message);
+  const policyFlags = messagesByReceipt(violations);
   const titles = new Map(records.map((record) => [record.id, titleOf(record)]));
   const paidBy = new Map(records.map((record) => [record.id, record.paidBy]));
   const sharing = new Map(
@@ -73,14 +70,19 @@ export function Workspace() {
                 issues={report.issues.get(record.id) ?? []}
                 reportCurrency={currency}
                 canRetry={receiptStage(record) === "stopped"}
-                policyFlags={flagsFor(record.id)}
+                policyFlags={policyFlags.get(record.id) ?? []}
               />
             ))}
           </section>
           <div className="space-y-4">
             <div>
               <TotalsPanel totals={report.totals} rows={report.rows} titles={titles} />
-              <ExportButtons report={report} titles={titles} sharing={sharing} />
+              <ExportButtons
+                report={report}
+                titles={titles}
+                sharing={sharing}
+                policyFlags={policyFlags}
+              />
             </div>
             <AskPanel rows={report.rows} currency={currency} paidBy={paidBy} titles={titles} />
             <SpendCharts totals={report.totals} />

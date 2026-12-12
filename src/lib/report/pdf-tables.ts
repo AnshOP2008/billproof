@@ -81,6 +81,13 @@ function buildTables(summary: ReportSummary): PdfTable[] {
       body: summary.excluded.map((entry) => [entry.title, entry.reason]),
     });
   }
+  if (summary.policyViolations.length > 0) {
+    tables.push({
+      title: "Policy flags",
+      head: ["Receipt", "Rule broken"],
+      body: summary.policyViolations.map((entry) => [entry.title, entry.message]),
+    });
+  }
   if (summary.transfers.length > 0) {
     tables.push({
       title: "Settle up",
