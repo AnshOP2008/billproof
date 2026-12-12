@@ -141,6 +141,19 @@ would have looked as if it named Cuban pesos and lost confidence. _Fix:_ codes c
 allow-list of common currencies that are not words; "$" is ignored. _Test:_ "ignores ISO codes
 that are also everyday words" in [`ocr-currency.test.ts`](../src/lib/pipeline/ocr-currency.test.ts).
 
+**20. Settled duplicates stayed on the "Ready to file?" checklist.**
+_Found:_ a judge-style pass of the sample trip on the live site. _Cause:_ the checklist listed
+every duplicate note, on both copies, whether or not a choice had been made, so pressing "keep
+both" changed the total but not the list. _Fix:_ a duplicate is a to-do only on the copy still
+held out of the totals; the cards keep their notes. _Test:_ "chases a duplicate only on the copy
+still held out" in [`readiness.test.ts`](../src/lib/report/readiness.test.ts), and the journey
+e2e checks the list before and after "keep both".
+
+**21. "This report is empty now." stayed on screen after receipts arrived.**
+_Found:_ the same live pass, after starting a new report and loading the sample trip. _Cause:_
+the Past reports panel kept its last status message. _Fix:_ that message shows only while the
+report is empty. _Test:_ the past-reports e2e in [`more-features.spec.ts`](../e2e/more-features.spec.ts).
+
 ## Tooling problems and their causes
 
 - **A stale production server was tested by mistake:** a `next start` left running on the e2e
