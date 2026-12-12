@@ -54,3 +54,11 @@ describe("image quality (judge test 2: blurry or cropped receipts are flagged, n
     expect(Array.from(toGrayscale(rgba))).toEqual([255, 0, 76]);
   });
 });
+
+describe("blur cut-off calibrated on real photos", () => {
+  it("sits between the blurred sample (score 1) and the softest readable real photo (61)", async () => {
+    const { DEFAULT_THRESHOLDS } = await import("./quality");
+    expect(DEFAULT_THRESHOLDS.minBlurScore).toBeGreaterThan(1 * 10);
+    expect(DEFAULT_THRESHOLDS.minBlurScore).toBeLessThan(61 / 1.5);
+  });
+});

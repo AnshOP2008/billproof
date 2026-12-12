@@ -45,18 +45,50 @@ the field at its computed confidence.
 What the app caught without any model on these samples:
 
 - the taxi receipt whose lines add up to 47.94 but whose printed total says 52.94 (arithmetic check),
-- the blurry pharmacy receipt (sharpness score 1 against a threshold of 100),
+- the blurry pharmacy receipt (sharpness score 1 against a threshold of 30),
 - the cropped dinner receipt (no total, so it is listed under "Not counted yet"),
 - the second photo of the Berlin receipt (same merchant, date and amount: held out as a duplicate).
 
+## Real photos (10 public receipts, 12 Dec 2026)
+
+The samples above are rendered by our own script, so they are clean. To test real photos we took
+ten public-domain or freely licensed receipt photos from Wikimedia Commons (they are not stored in
+this repository): a dim Kathmandu restaurant bill printed with two calendars, two Croatian bills
+in kuna, a long Polish DIY-store receipt, an Indonesian convenience-store receipt, a Ukrainian
+supermarket receipt, an Indian prepaid auto-rickshaw slip with Malayalam text, a handwritten
+Hamburg taxi sum, a crumpled US store receipt and a Thai food-court slip. Seven have a hand-written
+answer key; the same script scores them (`npx tsx scripts/eval-samples.mts <url> <manifest> <out>`).
+
+**In the full app, end to end** (report currency EUR): 8 of 10 receipts were counted, every one
+with the right total, currency and date, converted at the rate for its own date (kuna in 2011
+and 2020, rupiah, zloty, hryvnia, baht, Nepalese and Indian rupees). The other two print no
+date, so the app left the date empty, said "Date missing: enter it by hand" and kept them out
+of the total. The CSV and PDF reconciled, and the Cyrillic and Thai merchant names were drawn in
+the PDF.
+
+**What the real photos changed:**
+
+| Found                                                                                      | Fix                                                                                      |
+| ------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------- |
+| A readable but small, dim photo (sharpness 61) was refused as blurry                       | Blur cut-off lowered from 100 to 30: the blurred sample scores 1, real photos 61 to 2718 |
+| The Kathmandu bill's 10 % service charge looked like a 59.50 mismatch                      | Prompt: a service charge is a tip; it now adds up exactly                                |
+| The same bill prints 2071/11/25 (Nepali calendar) and 2015/03/09; one model took the first | Prompt: give the Gregorian date when two calendars are printed                           |
+| No currency printed on the Kathmandu bill, so it was left empty                            | Prompt: infer from a clear city or country, marked partial so a person confirms it       |
+
+**Field accuracy after the fix** (7 receipts with a key, 35 fields): first read 31 of 35. All
+four misses are judgement calls on the merchant (the legal operator "PT. Lancar Wiguna
+Sejahtera" for a Lawson store, "City Traffic Police, Kollam" for the prepaid-auto booth, the
+hotel bar instead of the hotel group) or the category (drinks from a dollar store filed as
+meals). Every total, currency and date was right, and no date was invented for the two
+receipts that print none. The sample trip still scored 50 of 50 with the new prompt.
+
 ## Limits, honestly
 
-- Ten receipts is a small sample, and these were rendered by our own script, so they are cleaner
-  than real phone photos. They do cover five currencies and three scripts (Latin, Devanagari,
-  Japanese).
+- Twenty receipts (ten rendered, ten real) is a small sample. Together they cover twelve
+  currencies and six scripts (Latin, Devanagari, Japanese, Cyrillic, Thai, Malayalam).
 - Running the eval found one real bug: printed receipts share a layout, so a 64-bit image hash
   put _different_ receipts 2 to 7 bits apart. An image match now also needs the same amount.
-- 50 of 50 on ten clean, rendered receipts does not mean 100 % on real phone photos; expect
-  misses on crumpled, faded or handwritten receipts. That is why every value carries a computed
+- Expect misses on crumpled, faded or handwritten receipts, and on which of several printed
+  names counts as the merchant. That is why every value carries a computed
   confidence and nothing uncertain is counted until a person confirms it.
 - In the app the second read runs only for receipts with a low-confidence field.

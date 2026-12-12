@@ -2,8 +2,11 @@
  * Field accuracy on the sample trip through the real provider chain: each photo is read twice,
  * as the app does (first read, then an independent second model), and every field is scored
  * against the manifest. Run with the dev server up: npx tsx scripts/eval-samples.mts
+ * Another set of photos (for example real public receipts) can be scored the same way:
+ *   npx tsx scripts/eval-samples.mts <base-url> <folder/manifest.json> <results.md>
  */
 import { readFile, writeFile } from "node:fs/promises";
+import { pathToFileURL } from "node:url";
 import { z } from "zod";
 import { extractResponseSchema } from "../src/lib/extract/api";
 import { normaliseExtraction, type ReadReceipt } from "../src/lib/extract/normalise";
@@ -12,6 +15,14 @@ import { REVIEWED_FIELDS, type ReviewedField } from "../src/lib/receipt/types";
 import { sha256Hex } from "../src/lib/shared/sha256";
 
 const BASE = process.argv[2] ?? "http://localhost:3000";
+const MANIFEST =
+  process.argv[3] === undefined
+    ? new URL("../public/samples/manifest.json", import.meta.url)
+    : pathToFileURL(process.argv[3]);
+const RESULTS =
+  process.argv[4] === undefined
+    ? new URL("../docs/eval-results.md", import.meta.url)
+    : pathToFileURL(process.argv[4]);
 const TODAY = "2026-12-12";
 const PAUSE_MS = 3500;
 const failures: string[] = [];
@@ -59,9 +70,7 @@ function correct(field: ReviewedField, receipt: ReadReceipt, expected: string | 
   return value === expected;
 }
 
-const manifest = manifestSchema.parse(
-  JSON.parse(await readFile(new URL("../public/samples/manifest.json", import.meta.url), "utf8")),
-);
+const manifest = manifestSchema.parse(JSON.parse(await readFile(MANIFEST, "utf8")));
 const tally = {
   fields: 0,
   firstRight: 0,
@@ -73,7 +82,7 @@ const tally = {
 const lines: string[] = [];
 
 for (const sample of manifest.filter((entry) => entry.expect.merchant !== null)) {
-  const bytes = await readFile(new URL(`../public/samples/${sample.file}`, import.meta.url));
+  const bytes = await readFile(new URL(sample.file, MANIFEST));
   const first = await read(bytes, "first");
   const second = first === null ? null : await read(bytes, "second", first.provider);
   const marks = SCORED.map((field) => {
@@ -112,6 +121,6 @@ const table = [
 ];
 const failed = failures.map((line) => `- ${line}`).join("\n") || "- none";
 await writeFile(
-  new URL("../docs/eval-results.md", import.meta.url),
+  RESULTS,
   `# Sample trip eval, ${new Date().toISOString().slice(0, 16)} UTC\n\n${table.join("\n")}\n\n${summary}\n\nReads that failed (– above):\n${failed}\n`,
 );

@@ -4,7 +4,9 @@
  *
  * Blur is the variance of the Laplacian: sharp print has strong second derivatives at its
  * edges, a blurred photo does not. Callers downscale images to a fixed width first so scores
- * are comparable; the thresholds were calibrated on the sample pack at that width.
+ * are comparable. Calibration at that width: the blurred sample scores 1; real public receipt
+ * photos (dim, crumpled, small) score 61 to 2700 and all were read correctly, so the cut-off
+ * sits at 30, well clear of both (docs/EVAL.md).
  */
 import { valueAt } from "../shared/arrays";
 
@@ -31,7 +33,7 @@ export interface QualityThresholds {
 }
 
 export const DEFAULT_THRESHOLDS: QualityThresholds = {
-  minBlurScore: 100,
+  minBlurScore: 30,
   minContrast: 20,
   minSide: 200,
 };

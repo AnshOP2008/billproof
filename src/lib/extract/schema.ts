@@ -49,14 +49,18 @@ export const lineItemSchema = z.object({
 export const extractionSchema = z
   .object({
     isReceipt: z.boolean().describe("False if the image is not a receipt, invoice or order"),
-    merchant: textField("Business name as printed"),
-    date: textField("Purchase date as YYYY-MM-DD; null if not printed"),
+    merchant: textField(
+      "Business name as printed: the shop, restaurant or brand customers see, not the legal operator",
+    ),
+    date: textField("Purchase date as YYYY-MM-DD in the Gregorian calendar; null if not printed"),
     printedDate: z.string().nullable().describe("The date exactly as printed"),
     currency: textField("ISO 4217 code such as INR, EUR, JPY or USD"),
     total: textField("Grand total exactly as printed, no symbol"),
     tax: textField("Total tax (VAT, GST, MwSt, 消費税) exactly as printed"),
     subtotal: printedAmount,
-    tip: printedAmount,
+    tip: printedAmount.describe(
+      "Tip, gratuity or service charge added on top, exactly as printed; null if absent",
+    ),
     discount: printedAmount,
     category: z.object({
       text: z.enum(CATEGORIES).nullable().describe(`What was bought. ${CATEGORY_GUIDE}`),
@@ -89,6 +93,8 @@ export const EXTRACTION_INSTRUCTIONS = [
   "Never guess. If a value is not printed or you cannot read it, return null and mark it unreadable.",
   "Copy amounts exactly as printed (for example 1.234,56 or 2,45,000.00). Do not add, convert or round.",
   "Give the date as YYYY-MM-DD only when the printed day, month and year are unambiguous.",
-  "Infer the currency from the symbol, the country or the language only when it is clear.",
+  "If two dates are printed (a local calendar and the Gregorian one), give the Gregorian date.",
+  "Infer the currency from the symbol, or from the city or country in the address when it is clear (Kathmandu means NPR). Mark an inferred currency as partial.",
+  "A service charge is a tip: put it in tip, not in the line items.",
   `Pick the category from what was bought. ${CATEGORY_GUIDE}.`,
 ].join("\n");

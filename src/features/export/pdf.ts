@@ -14,6 +14,8 @@ const MARGIN = 40;
 const GAP = 18;
 const CELL_FONT = 8;
 const CELL_PADDING = 3;
+/** jspdf-autotable's default body text colour, so drawn text matches the printed text. */
+const CELL_TEXT_COLOR = "#505050";
 
 /** Writes one line, drawing it with the system font when the built-in fonts cannot. */
 function writeLine(doc: JsPdf, text: string, x: number, y: number, fontSize: number): void {
@@ -73,7 +75,8 @@ export async function renderReportPdf(summary: ReportSummary): Promise<Blob> {
       },
       didDrawCell: (data) => {
         const text: unknown = Reflect.get(data.cell, "systemText");
-        const image = typeof text === "string" ? drawSystemText(text, CELL_FONT) : null;
+        const image =
+          typeof text === "string" ? drawSystemText(text, CELL_FONT, CELL_TEXT_COLOR) : null;
         if (image !== null) {
           const top = data.cell.y + (data.cell.height - image.height) / 2;
           doc.addImage(
