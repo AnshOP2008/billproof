@@ -111,6 +111,20 @@ from" and "Drove to". _Test:_ [`finish-report.spec.ts`](../e2e/finish-report.spe
 mileage test in [`more-features.spec.ts`](../e2e/more-features.spec.ts) find each field by its
 exact label.
 
+**16. A semicolon inside a quoted header made the statement reader split on semicolons.**
+_Found:_ before commit, by the CSV round-trip property test, which shrank the failure to a
+header cell holding only ";". _Cause:_ the separator was chosen by counting commas and
+semicolons on the first line, including those inside quotes. _Fix:_ quoted cells are removed
+before counting. _Test:_ the round-trip property in
+[`statement.test.ts`](../src/lib/statement/statement.test.ts).
+
+**17. A card charge was matched to a duplicate copy instead of the receipt that counts.**
+_Found:_ trying "Check against your card statement" on the sample trip in the browser. _Cause:_
+the two photos of the Berlin bill tied on amount, date and name, and the tie fell to whichever
+random id sorted first. _Fix:_ a counted receipt wins a tie over a copy left out of the total,
+and a left-over copy says why. _Test:_ "gives a charge to the counted receipt" in
+[`statement.test.ts`](../src/lib/statement/statement.test.ts).
+
 ## Tooling problems and their causes
 
 - **A stale production server was tested by mistake:** a `next start` left running on the e2e
