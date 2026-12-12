@@ -5,6 +5,7 @@
 import { differenceHash } from "@/lib/image/dhash";
 import { assessQuality } from "@/lib/image/quality";
 import type { ReceiptRecord, StepLog } from "@/lib/pipeline/record";
+import { provenanceHints, scanWindow } from "@/lib/image/provenance";
 import { sha256Hex } from "@/lib/shared/sha256";
 import { db } from "./db";
 import { compressToJpeg, decodeImage, grayscaleAt } from "./image-tools";
@@ -16,7 +17,7 @@ export const MAX_FILES_PER_DROP = 50;
 const MAX_FILE_BYTES = 25 * 1024 * 1024;
 
 /** Where a stored image came from: a page of a PDF, or pages joined into one receipt. */
-export type ImageOrigin = Pick<ReceiptRecord, "pdfId" | "joinedPages">;
+export type ImageOrigin = Pick<ReceiptRecord, "pdfId" | "joinedPages" | "provenance">;
 
 export interface PageImage {
   readonly source: CanvasImageSource;
@@ -40,7 +41,11 @@ async function addFile(file: File): Promise<string[]> {
       throw new Error("File is larger than 25 MB");
     }
     const pages = await toPageImages(file);
-    const origin: ImageOrigin = pages.length > 1 ? { pdfId: crypto.randomUUID() } : {};
+    const hints = isPdf(file) ? [] : await readProvenance(file);
+    const origin: ImageOrigin = {
+      ...(pages.length > 1 ? { pdfId: crypto.randomUUID() } : {}),
+      ...(hints.length > 0 ? { provenance: hints } : {}),
+    };
     const ids: string[] = [];
     for (const page of pages) {
       ids.push(await storePage(file.name, page, origin));
@@ -52,8 +57,22 @@ async function addFile(file: File): Promise<string[]> {
   }
 }
 
+function isPdf(file: File): boolean {
+  return file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");
+}
+
+/** Metadata hints from the original bytes, before re-encoding to JPEG drops them. */
+async function readProvenance(file: File): Promise<string[]> {
+  const parts = await Promise.all(
+    scanWindow(file.size).map(
+      async ({ start, end }) => new Uint8Array(await file.slice(start, end).arrayBuffer()),
+    ),
+  );
+  return [...new Set(parts.flatMap((part) => provenanceHints(part)))];
+}
+
 async function toPageImages(file: File): Promise<PageImage[]> {
-  if (file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf")) {
+  if (isPdf(file)) {
     const pages = await renderPdfPages(file);
     return pages.map(({ canvas, page }) => ({
       source: canvas,
@@ -115,7 +134,7 @@ function newRecord(
   page: number | null,
   details: Pick<
     ReceiptRecord,
-    "sha256" | "imageHash" | "quality" | "steps" | "pdfId" | "joinedPages"
+    "sha256" | "imageHash" | "quality" | "steps" | "pdfId" | "joinedPages" | "provenance"
   >,
 ): ReceiptRecord {
   return {

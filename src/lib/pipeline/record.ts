@@ -53,6 +53,8 @@ export interface ReceiptRecord {
   readonly charged?: { readonly amount: string; readonly currency: string };
   /** Who was at a meal or event, for approvers and per-person policy limits. */
   readonly attendees?: readonly string[];
+  /** Notes from the original file's metadata about AI generation or editing (image/provenance.ts). */
+  readonly provenance?: readonly string[];
   /** Set on a mileage entry: its total is distance × rate, worked out in code. */
   readonly mileage?: {
     readonly distance: string;

@@ -7,7 +7,9 @@
  *  - no receipt: an expense entered by hand, which many policies accept only below a limit;
  *  - old receipt: dated more than 60 days before the report's last day (the trip end, or the
  *    newest receipt), a common deadline for claims and the US IRS "accountable plan" limit;
- *  - unusual tax: the tax read is far from every standard rate for the currency (tax-rates.ts).
+ *  - unusual tax: the tax read is far from every standard rate for the currency (tax-rates.ts);
+ *  - image provenance: the file's metadata says it was made or edited by AI, or saved by an
+ *    image editor (image/provenance.ts).
  */
 import { daysBetween } from "../shared/dates";
 import { normaliseMerchant } from "./duplicates";
@@ -21,6 +23,8 @@ export interface AuditInput {
   readonly declared: boolean;
   /** The receipt's own total, tax and currency, for the tax-rate check. */
   readonly tax?: { readonly total: string; readonly amount: string; readonly currency: string };
+  /** Hints from the image file's metadata about AI generation or editing. */
+  readonly provenance?: readonly string[];
 }
 
 export const NO_RECEIPT_NOTE = "No receipt: entered by hand, so an approver may ask why";
@@ -52,6 +56,7 @@ export function auditNotes(
     if (receipt.declared) {
       add(receipt.id, NO_RECEIPT_NOTE);
     }
+    (receipt.provenance ?? []).forEach((hint) => add(receipt.id, hint));
     const taxNote =
       receipt.tax === undefined
         ? null

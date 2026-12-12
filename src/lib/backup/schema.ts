@@ -104,6 +104,7 @@ export const receiptRecordSchema = z.object({
   joinedPages: z.array(z.number().int().positive()).max(10).exactOptional(),
   charged: z.object({ amount: text, currency: z.string().length(3) }).exactOptional(),
   attendees: z.array(text).max(30).exactOptional(),
+  provenance: z.array(text).max(5).exactOptional(),
   mileage: z.object({ distance: text, unit: z.enum(["km", "mi"]), rate: text }).exactOptional(),
 }) satisfies z.ZodType<ReceiptRecord>;
 

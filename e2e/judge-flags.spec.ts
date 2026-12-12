@@ -3,6 +3,7 @@
  * to the AI, and a total that its own lines do not add up to is flagged and left out of the
  * report until a person fixes or confirms it. The AI reading is mocked; the checks are real.
  */
+import { readFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
 import { germanReceipt } from "../src/lib/extract/fixtures";
 
@@ -65,4 +66,44 @@ test("judge test 2: a total that does not add up is flagged and not counted", as
 
   await card.getByRole("button", { name: "This is right: confirm total" }).click();
   await expect(card.getByText("Counted: 52.94 USD")).toBeVisible();
+});
+
+test("an image saved by a photo editor gets an audit note but is still counted", async ({
+  page,
+}) => {
+  test.setTimeout(90_000);
+  await page.route("**/api/extract", (route) =>
+    route.fulfill({
+      json: {
+        ok: true,
+        extraction: germanReceipt(),
+        provider: "gemini",
+        cached: false,
+        failures: [],
+      },
+    }),
+  );
+  await page.goto("/");
+  await page.getByLabel("Report currency").selectOption("EUR");
+
+  // The Berlin sample with a JPEG comment segment (FF FE) naming an editor, right after the
+  // start-of-image marker: still a valid JPEG, and the kind of trace an editor leaves.
+  const original = await readFile("public/samples/03-gasthaus-berlin-eur.jpg");
+  const comment = Buffer.from("Software: Adobe Photoshop 26.0", "latin1");
+  const length = Buffer.from([0, 0]);
+  length.writeUInt16BE(comment.length + 2);
+  const edited = Buffer.concat([
+    original.subarray(0, 2),
+    Buffer.from([0xff, 0xfe]),
+    length,
+    comment,
+    original.subarray(2),
+  ]);
+  await page
+    .locator("input[type=file][multiple]")
+    .setInputFiles({ name: "edited-receipt.jpg", mimeType: "image/jpeg", buffer: edited });
+
+  const card = page.locator("article", { hasText: "edited-receipt.jpg" });
+  await expect(card).toContainText("Counted: 23.80 EUR", { timeout: 60_000 });
+  await expect(card.getByText(/last saved by Adobe Photoshop/).first()).toBeVisible();
 });

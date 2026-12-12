@@ -100,3 +100,27 @@ describe("audit notes", () => {
     expect(notes.get("lost")).toEqual([NO_RECEIPT_NOTE]);
   });
 });
+
+describe("provenance hints", () => {
+  it("adds the image's metadata hints to its notes, and nothing for other receipts", () => {
+    const hint =
+      "Image was last saved by GIMP: often just a crop, but check the amounts against the original";
+    const notes = auditNotes(
+      [
+        {
+          id: "a",
+          title: "a.jpg",
+          merchant: null,
+          date: null,
+          declared: false,
+          provenance: [hint],
+        },
+        { id: "b", title: "b.jpg", merchant: null, date: null, declared: false },
+      ],
+      [],
+      { start: "", end: "" },
+    );
+    expect(notes.get("a")).toEqual([hint]);
+    expect(notes.has("b")).toBe(false);
+  });
+});

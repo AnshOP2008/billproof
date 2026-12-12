@@ -53,6 +53,7 @@ export function useChecks(
       title: titles.get(row.id) ?? row.id,
       merchant: row.merchant,
       date: row.date,
+      ...provenanceOf(records, row.id),
       ...(row.originalTotal !== null && row.originalTax !== null && row.originalCurrency !== null
         ? {
             tax: {
@@ -92,4 +93,9 @@ export function useChecks(
             details,
           }),
   };
+}
+
+function provenanceOf(records: readonly ReceiptRecord[], id: string) {
+  const hints = records.find((record) => record.id === id)?.provenance ?? [];
+  return hints.length > 0 ? { provenance: hints } : {};
 }
