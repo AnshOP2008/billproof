@@ -98,6 +98,8 @@ plain words and turned into checked rules, and a Telegram bot for sending receip
   the rate shown becomes charged ÷ total. It also converts a currency the ECB does not publish.
 - **Drove for work?** A mileage entry takes the route, distance and rate per km or mile; the
   total is distance × rate, worked out in code, and the row says so.
+- **One trip at a time:** "Start a new report" sets the current report aside under Past reports,
+  to reopen, download again or delete later.
 - **It learns from your corrections:** set a merchant's category once and its next receipts get it,
   labelled "Remembered from your earlier correction for this merchant".
 - **Backup and restore:** save the whole report (receipts, images, rates, settings) to one file and

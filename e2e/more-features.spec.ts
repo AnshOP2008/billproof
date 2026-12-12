@@ -1,7 +1,7 @@
 /**
  * Features beyond the six judge tests, on a production build with the AI mocked: an expense
- * whose receipt was lost, the category memory, backup and restore, the 404 page, and Back and
- * Forward keeping the report.
+ * whose receipt was lost, mileage, a bank statement amount, the category memory, backup and
+ * restore, past reports, the 404 page, and Back and Forward keeping the report.
  */
 import { readFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
@@ -160,4 +160,31 @@ test("a mileage entry is worked out in code, counted and marked in the CSV", asy
   await page.getByRole("button", { name: "Download CSV" }).click();
   const csv = await readFile(await (await download).path(), "utf8");
   expect(csv).toContain("Mileage: 42 km at 0.3 EUR/km, worked out in code");
+});
+
+test("a report can be set aside, reopened, and a past report deleted", async ({ page }) => {
+  await page.goto("/");
+  await page.getByLabel("Report currency").selectOption("EUR");
+  await addLostTaxi(page);
+  await expect(totals(page)).toContainText("32.50");
+  await page.getByText("Past reports").click();
+  await page.getByRole("button", { name: "Start a new report" }).click();
+  await expect(page.locator("article")).toHaveCount(0);
+  const past = page.getByRole("list", { name: "Past reports" });
+  await expect(past).toContainText("Receipts of 2026-03-05");
+  await expect(past).toContainText("1 receipt, 32.50 EUR");
+
+  await past.getByRole("button", { name: "Reopen" }).click();
+  await expect(page.locator("article", { hasText: "No receipt: Taxi from Tegel" })).toBeVisible();
+  await expect(totals(page)).toContainText("32.50");
+  await expect(past).toHaveCount(0);
+
+  await page.getByRole("button", { name: "Start a new report" }).click();
+  page.once("dialog", (dialog) => void dialog.accept());
+  await page
+    .getByRole("list", { name: "Past reports" })
+    .getByRole("button", { name: "Delete" })
+    .click();
+  await expect(page.getByRole("list", { name: "Past reports" })).toHaveCount(0);
+  await expect(page.getByText("Deleted “Receipts of 2026-03-05”.")).toBeVisible();
 });

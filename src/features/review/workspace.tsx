@@ -4,6 +4,7 @@ import "@/lib/shared/zod-config";
 import { AskPanel } from "@/features/ask/ask-panel";
 import { BackupPanel } from "@/features/backup/backup-panel";
 import { DetailsPanel } from "@/features/details/details-panel";
+import { HistoryPanel } from "@/features/history/history-panel";
 import { ExportButtons } from "@/features/export/export-buttons";
 import { PolicyPanel } from "@/features/policy/policy-panel";
 import { TelegramPanel } from "@/features/telegram/telegram-panel";
@@ -49,6 +50,15 @@ export function Workspace() {
         violationCount={checks.violationCount}
       />
       <TelegramPanel reportCurrency={currency} />
+      <HistoryPanel
+        current={{
+          currency,
+          total: report.totals.grandTotal,
+          receiptDates: report.rows.map((row) => row.date),
+        }}
+        receiptCount={records.length}
+        busy={progress.busy}
+      />
       <BackupPanel />
     </>
   );
