@@ -94,6 +94,13 @@ export function pdfTables(summary: ReportSummary): PdfTable[] {
       body: summary.auditNotes.map((entry) => [entry.title, entry.message]),
     });
   }
+  if (summary.attendees.length > 0) {
+    tables.push({
+      title: "Attendees at meals and events",
+      head: ["Receipt", "Who was there", `Per person (${currency})`],
+      body: summary.attendees.map((entry) => [entry.title, entry.names, entry.perPerson]),
+    });
+  }
   if (summary.taxByCurrency.length > 0) {
     tables.push({
       title: "Tax shown on counted receipts (for VAT or GST reclaim)",

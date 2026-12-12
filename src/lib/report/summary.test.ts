@@ -4,6 +4,7 @@ import { buildReport, rateKey } from "../pipeline/build-report";
 import { readRecord } from "../pipeline/fixtures";
 import { withCorrection } from "../pipeline/record";
 import { buildCsv } from "./csv";
+import { perPerson } from "../receipt/attendees";
 import { needsSystemFont, NON_LATIN_NOTE, pdfSafe, pdfTables } from "./pdf-tables";
 import { EMPTY_DETAILS } from "./details";
 import { buildSummary, type Sharing } from "./summary";
@@ -121,6 +122,27 @@ describe("judge test 6: the exports agree with the totals", () => {
     const policyTable = pdfTables(summary).find((table) => table.title === "Policy flags");
     expect(policyTable?.body).toEqual([["cafe.jpg", 'No alcohol: "Pils 0,5l"']]);
     expect(summary.balanced).toBe(true);
+  });
+
+  it("lists attendees with the cost per person in the PDF", () => {
+    const cafe = report.rows[0];
+    const withGuests = buildSummary({
+      report,
+      titles,
+      sharing,
+      generatedOn: "2026-12-12",
+      policyFlags,
+      auditNotes: new Map(),
+      details: EMPTY_DETAILS,
+      attendees: new Map([["a", ["Me", "Priya (Acme)"]]]),
+    });
+    const each = perPerson(cafe?.convertedTotal ?? null, 2, report.totals.currency);
+    expect(withGuests.attendees).toEqual([
+      { title: "cafe.jpg", names: "Me, Priya (Acme)", perPerson: each },
+    ]);
+    const table = pdfTables(withGuests).find((t) => t.title === "Attendees at meals and events");
+    expect(table?.body).toEqual([["cafe.jpg", "Me, Priya (Acme)", each]]);
+    expect(summary.attendees).toEqual([]);
   });
 
   it("says so when the totals do not add up", () => {

@@ -9,10 +9,10 @@ import { convertAmount, sumAmounts, toMoneyString } from "../money/money";
 import { CATEGORIES, CATEGORY_LABELS } from "../receipt/types";
 import { computeBalances, fromMinorUnits, type SharedExpense } from "../settle/balances";
 import { settleUp } from "../settle/settle-up";
-import type { PolicyFlags } from "./csv";
+import { perPerson } from "../receipt/attendees";
+import type { Attendees, PolicyFlags } from "./csv";
 import { budgetStatus, detailLines, type ReportDetails } from "./details";
-import type { ReportRow } from "./totals";
-import { isCountable } from "./totals";
+import { isCountable, type ReportRow } from "./totals";
 
 export interface SummaryRow {
   readonly id: string;
@@ -38,6 +38,12 @@ export interface ReportSummary {
   readonly excluded: readonly { readonly title: string; readonly reason: string }[];
   readonly policyViolations: readonly { readonly title: string; readonly message: string }[];
   readonly auditNotes: readonly { readonly title: string; readonly message: string }[];
+  /** Who attended each meal or event, with the cost per person when the receipt is counted. */
+  readonly attendees: readonly {
+    readonly title: string;
+    readonly names: string;
+    readonly perPerson: string;
+  }[];
   /** Tax per receipt currency over the counted receipts, for VAT or GST reclaim. */
   readonly taxByCurrency: readonly TaxLine[];
   /** "Prepared by: …" lines for the header, and the budget line when a budget is set. */
@@ -75,6 +81,8 @@ export interface SummaryInput {
   readonly details: ReportDetails;
   /** A checked AI summary written for this exact report, or null. */
   readonly aiSummary?: string | null;
+  /** Who attended each meal or event, by receipt id. */
+  readonly attendees?: Attendees;
 }
 
 export function buildSummary({
@@ -86,6 +94,7 @@ export function buildSummary({
   auditNotes,
   details,
   aiSummary = null,
+  attendees = new Map(),
 }: SummaryInput): ReportSummary {
   const { rows, totals } = report;
   const currency = totals.currency;
@@ -124,6 +133,7 @@ export function buildSummary({
     })),
     policyViolations: notesFor(rows, policyFlags, titles),
     auditNotes: notesFor(rows, auditNotes, titles),
+    attendees: attendeeLines(rows, attendees, titles, currency),
     taxByCurrency: taxByCurrency(counted, currency),
     details: detailLines(details, currency),
     budgetLine: budgetLineFor(totals.grandTotal, details.budget, currency),
@@ -165,6 +175,24 @@ export function transfersFor(report: Report, sharing: ReadonlyMap<string, Sharin
     to: transfer.to,
     amount: fromMinorUnits(transfer.units, currency),
   }));
+}
+
+function attendeeLines(
+  rows: readonly ReportRow[],
+  attendees: Attendees,
+  titles: ReadonlyMap<string, string>,
+  currency: string,
+): ReportSummary["attendees"] {
+  return rows.flatMap((row) => {
+    const names = attendees.get(row.id) ?? [];
+    if (names.length === 0) {
+      return [];
+    }
+    const each = isCountable(row) ? perPerson(row.convertedTotal, names.length, currency) : null;
+    return [
+      { title: titles.get(row.id) ?? row.id, names: names.join(", "), perPerson: each ?? "" },
+    ];
+  });
 }
 
 function notesFor(

@@ -61,6 +61,7 @@ export function ExportButtons({
         auditNotes: checks.audit,
         details: checks.details ?? EMPTY_DETAILS,
         aiSummary,
+        attendees,
       });
       downloadBlob(await renderReportPdf(summary), `expense-report-${today}.pdf`);
       setStatus(
