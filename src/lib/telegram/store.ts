@@ -14,6 +14,8 @@ export interface PairingStore extends TelegramStore {
   readonly createCode: (code: string) => Promise<void>;
   readonly status: InboxDependencies["status"];
   readonly takeFile: InboxDependencies["takeFile"];
+  /** The chat a paired code belongs to, or null while pending, expired or unknown. */
+  readonly chatForCode: (code: string) => Promise<number | null>;
 }
 
 interface Entry {
@@ -72,5 +74,6 @@ export function memoryPairingStore(now: () => number = Date.now): PairingStore {
       const file = files.shift() ?? null;
       return { file, waiting: files.length };
     },
+    chatForCode: async (code) => live(code)?.chatId ?? null,
   };
 }

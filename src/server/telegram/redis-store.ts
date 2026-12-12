@@ -49,6 +49,11 @@ function redisStore(client: NonNullable<typeof redis>): PairingStore {
       }
       return value === "pending" ? "pending" : "paired";
     },
+    chatForCode: async (code) => {
+      const value = await client.get<string | number>(codeKey(code));
+      const chatId = value === null || value === "pending" ? Number.NaN : Number(value);
+      return Number.isSafeInteger(chatId) ? chatId : null;
+    },
     takeFile: async (code) => {
       const raw = await client.lpop<unknown>(filesKey(code));
       const waiting = await client.llen(filesKey(code));
