@@ -83,6 +83,23 @@ check(
   String(forged.status),
 );
 
+const malformed = await postJson("/api/telegram/result", { code: "bad" });
+check(
+  "Telegram reply refuses a malformed summary",
+  malformed.status === 400,
+  String(malformed.status),
+);
+const unpaired = await postJson("/api/telegram/result", {
+  code: "ZZZZ22",
+  merchant: null,
+  date: null,
+  amount: null,
+  currency: null,
+  counted: false,
+  note: null,
+});
+check("Telegram reply needs a paired code", unpaired.status === 404, String(unpaired.status));
+
 const sample = await request("/samples/manifest.json");
 check("sample trip is served", sample.status === 200);
 

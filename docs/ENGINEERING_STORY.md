@@ -116,7 +116,7 @@ the live site), not from reading code. That is why the project has an eval with 
 | Coverage          | Statements 99.3 %, branches 94.7 %, functions 99.8 % of `src/lib`; the build fails below 90 %                                                                      | [`vitest.config.mts`](../vitest.config.mts)                 |
 | End to end        | 27 tests run as 43, on the production build at phone and desktop widths, AI mocked, axe accessibility checks                                                       | [`e2e/`](../e2e)                                            |
 | Real models       | 50/50 fields on the rendered set, real public photos, stress set 49/50 on first read                                                                               | [`EVAL.md`](EVAL.md)                                        |
-| Live              | 21 checks against the deployed site after every deploy                                                                                                             | [`verify-live.mjs`](../scripts/verify-live.mjs)             |
+| Live              | 23 checks against the deployed site after every deploy                                                                                                             | [`verify-live.mjs`](../scripts/verify-live.mjs)             |
 | CI                | Lint, types, tests, build, audit, gitleaks, e2e; CodeQL; a pre-commit hook runs the same checks                                                                    | [`.github/workflows`](../.github/workflows)                 |
 
 ## 6. How the work was done
