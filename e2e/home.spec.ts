@@ -26,3 +26,18 @@ test("every page response carries the security headers", async ({ request }) => 
   expect(headers["x-content-type-options"]).toBe("nosniff");
   expect(headers["x-powered-by"]).toBeUndefined();
 });
+
+test("the page loads without breaking its own Content-Security-Policy", async ({ page }) => {
+  const violations: string[] = [];
+  await page.exposeFunction("reportViolation", (directive: string) => {
+    violations.push(directive);
+  });
+  await page.addInitScript(() => {
+    document.addEventListener("securitypolicyviolation", (event) => {
+      void Reflect.get(window, "reportViolation")(event.violatedDirective);
+    });
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Load sample trip" }).waitFor();
+  expect(violations).toEqual([]);
+});

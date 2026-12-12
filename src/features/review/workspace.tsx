@@ -1,5 +1,6 @@
 "use client";
 /** The whole review screen: add receipts, watch the agent work, fix what it flags, see totals. */
+import "@/lib/shared/zod-config";
 import { AskPanel } from "@/features/ask/ask-panel";
 import { ExportButtons } from "@/features/export/export-buttons";
 import { PolicyPanel } from "@/features/policy/policy-panel";
