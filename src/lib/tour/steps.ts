@@ -189,7 +189,7 @@ export const TOUR_STEPS: readonly TourStep[] = [
   {
     anchor: "policy",
     title: "Your spending rules",
-    body: "Write a policy in plain words, such as meals up to 2000 INR or no alcohol. The AI turns it into rules, code checks every receipt against them, and breaks are flagged.",
+    body: "Write a policy in plain words, such as meals up to 2000 INR a head, hotels up to 12000 a night, meals up to 3000 a day, or no alcohol. The AI turns it into rules, code checks every receipt against them (counting the nights on a hotel bill and adding up each day), and breaks are flagged.",
     buttons: [
       ["Turn into rules", "The AI turns your words into rules, shown so you can check them."],
     ],
