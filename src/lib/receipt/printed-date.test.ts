@@ -34,8 +34,16 @@ describe("checkPrintedDate", () => {
     expect(checkPrintedDate("Date 2026/03/07", "2026-03-07", "SGD")).toBe("consistent");
   });
 
-  it("leaves dates written with month names to the other checks", () => {
-    expect(checkPrintedDate("MAR 13 2026", "2026-03-13", "USD")).toBe("unknown");
+  it("reads English month names, which cannot be ambiguous but can contradict", () => {
+    expect(checkPrintedDate("MAR 13 2026", "2026-03-13", "USD")).toBe("consistent");
+    expect(checkPrintedDate("Mar 12, 2026 8:14 AM", "2026-03-12", "USD")).toBe("consistent");
+    expect(checkPrintedDate("18 November 2026", "2026-11-18", "GBP")).toBe("consistent");
+    expect(checkPrintedDate("Sept. 3rd, 2026", "2026-09-03", "USD")).toBe("consistent");
+    expect(checkPrintedDate("Nov 8, 2026", "2026-11-18", "USD")).toBe("contradicts");
+  });
+
+  it("leaves other languages' month names to the other checks", () => {
+    expect(checkPrintedDate("13 Mär 2026", "2026-03-13", "EUR")).toBe("unknown");
     expect(checkPrintedDate(null, "2026-03-13", "USD")).toBe("unknown");
     expect(checkPrintedDate("31/02/2026", "2026-02-28", "EUR")).toBe("unknown");
   });

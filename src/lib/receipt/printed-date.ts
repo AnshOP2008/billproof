@@ -7,15 +7,15 @@
  *  - the ISO date matches none of them: it contradicts the receipt (a misread digit or year);
  *  - it matches one of two valid readings: the order is a guess, settled only when the currency
  *    has a clear local convention (month-first for USD and PHP, year-first for JPY, CNY, KRW
- *    and TWD, day-first for most others) and
- *    the model followed it;
- *  - otherwise it is consistent. Dates printed with month names are left to the other checks.
+ *    and TWD, day-first for most others) and the model followed it;
+ *  - otherwise it is consistent. English month names ("Mar 12, 2026") are read too; other
+ *    languages' month names are left to the OCR and second-model checks.
  */
 import { isIsoDate } from "../shared/dates";
 
 export type PrintedDateCheck = "consistent" | "contradicts" | "ambiguous" | "unknown";
 
-type Order = "day-first" | "month-first" | "year-first";
+type Order = "day-first" | "month-first" | "year-first" | "named-month";
 
 const MONTH_FIRST = new Set(["USD", "PHP"]);
 /** East Asian receipts write the year first, often as two digits ("26.03.07"). */
@@ -24,6 +24,10 @@ const YEAR_FIRST_CURRENCIES = new Set(["JPY", "CNY", "KRW", "TWD"]);
 const MIXED = new Set(["CAD"]);
 
 const YEAR_FIRST = /^\D*(\d{4})\s*[./\-年]\s*(\d{1,2})\s*[./\-月]\s*(\d{1,2})(?!\d)/;
+const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+/** "Mar 12, 2026", "MAR 13 2026" or "18 November 2026": English month names only. */
+const NAMED_MONTH_FIRST = /\b([a-z]{3})[a-z]*\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4})\b/i;
+const NAMED_DAY_FIRST = /\b(\d{1,2})(?:st|nd|rd|th)?\s+([a-z]{3})[a-z]*\.?,?\s+(\d{4})\b/i;
 const YEAR_LAST = /^\D*(\d{1,2})\s*[./\-]\s*(\d{1,2})\s*[./\-]\s*(\d{4}|\d{2})(?!\d)/;
 
 /** The local order for a currency, or null when there is no single convention. */
@@ -44,35 +48,52 @@ function iso(year: string, month: string, day: string): string | null {
 
 /** The first all-digit date in the printed text, with each valid reading. */
 export function readingsOf(printed: string): Map<Order, string> {
-  const readings = new Map<Order, string>();
   const text = printed.trim();
   const yearFirst = YEAR_FIRST.exec(text);
   if (yearFirst !== null) {
     const [, year = "", month = "", day = ""] = yearFirst;
-    const date = iso(year, month, day);
-    if (date !== null) {
-      readings.set("year-first", date);
-    }
-    return readings;
+    return onlyValid([["year-first", iso(year, month, day)]]);
+  }
+  const named = namedMonthDate(text);
+  if (named !== null) {
+    return onlyValid([["named-month", named]]);
   }
   const yearLast = YEAR_LAST.exec(text);
-  if (yearLast !== null) {
-    const [, first = "", second = "", rawYear = ""] = yearLast;
-    const year = rawYear.length === 2 ? `20${rawYear}` : rawYear;
-    const dayFirst = iso(year, second, first);
-    const monthFirst = iso(year, first, second);
-    if (dayFirst !== null) {
-      readings.set("day-first", dayFirst);
-    }
-    if (monthFirst !== null) {
-      readings.set("month-first", monthFirst);
-    }
-    const shortYearFirst = rawYear.length === 2 ? iso(`20${first}`, second, rawYear) : null;
-    if (shortYearFirst !== null && first.length === 2) {
-      readings.set("year-first", shortYearFirst);
+  if (yearLast === null) {
+    return new Map();
+  }
+  const [, first = "", second = "", rawYear = ""] = yearLast;
+  const shortYear = rawYear.length === 2;
+  const year = shortYear ? `20${rawYear}` : rawYear;
+  return onlyValid([
+    ["day-first", iso(year, second, first)],
+    ["month-first", iso(year, first, second)],
+    ["year-first", shortYear && first.length === 2 ? iso(`20${first}`, second, rawYear) : null],
+  ]);
+}
+
+function onlyValid(candidates: readonly [Order, string | null][]): Map<Order, string> {
+  const readings = new Map<Order, string>();
+  for (const [order, date] of candidates) {
+    if (date !== null) {
+      readings.set(order, date);
     }
   }
   return readings;
+}
+
+function namedMonthDate(text: string): string | null {
+  const monthFirst = NAMED_MONTH_FIRST.exec(text);
+  const dayFirst = NAMED_DAY_FIRST.exec(text);
+  const [name, day, year] =
+    monthFirst === null
+      ? [dayFirst?.[2], dayFirst?.[1], dayFirst?.[3]]
+      : [monthFirst[1], monthFirst[2], monthFirst[3]];
+  const month = MONTHS.indexOf((name ?? "").toLowerCase()) + 1;
+  if (month === 0 || day === undefined || year === undefined) {
+    return null;
+  }
+  return iso(year, String(month), day);
 }
 
 export function checkPrintedDate(
