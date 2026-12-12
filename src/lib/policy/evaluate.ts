@@ -13,6 +13,8 @@ export interface PolicyReceipt {
   readonly headcount: number;
   /** Nights printed on a lodging receipt; absent when no line says. */
   readonly nights?: number;
+  /** The receipt's date, for limits per day. */
+  readonly date?: string;
   readonly lineItems: readonly { readonly description: string; readonly amount: string | null }[];
 }
 
@@ -27,9 +29,26 @@ export function evaluatePolicies(
   receipts: readonly PolicyReceipt[],
   reportCurrency: string,
 ): PolicyViolation[] {
+  const days = dayTotals(receipts);
   return receipts.flatMap((receipt) =>
-    rules.flatMap((rule) => checkRule(rule, receipt, reportCurrency)),
+    rules.flatMap((rule) => checkRule(rule, receipt, reportCurrency, days)),
   );
+}
+
+type Per = Extract<PolicyRule, { kind: "category_limit" }>["per"];
+
+const dayKey = (category: string, date: string) => `${category}|${date}`;
+
+/** Each category's counted spending per date, for limits per day. */
+function dayTotals(receipts: readonly PolicyReceipt[]): ReadonlyMap<string, Decimal> {
+  const totals = new Map<string, Decimal>();
+  for (const { category, date, convertedTotal } of receipts) {
+    if (category !== null && date !== undefined && convertedTotal !== null) {
+      const key = dayKey(category, date);
+      totals.set(key, (totals.get(key) ?? new Decimal(0)).plus(convertedTotal));
+    }
+  }
+  return totals;
 }
 
 /** Each receipt's violation messages, for the receipt cards and the exports. */
@@ -50,11 +69,12 @@ function checkRule(
   rule: PolicyRule,
   receipt: PolicyReceipt,
   reportCurrency: string,
+  days: ReadonlyMap<string, Decimal>,
 ): PolicyViolation[] {
   const violation = (message: string) => [{ ruleId: rule.id, receiptId: receipt.id, message }];
   switch (rule.kind) {
     case "category_limit": {
-      const message = overLimitMessage(rule, receipt, reportCurrency);
+      const message = overLimitMessage(rule, receipt, reportCurrency, days);
       return message === null ? [] : violation(message);
     }
     case "category_not_allowed":
@@ -70,21 +90,33 @@ function overLimitMessage(
   rule: Extract<PolicyRule, { kind: "category_limit" }>,
   receipt: PolicyReceipt,
   reportCurrency: string,
+  days: ReadonlyMap<string, Decimal>,
 ): string | null {
   if (receipt.category !== rule.category || receipt.convertedTotal === null) {
     return null;
   }
-  const spent = new Decimal(receipt.convertedTotal).dividedBy(divisor(rule.per, receipt));
+  const own = new Decimal(receipt.convertedTotal);
+  const spent =
+    rule.per === "day" && receipt.date !== undefined
+      ? (days.get(dayKey(rule.category, receipt.date)) ?? own)
+      : own.dividedBy(divisor(rule.per, receipt));
   const limit = new Decimal(rule.maxAmount);
   if (spent.lte(limit)) {
     return null;
   }
-  const unit = rule.per === "receipt" ? "" : ` per ${rule.per}`;
+  const unit = unitText(rule.per, receipt);
   const over = toMoneyString(spent.minus(limit), reportCurrency);
   return `${rule.label}: ${toMoneyString(spent, reportCurrency)} ${reportCurrency}${unit}, ${over} over the limit${assumption(rule.per, receipt)}`;
 }
 
-function divisor(per: "receipt" | "person" | "night", receipt: PolicyReceipt): number {
+function unitText(per: Per, receipt: PolicyReceipt): string {
+  if (per === "receipt") {
+    return "";
+  }
+  return per === "day" && receipt.date !== undefined ? ` on ${receipt.date}` : ` per ${per}`;
+}
+
+function divisor(per: Per, receipt: PolicyReceipt): number {
   if (per === "person") {
     return Math.max(1, receipt.headcount);
   }
@@ -92,12 +124,15 @@ function divisor(per: "receipt" | "person" | "night", receipt: PolicyReceipt): n
 }
 
 /** Says when the divisor was assumed, and what fixes it. */
-function assumption(per: "receipt" | "person" | "night", receipt: PolicyReceipt): string {
+function assumption(per: Per, receipt: PolicyReceipt): string {
   if (per === "person" && receipt.headcount <= 1) {
     return " (counted as one person: if others ate, add who was there)";
   }
   if (per === "night" && receipt.nights === undefined) {
     return " (no night count found on the receipt: checked as one night)";
+  }
+  if (per === "day" && receipt.date === undefined) {
+    return " (no date yet: checked on its own)";
   }
   return "";
 }

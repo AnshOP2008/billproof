@@ -34,6 +34,7 @@ describe("policy inputs from the report", () => {
     const byId = new Map(policyReceiptsFrom([hotel, plain], report.rows).map((r) => [r.id, r]));
     expect(byId.get("h")?.nights).toBe(2);
     expect(byId.get("p")?.nights).toBeUndefined();
+    expect(byId.get("h")?.date).toBe("2026-03-07");
   });
 
   it("uses the converted amount per head and the receipt's line items", () => {

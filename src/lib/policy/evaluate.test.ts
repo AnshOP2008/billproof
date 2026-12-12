@@ -84,6 +84,42 @@ describe("spending policies (bonus: user-set policies)", () => {
     );
   });
 
+  it("adds up a day's spending in the category for a per-day limit", () => {
+    const daily: PolicyRule = {
+      ...mealLimit,
+      id: "day",
+      label: "Meals 3000 a day",
+      maxAmount: "3000",
+      per: "day",
+    };
+    const meal = (id: string, total: string, date?: string): PolicyReceipt => ({
+      ...dinner,
+      id,
+      convertedTotal: total,
+      ...(date === undefined ? {} : { date }),
+    });
+    const sameDay = [
+      meal("b", "800.00", "2026-03-07"),
+      meal("l", "1200.00", "2026-03-07"),
+      meal("d", "1500.00", "2026-03-07"),
+    ];
+    const violations = evaluatePolicies([daily], sameDay, "INR");
+    expect(violations.map((violation) => violation.receiptId)).toEqual(["b", "l", "d"]);
+    expect(violations[0]?.message).toBe(
+      "Meals 3000 a day: 3500.00 INR on 2026-03-07, 500.00 over the limit",
+    );
+    expect(
+      evaluatePolicies(
+        [daily],
+        [meal("b", "800.00", "2026-03-07"), meal("n", "2500.00", "2026-03-08")],
+        "INR",
+      ),
+    ).toEqual([]);
+    expect(evaluatePolicies([daily], [meal("u", "3100.00")], "INR")[0]?.message).toBe(
+      "Meals 3000 a day: 3100.00 INR per day, 100.00 over the limit (no date yet: checked on its own)",
+    );
+  });
+
   it("applies a per-receipt limit to the whole receipt", () => {
     const perReceipt = { ...mealLimit, per: "receipt" as const, maxAmount: "3500" };
     expect(evaluatePolicies([perReceipt], [dinner], "INR")[0]?.message).toContain(

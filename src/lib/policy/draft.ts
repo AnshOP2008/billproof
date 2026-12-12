@@ -10,7 +10,7 @@ export const MAX_POLICY_TEXT = 600;
 
 export const POLICY_INSTRUCTIONS = [
   "Turn the company's expense policy into rules. Use only these kinds:",
-  "category_limit (a maximum amount per receipt, per person, or per night for lodging, for one category),",
+  "category_limit (a maximum amount for one category: per receipt, per person, per night for lodging, or per day for everything in that category on one date),",
   "forbidden_items (words that must not appear on a receipt's line items, e.g. alcohol),",
   "category_not_allowed (a category that is never reimbursed).",
   "Amounts are in the report currency given; write them as plain numbers.",
@@ -22,7 +22,7 @@ const draftRuleSchema = z.object({
   label: z.string(),
   category: z.enum(CATEGORIES).nullable(),
   maxAmount: z.string().nullable(),
-  per: z.enum(["receipt", "person", "night"]).nullable(),
+  per: z.enum(["receipt", "person", "night", "day"]).nullable(),
   keywords: z.array(z.string()).nullable(),
 });
 

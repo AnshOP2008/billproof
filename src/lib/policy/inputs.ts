@@ -24,6 +24,7 @@ export function policyReceiptsFrom(
       headcount: headcount(record?.sharedBy ?? [], record?.attendees),
       lineItems,
       ...(nights === null ? {} : { nights }),
+      ...(row.date === null ? {} : { date: row.date }),
     };
   });
 }
