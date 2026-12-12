@@ -13,6 +13,9 @@ download. This README is updated in the same commit as the code and describes on
 
 ## For evaluators
 
+> **Judging the code?** Start with [`docs/ENGINEERING_STORY.md`](docs/ENGINEERING_STORY.md): the
+> decisions, the hard parts, and every real bug found with its fix, each linked to code and tests.
+
 - **Live app:** https://bill-proof.vercel.app · **Repo:** https://github.com/AnshOP2008/billproof.
   No sign-up: press **Load sample trip** to load
   11 receipts from a trip to Bengaluru, Delhi, Berlin, Tokyo and New York, or press
@@ -53,7 +56,7 @@ The full requirement → test table, with counts and coverage, is in
 | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | It works    | One click: **Load sample trip**. The six judge tests above, automated in [`e2e/`](e2e) on a production build; field accuracy 50/50 with real models in [`EVAL.md`](docs/EVAL.md); a provider outage falls through four models, then to typing by hand                                                                                                                                                                   |
 | Use of AI   | Schema-constrained vision reading with a [four-provider chain](src/lib/extract/fallback.ts); [confidence computed from evidence](src/lib/receipt/confidence.ts) with a second read by a different model; a [tool-calling Q&A agent](src/lib/ask/tools.ts); policies turned into [validated rules](src/lib/policy/rules.ts)                                                                                              |
-| Engineering | 240 unit and property tests at 99.4 % coverage, a settle-up oracle, 31 e2e runs with axe, a [live smoke script](scripts/verify-live.mjs), Lighthouse 100 in all four categories on desktop (mobile 98/100/100/100), [CI](.github/workflows/ci.yml) (lint, types, tests, build, audit, gitleaks, e2e), [CodeQL](.github/workflows/codeql.yml), Dependabot, [ADRs](docs/adr/), [engineering log](docs/ENGINEERING_LOG.md) |
+| Engineering | 257 unit and property tests at 99.4 % coverage, a settle-up oracle, 36 e2e runs with axe, a [live smoke script](scripts/verify-live.mjs), Lighthouse 100 in all four categories on desktop (mobile 98/100/100/100), [CI](.github/workflows/ci.yml) (lint, types, tests, build, audit, gitleaks, e2e), [CodeQL](.github/workflows/codeql.yml), Dependabot, [ADRs](docs/adr/), [engineering log](docs/ENGINEERING_LOG.md) |
 | Usefulness  | Any language and currency, rates for each receipt's own date, a ready-to-file checklist, report details and a budget, tax per currency for reclaims, split costs with fewest payments, spending policies in plain words, receipts from Telegram or the phone camera, a PDF with every receipt image; no sign-up, receipts stay in the browser and details and policy are remembered for next month                      |
 | Demo        | [`docs/DEMO.md`](docs/DEMO.md): three minutes, the six judge tests in order, all on the sample trip                                                                                                                                                                                                                                                                                                                     |
 
