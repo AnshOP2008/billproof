@@ -90,7 +90,7 @@ plain words and turned into checked rules, and a Telegram bot for sending receip
 - **A PDF you can send:** details, every table, the reconciliation line, and an image of every
   receipt at the end. Hindi, Japanese, Cyrillic and Thai names are drawn by the browser's own
   fonts, so nothing is replaced by a placeholder.
-- **Take the tour:** a welcome and 21 more stops, each highlighting one part of the screen, saying
+- **Take the tour:** a welcome and 22 more stops, each highlighting one part of the screen, saying
   what it is for and what every button there does. Collapsed panels open while they are shown,
   the arrow keys move between stops, parts not on screen yet are skipped, and it can load the
   sample trip for you.
@@ -101,6 +101,11 @@ plain words and turned into checked rules, and a Telegram bot for sending receip
 - **Your bank charged a different amount?** Type the amount from your statement and it replaces
   the converted amount for that receipt; the row says what the ECB rate would have given, and
   the rate shown becomes charged ÷ total. It also converts a currency the ECB does not publish.
+- **Check against your card statement:** load the bank's CSV export and each charge is paired
+  with a receipt of the same amount (within a 3 % bank margin when converted) dated up to a week
+  earlier. Charges with no receipt are listed, each with one click to add it as declared;
+  receipts not on the card are listed too. Columns are found by name (English, German, Spanish,
+  French), and the matching is the largest possible, checked against brute force in tests.
 - **Drove for work?** A mileage entry takes the route, distance and rate per km or mile; the
   total is distance × rate, worked out in code, and the row says so.
 - **A summary for the approver:** ask "Summarise this report for my manager"; if every number in
