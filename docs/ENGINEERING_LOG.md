@@ -77,6 +77,32 @@ details panel rendered only after its saved values loaded, pushing the policy pa
 it renders from the first paint, `aria-busy` until loaded, then remounts with the saved values.
 _Result:_ desktop 100 in all four categories, layout shift 0 ([`PERFORMANCE.md`](PERFORMANCE.md)).
 
+**12. Clean PDF invoices were rejected as "too faint to read".**
+_Found:_ uploading a rendered two-page invoice PDF to a local production build; both pages
+stopped at the quality check (contrast 12 and 15, limit 20). _Cause:_ contrast was the spread of
+all pixels, and a white page with a few lines of black text has little spread, exactly like a
+washed-out photo. _Fix:_ a second measure, the ink spread (median minus the darkest 0.1 % of
+pixels); an image is faint only when both are low. _Test:_ "a clean PDF page…" in
+[`quality.test.ts`](../src/lib/image/quality.test.ts).
+
+**13. An Indian GST bill was held as "total doesn't match".**
+_Found:_ the same upload. _Cause:_ the bill rounds the payable total to the rupee and prints
+"Round off -0.40"; items plus CGST and SGST make 1569.40, the total says 1569.00. _Fix:_ a total
+is accepted when it is exactly the added-up amount rounded to a cash step (1, 0.5, 0.1 or 0.05
+units, and only steps finer than the currency allows are skipped); the card says it was rounded.
+Any other difference is still a mismatch. _Test:_ "accepts a total rounded to a cash step…" in
+[`totals-check.test.ts`](../src/lib/receipt/totals-check.test.ts).
+
+**14. A two-page invoice became two half receipts.**
+_Found:_ the same upload, after fix 12. _Cause:_ every PDF page is read as its own receipt, which
+is right for a scan of many receipts but wrong for an invoice whose total is on its last page:
+page 1 showed "total missing" and page 2 "date missing". _Fix:_ once every page of a PDF is read,
+runs of consecutive pages from the same seller where only the last has a total (at most three)
+are stacked into one image, read again and shown as "pages 1–2"; the half receipts are removed.
+_Test:_ [`continuation.test.ts`](../src/lib/pipeline/continuation.test.ts) (including a property
+test: no page is in two groups, and only a group's last page has a total) and
+[`pdf-invoice.spec.ts`](../e2e/pdf-invoice.spec.ts) with the real PDF.
+
 ## Tooling problems and their causes
 
 - **A stale production server was tested by mistake:** a `next start` left running on the e2e

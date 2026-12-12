@@ -35,7 +35,7 @@ download. This README is updated in the same commit as the code and describes on
 
 | Must-have                                              | Where                                                                                                                                                          | Proof                                                                                                                                                                            |
 | ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1. Photos, PDFs, screenshots, many at once             | [`features/intake`](src/features/intake), [`drop-zone.tsx`](src/features/review/drop-zone.tsx)                                                                 | every e2e spec uploads through the real file input                                                                                                                               |
+| 1. Photos, PDFs, screenshots, many at once             | [`features/intake`](src/features/intake), [`drop-zone.tsx`](src/features/review/drop-zone.tsx)                                                                 | every e2e spec uploads through the real file input; a two-page PDF invoice in [`pdf-invoice.spec.ts`](e2e/pdf-invoice.spec.ts)                                                   |
 | 2. Structured extraction in any language and currency  | [`lib/extract`](src/lib/extract), [`server/ai/readers.ts`](src/server/ai/readers.ts)                                                                           | [`normalise.test.ts`](src/lib/extract/normalise.test.ts), [`EVAL.md`](docs/EVAL.md)                                                                                              |
 | 3. Convert at each receipt's own date                  | [`lib/fx`](src/lib/fx), [`build-report.ts`](src/lib/pipeline/build-report.ts)                                                                                  | [`frankfurter.test.ts`](src/lib/fx/frankfurter.test.ts)                                                                                                                          |
 | 4. Flag unreadable, missing, mismatched and duplicates | [`issues.ts`](src/lib/pipeline/issues.ts), [`duplicates.ts`](src/lib/receipt/duplicates.ts)                                                                    | [`judge-flags.spec.ts`](e2e/judge-flags.spec.ts), [`journey.spec.ts`](e2e/journey.spec.ts)                                                                                       |
@@ -59,7 +59,8 @@ The full requirement → test table, with counts and coverage, is in
 
 ### How a receipt becomes a report line
 
-1. **In the browser:** PDFs are split into pages; every image is compressed, hashed (SHA-256 and a
+1. **In the browser:** PDFs are split into pages (pages of one invoice whose total is only on
+   the last page are joined back into one receipt once read); every image is compressed, hashed (SHA-256 and a
    perceptual hash) and checked for blur, contrast and size. Unreadable photos stop here.
 2. **First read:** a vision model returns every field with how clearly it could see it, as
    structured output checked by a zod schema. Providers fall back in order (Gemini, Qwen on Groq,
@@ -111,7 +112,10 @@ amounts, rates and dates, and held the 2 that print no date for a person instead
 On the sample trip both reads got **50 of 50 fields** right after one prompt fix; before it, the
 second model filed taxis under travel and once **invented a total** for a cropped receipt. That
 invented total never reached the report: a second read only changes confidence, and nothing
-below "Sure" is counted until a person confirms it. Method, misses and limits:
+below "Sure" is counted until a person confirms it. A **stress set** of ten harder receipts (split
+GST with a round-off, Japanese 8 %/10 % tax, tip and coupon, an online-order screenshot, Chinese,
+Arabic, a faded tilted photo, a handwritten fare, a two-page PDF invoice) scored **49 of 50** on the
+first read, and uploading it found and fixed three real defects. Method, misses and limits:
 [`docs/EVAL.md`](docs/EVAL.md). When every provider fails, the receipt says why and its fields
 can be typed by hand; the rest of the report keeps working.
 
@@ -124,7 +128,7 @@ can be typed by hand; the rest of the report keeps working.
 
 ### Known limitations
 
-- The eval covers 20 receipts (10 rendered, 10 real photos); a larger set would find more misses,
+- The eval covers 30 receipts (20 rendered, 10 real photos); a larger set would find more misses,
   most likely in which printed name counts as the merchant.
 - In the PDF, non-Latin names are drawn as images, so they cannot be selected or searched there;
   the CSV keeps the exact text. A currency the ECB does not publish cannot be converted.

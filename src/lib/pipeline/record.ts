@@ -45,6 +45,10 @@ export interface ReceiptRecord {
   readonly declared?: true;
   /** Fields set from the person's earlier correction for the same merchant. */
   readonly remembered?: readonly ReviewedField[];
+  /** Shared by every page of one PDF, so pages that continue each other can be found. */
+  readonly pdfId?: string;
+  /** Set when consecutive pages of a PDF were joined into this one receipt. */
+  readonly joinedPages?: readonly number[];
 }
 
 export type ValueSource = "corrected" | "confirmed" | "read" | "missing";

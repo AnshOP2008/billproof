@@ -82,10 +82,43 @@ hotel bar instead of the hotel group) or the category (drinks from a dollar stor
 meals). Every total, currency and date was right, and no date was invented for the two
 receipts that print none. The sample trip still scored 50 of 50 with the new prompt.
 
+## Stress set (10 rendered receipts and a two-page PDF, 12 Dec 2026)
+
+Cases the trip and the real photos did not cover, written as data in
+[`scripts/samples/stress.mjs`](../scripts/samples/stress.mjs) and rendered by
+[`scripts/render-stress.mjs`](../scripts/render-stress.mjs) into [`eval/stress/`](../eval/stress):
+an Indian tax invoice with CGST and SGST and a printed round-off (PNG), a Japanese shop receipt
+with 8 % and 10 % consumption tax included in the prices, a US diner bill with a coupon, sales tax
+and tip, a screenshot of an online order page in pounds, a Chinese restaurant bill in yuan, an
+Arabic bill in UAE dirhams written right to left, a faded thermal receipt photographed at 7°, a
+taxi slip whose date and fare are handwritten, and a two-page PDF invoice whose total is only on
+page 2.
+
+Scored with the same script (`npx tsx scripts/eval-samples.mts http://localhost:3107
+eval/stress/manifest.json eval/stress/results.md`) on a local production build:
+
+|                                                                           | Result                    |
+| ------------------------------------------------------------------------- | ------------------------- |
+| First read (Gemini)                                                       | **49 of 50 fields** right |
+| Second read (Qwen on Groq, Qwen on Cloudflare)                            | 48 of 50                  |
+| First-read errors the second read disagreed with, so the app flagged them | 1 of 1                    |
+
+The one first-read miss is the category of the Japanese receipt: a rice ball, a sandwich and tea
+next to a phone power bank, a basket a person could file either way. The second read invented a
+total for page 1 of the invoice, which prints none: it gave the net 2,498.40. It does not count,
+because a second read only lowers confidence.
+
+Uploading the same files to the app found two real defects, both now fixed with tests
+([engineering log](ENGINEERING_LOG.md) 12 and 13): both pages of the PDF were rejected as too
+faint, and the GST bill was held because its total is rounded to the rupee. After the fixes, all
+nine files were counted with the right amounts, the PDF as **one receipt, "pages 1–2"**
+(2,973.10 EUR), and the handwritten and faded receipts were read correctly.
+
 ## Limits, honestly
 
-- Twenty receipts (ten rendered, ten real) is a small sample. Together they cover twelve
-  currencies and six scripts (Latin, Devanagari, Japanese, Cyrillic, Thai, Malayalam).
+- Thirty receipts (twenty rendered, ten real) is a small sample. Together they cover fifteen
+  currencies and eight scripts (Latin, Devanagari, Japanese, Chinese, Arabic, Cyrillic, Thai,
+  Malayalam), plus handwriting.
 - Running the eval found one real bug: printed receipts share a layout, so a 64-bit image hash
   put _different_ receipts 2 to 7 bits apart. An image match now also needs the same amount.
 - Expect misses on crumpled, faded or handwritten receipts, and on which of several printed

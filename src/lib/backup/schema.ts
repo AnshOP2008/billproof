@@ -100,6 +100,8 @@ export const receiptRecordSchema = z.object({
   keepDespiteDuplicate: z.boolean(),
   declared: z.literal(true).exactOptional(),
   remembered: z.array(reviewedField).exactOptional(),
+  pdfId: text.exactOptional(),
+  joinedPages: z.array(z.number().int().positive()).max(10).exactOptional(),
 }) satisfies z.ZodType<ReceiptRecord>;
 
 export const backupSchema = z.object({

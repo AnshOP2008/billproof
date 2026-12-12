@@ -1,7 +1,9 @@
 /**
  * Runs receipts through the agent two at a time: fast enough for a pile of receipts, gentle
- * enough for the free AI quotas. Ids already queued or running are not added twice.
+ * enough for the free AI quotas. Ids already queued or running are not added twice. When the
+ * last page of a PDF finishes, pages that continue each other are joined and queued again.
  */
+import { joinContinuedPages } from "./join-pages";
 import { runReceipt } from "./run-receipt";
 
 const CONCURRENCY = 2;
@@ -25,6 +27,10 @@ function pump(reportCurrency: string): void {
     }
     active.add(id);
     void runReceipt(id, reportCurrency)
+      .then(async () => {
+        const joined = await joinContinuedPages(id);
+        waiting.push(...joined);
+      })
       .catch((error: unknown) => {
         console.error("Receipt pipeline stopped unexpectedly", error);
       })

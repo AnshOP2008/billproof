@@ -8,9 +8,9 @@ import { ExportButtons } from "@/features/export/export-buttons";
 import { PolicyPanel } from "@/features/policy/policy-panel";
 import { TelegramPanel } from "@/features/telegram/telegram-panel";
 import { GuidedTour } from "@/features/tour/guided-tour";
+import { receiptTitle } from "@/lib/pipeline/continuation";
 import { receiptStage } from "@/lib/pipeline/progress";
 import { EMPTY_DETAILS } from "@/lib/report/details";
-import type { ReceiptRecord } from "@/lib/pipeline/record";
 import { CurrencyPicker } from "./currency-picker";
 import { DeclareForm } from "./declare-form";
 import { DropZone } from "./drop-zone";
@@ -22,14 +22,10 @@ import { TotalsPanel } from "./totals-panel";
 import { useChecks } from "./use-checks";
 import { useLiveReport } from "./use-report";
 
-function titleOf(record: ReceiptRecord): string {
-  return record.page === null ? record.fileName : `${record.fileName}, page ${record.page}`;
-}
-
 export function Workspace() {
   const { loaded, records, currency, report, progress } = useLiveReport();
   const rows = new Map(report.rows.map((row) => [row.id, row]));
-  const titles = new Map(records.map((record) => [record.id, titleOf(record)]));
+  const titles = new Map(records.map((record) => [record.id, receiptTitle(record)]));
   const checks = useChecks(records, report, currency, titles);
   const hasReceipts = loaded && records.length > 0;
   const paidBy = new Map(records.map((record) => [record.id, record.paidBy]));

@@ -3,6 +3,7 @@
  * One receipt under review: the image, every field with its confidence, the problems found and
  * what the agent did. Anything not trusted is said plainly, with the action that fixes it.
  */
+import { receiptTitle } from "@/lib/pipeline/continuation";
 import type { Issue } from "@/lib/pipeline/issues";
 import { effectiveField, type ReceiptRecord } from "@/lib/pipeline/record";
 import { REVIEWED_FIELDS } from "@/lib/receipt/types";
@@ -32,7 +33,7 @@ export function ReceiptCard({
   policyFlags,
   auditNotes,
 }: ReceiptCardProps) {
-  const title = record.page === null ? record.fileName : `${record.fileName}, page ${record.page}`;
+  const title = receiptTitle(record);
   const headingId = `receipt-${record.id}`;
   return (
     <article
