@@ -80,7 +80,11 @@ function overLimitMessage(
   }
   const unit = rule.per === "person" ? " per person" : "";
   const over = toMoneyString(spent.minus(limit), reportCurrency);
-  return `${rule.label}: ${toMoneyString(spent, reportCurrency)} ${reportCurrency}${unit}, ${over} over the limit`;
+  const alone =
+    rule.per === "person" && people === 1
+      ? " (counted as one person: if others ate, add who was there)"
+      : "";
+  return `${rule.label}: ${toMoneyString(spent, reportCurrency)} ${reportCurrency}${unit}, ${over} over the limit${alone}`;
 }
 
 /** Whole-word match for Latin scripts; substring match for scripts written without spaces. */

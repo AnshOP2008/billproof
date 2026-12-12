@@ -47,6 +47,17 @@ describe("spending policies (bonus: user-set policies)", () => {
     expect(evaluatePolicies([mealLimit], [cheap, taxi, unknown], "INR")).toEqual([]);
   });
 
+  it("tells a lone diner over a per-person limit to add who was there", () => {
+    const alone = { ...dinner, headcount: 1 };
+    expect(evaluatePolicies([mealLimit], [alone], "INR")[0]?.message).toBe(
+      "Meals max ₹800 per person: 4000.00 INR per person, 3200.00 over the limit (counted as one person: if others ate, add who was there)",
+    );
+    const perReceipt = { ...mealLimit, per: "receipt" as const, maxAmount: "3500" };
+    expect(evaluatePolicies([perReceipt], [alone], "INR")[0]?.message).not.toContain(
+      "who was there",
+    );
+  });
+
   it("applies a per-receipt limit to the whole receipt", () => {
     const perReceipt = { ...mealLimit, per: "receipt" as const, maxAmount: "3500" };
     expect(evaluatePolicies([perReceipt], [dinner], "INR")[0]?.message).toContain(
