@@ -11,6 +11,8 @@ export interface PolicyReceipt {
   readonly convertedTotal: string | null;
   /** How many people the receipt was for (at least 1). */
   readonly headcount: number;
+  /** Nights printed on a lodging receipt; absent when no line says. */
+  readonly nights?: number;
   readonly lineItems: readonly { readonly description: string; readonly amount: string | null }[];
 }
 
@@ -72,19 +74,32 @@ function overLimitMessage(
   if (receipt.category !== rule.category || receipt.convertedTotal === null) {
     return null;
   }
-  const people = rule.per === "person" ? Math.max(1, receipt.headcount) : 1;
-  const spent = new Decimal(receipt.convertedTotal).dividedBy(people);
+  const spent = new Decimal(receipt.convertedTotal).dividedBy(divisor(rule.per, receipt));
   const limit = new Decimal(rule.maxAmount);
   if (spent.lte(limit)) {
     return null;
   }
-  const unit = rule.per === "person" ? " per person" : "";
+  const unit = rule.per === "receipt" ? "" : ` per ${rule.per}`;
   const over = toMoneyString(spent.minus(limit), reportCurrency);
-  const alone =
-    rule.per === "person" && people === 1
-      ? " (counted as one person: if others ate, add who was there)"
-      : "";
-  return `${rule.label}: ${toMoneyString(spent, reportCurrency)} ${reportCurrency}${unit}, ${over} over the limit${alone}`;
+  return `${rule.label}: ${toMoneyString(spent, reportCurrency)} ${reportCurrency}${unit}, ${over} over the limit${assumption(rule.per, receipt)}`;
+}
+
+function divisor(per: "receipt" | "person" | "night", receipt: PolicyReceipt): number {
+  if (per === "person") {
+    return Math.max(1, receipt.headcount);
+  }
+  return per === "night" ? (receipt.nights ?? 1) : 1;
+}
+
+/** Says when the divisor was assumed, and what fixes it. */
+function assumption(per: "receipt" | "person" | "night", receipt: PolicyReceipt): string {
+  if (per === "person" && receipt.headcount <= 1) {
+    return " (counted as one person: if others ate, add who was there)";
+  }
+  if (per === "night" && receipt.nights === undefined) {
+    return " (no night count found on the receipt: checked as one night)";
+  }
+  return "";
 }
 
 /** Whole-word match for Latin scripts; substring match for scripts written without spaces. */

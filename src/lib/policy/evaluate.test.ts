@@ -58,6 +58,32 @@ describe("spending policies (bonus: user-set policies)", () => {
     );
   });
 
+  it("divides a hotel bill by the nights printed on it for a per-night limit", () => {
+    const hotelLimit: PolicyRule = {
+      ...mealLimit,
+      id: "hotel",
+      label: "Hotels up to 12000 a night",
+      category: "lodging",
+      maxAmount: "12000",
+      per: "night",
+    };
+    const hotel: PolicyReceipt = {
+      ...dinner,
+      category: "lodging",
+      convertedTotal: "31476.64",
+      headcount: 1,
+      nights: 2,
+    };
+    expect(evaluatePolicies([hotelLimit], [hotel], "INR")[0]?.message).toBe(
+      "Hotels up to 12000 a night: 15738.32 INR per night, 3738.32 over the limit",
+    );
+    expect(evaluatePolicies([hotelLimit], [{ ...hotel, nights: 3 }], "INR")).toEqual([]);
+    const noCount: PolicyReceipt = { ...dinner, category: "lodging", convertedTotal: "31476.64" };
+    expect(evaluatePolicies([hotelLimit], [noCount], "INR")[0]?.message).toBe(
+      "Hotels up to 12000 a night: 31476.64 INR per night, 19476.64 over the limit (no night count found on the receipt: checked as one night)",
+    );
+  });
+
   it("applies a per-receipt limit to the whole receipt", () => {
     const perReceipt = { ...mealLimit, per: "receipt" as const, maxAmount: "3500" };
     expect(evaluatePolicies([perReceipt], [dinner], "INR")[0]?.message).toContain(

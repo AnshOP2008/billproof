@@ -119,6 +119,9 @@ plain words and turned into checked rules, and a Telegram bot for sending receip
 - **Who was there?** Meal and entertainment receipts take the attendees, with company for guests;
   the card shows the cost per person, per-person policy limits divide by that count, and the CSV
   lists the names.
+- **Hotel limits per night:** a policy such as "hotels up to 12000 a night" divides each lodging
+  bill by the nights printed on it ("2 Nächte", "3 nights", "2 nuits", "2泊"), counted in code;
+  a bill that names no nights is checked as one night and says so.
 - **Drove for work?** A mileage entry takes the route, distance and rate per km or mile; the
   total is distance × rate, worked out in code, and the row says so.
 - **A summary for the approver:** ask "Summarise this report for my manager"; if every number in

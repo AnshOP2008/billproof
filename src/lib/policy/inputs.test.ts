@@ -18,6 +18,24 @@ describe("policy inputs from the report", () => {
     expect(policyReceiptsFrom([dinner], report.rows)[0]?.headcount).toBe(3);
   });
 
+  it("reads the nights a hotel bill is for from its line items", () => {
+    const hotel = readRecord("h", {
+      lineItems: [
+        {
+          description: "2 Nächte Doppelzimmer",
+          quantity: "2",
+          unitPrice: "132,00",
+          amount: "264,00",
+        },
+      ],
+    });
+    const plain = readRecord("p");
+    const report = buildReport([hotel, plain], RATES, "INR");
+    const byId = new Map(policyReceiptsFrom([hotel, plain], report.rows).map((r) => [r.id, r]));
+    expect(byId.get("h")?.nights).toBe(2);
+    expect(byId.get("p")?.nights).toBeUndefined();
+  });
+
   it("uses the converted amount per head and the receipt's line items", () => {
     const shared = readRecord("a", {}, { paidBy: "Asha", sharedBy: ["Asha", "Ravi"] });
     const doubtful = readRecord("b", { total: { text: "23,80", legibility: "unreadable" } });

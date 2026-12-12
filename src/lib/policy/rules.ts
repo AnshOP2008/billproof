@@ -19,7 +19,7 @@ export const policyRuleSchema = z.discriminatedUnion("kind", [
     category: z.enum(CATEGORIES),
     /** In the report currency. */
     maxAmount: amountText,
-    per: z.enum(["receipt", "person"]),
+    per: z.enum(["receipt", "person", "night"]),
   }),
   z.object({
     kind: z.literal("forbidden_items"),
