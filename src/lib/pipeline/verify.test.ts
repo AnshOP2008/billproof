@@ -36,9 +36,10 @@ describe("OCR cross-check (Use of AI: verification in code)", () => {
     expect(containsMerchant("A1", "A1")).toBe(true);
   });
 
-  it("does not check fields OCR cannot confirm, or values that are missing", () => {
+  it("checks the currency by its printed marks, and skips what OCR cannot confirm", () => {
     const reading = read();
-    expect(foundByOcr(OCR_TEXT, "currency", reading.fields.currency)).toBeUndefined();
+    expect(foundByOcr(OCR_TEXT, "currency", reading.fields.currency)).toBe(true);
+    expect(foundByOcr("TOTAL 23.80", "currency", reading.fields.currency)).toBeUndefined();
     expect(foundByOcr(OCR_TEXT, "category", reading.fields.category)).toBeUndefined();
     const missing = read({ total: { text: null, legibility: "unreadable" } });
     expect(foundByOcr(OCR_TEXT, "total", missing.fields.total)).toBeUndefined();

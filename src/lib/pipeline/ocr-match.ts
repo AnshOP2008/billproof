@@ -6,6 +6,7 @@
 import { parseAmount } from "../money/money";
 import type { ReviewedField } from "../receipt/types";
 import type { ReadField } from "../extract/normalise";
+import { containsCurrency } from "./ocr-currency";
 
 const NUMBER_TOKEN = /\d[\d.,' ]*\d|\d/g;
 const MIN_WORD_LENGTH = 3;
@@ -28,6 +29,7 @@ export function foundByOcr(
     case "merchant":
       return containsMerchant(ocrText, read.value);
     case "currency":
+      return containsCurrency(ocrText, read.value);
     case "category":
       return undefined;
   }
