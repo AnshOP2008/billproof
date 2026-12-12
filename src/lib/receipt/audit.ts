@@ -4,8 +4,11 @@
  *  - split purchase: two receipts from the same merchant on the same day (often a way round a
  *    per-receipt limit), unless they are already flagged as duplicates of each other;
  *  - outside the trip: a receipt dated before the trip starts or after it ends;
- *  - no receipt: an expense entered by hand, which many policies accept only below a limit.
+ *  - no receipt: an expense entered by hand, which many policies accept only below a limit;
+ *  - old receipt: dated more than 60 days before the report's last day (the trip end, or the
+ *    newest receipt), a common deadline for claims and the US IRS "accountable plan" limit.
  */
+import { daysBetween } from "../shared/dates";
 import { normaliseMerchant } from "./duplicates";
 
 export interface AuditInput {
@@ -21,7 +24,11 @@ export const NO_RECEIPT_NOTE = "No receipt: entered by hand, so an approver may 
 export interface TripDates {
   readonly start: string;
   readonly end: string;
+  /** The report's last day (ISO); receipts older than MAX_AGE_DAYS before it get a note. */
+  readonly asOf?: string | undefined;
 }
+
+export const MAX_AGE_DAYS = 60;
 
 export function auditNotes(
   receipts: readonly AuditInput[],
@@ -67,6 +74,13 @@ export function auditNotes(
     if (outside !== null) {
       add(receipt.id, outside);
     }
+    const age = trip.asOf === undefined ? 0 : daysBetween(receipt.date, trip.asOf);
+    if (age > MAX_AGE_DAYS) {
+      add(
+        receipt.id,
+        `Dated ${String(age)} days before the report's last day: many policies refuse receipts older than ${String(MAX_AGE_DAYS)} days`,
+      );
+    }
   });
   return notes;
 }
@@ -79,4 +93,16 @@ function outsideTrip(date: string, trip: TripDates): string | null {
     return `Dated after the trip ends (${trip.end})`;
   }
   return null;
+}
+
+/** The trip end if set, else the newest receipt date; undefined when there is neither. */
+export function reportLastDay(
+  tripEnd: string,
+  rows: readonly { readonly date: string | null }[],
+): string | undefined {
+  if (tripEnd !== "") {
+    return tripEnd;
+  }
+  const dates = rows.flatMap((row) => (row.date === null ? [] : [row.date])).sort();
+  return dates.at(-1);
 }

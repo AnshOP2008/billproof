@@ -81,7 +81,8 @@ plain words and turned into checked rules, and a Telegram bot for sending receip
 - **Report details and budget:** who it is from and for (a client, a club, a team), the purpose,
   the trip dates and an optional budget; the totals show how much is left, and the PDF prints it all.
 - **Audit notes** an approver would raise: two receipts from the same merchant on the same day
-  (a purchase split to dodge a limit), and receipts dated outside the trip. They never change totals.
+  (a purchase split to dodge a limit), receipts dated outside the trip, and receipts more than 60
+  days older than the report's last day (a common claim deadline). They never change totals.
 - **Tax per currency** (VAT, GST, PDV, PPN) over the counted receipts, for reclaiming it.
 - **A PDF you can send:** details, every table, the reconciliation line, and an image of every
   receipt at the end. Hindi, Japanese, Cyrillic and Thai names are drawn by the browser's own

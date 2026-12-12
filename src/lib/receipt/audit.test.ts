@@ -63,6 +63,33 @@ describe("audit notes", () => {
     expect(notes.has("in")).toBe(false);
   });
 
+  it("measures age from the trip end, else the newest receipt", async () => {
+    const { reportLastDay } = await import("./audit");
+    expect(reportLastDay("2026-03-12", [{ date: "2026-04-01" }])).toBe("2026-03-12");
+    expect(
+      reportLastDay("", [{ date: "2026-03-02" }, { date: null }, { date: "2026-04-01" }]),
+    ).toBe("2026-04-01");
+    expect(reportLastDay("", [{ date: null }])).toBeUndefined();
+  });
+
+  it("notes a receipt more than 60 days older than the report's last day", () => {
+    const notes = auditNotes(
+      [
+        receipt("old", "A", "2026-01-10"),
+        receipt("edge", "B", "2026-01-11"),
+        receipt("new", "C", "2026-03-01"),
+      ],
+      [],
+      { ...NO_TRIP, asOf: "2026-03-12" },
+    );
+    expect(notes.get("old")).toEqual([
+      "Dated 61 days before the report's last day: many policies refuse receipts older than 60 days",
+    ]);
+    expect(notes.has("edge")).toBe(false);
+    expect(notes.has("new")).toBe(false);
+    expect(auditNotes([receipt("old", "A", "2020-01-01")], [], NO_TRIP).size).toBe(0);
+  });
+
   it("marks an expense entered without a receipt", async () => {
     const { NO_RECEIPT_NOTE } = await import("./audit");
     const notes = auditNotes(

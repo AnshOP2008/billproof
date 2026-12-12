@@ -10,7 +10,7 @@ import type { Report } from "@/lib/pipeline/build-report";
 import type { ReceiptRecord } from "@/lib/pipeline/record";
 import { evaluatePolicies, messagesByReceipt } from "@/lib/policy/evaluate";
 import { policyReceiptsFrom } from "@/lib/policy/inputs";
-import { auditNotes } from "@/lib/receipt/audit";
+import { auditNotes, reportLastDay } from "@/lib/receipt/audit";
 import { budgetStatus, type ReportDetails } from "@/lib/report/details";
 import { readiness, type Readiness } from "@/lib/report/readiness";
 import type { StoredPolicy } from "@/features/policy/policy-store";
@@ -55,7 +55,11 @@ export function useChecks(
       date: row.date,
     })),
     report.duplicates,
-    { start: details?.tripStart ?? "", end: details?.tripEnd ?? "" },
+    {
+      start: details?.tripStart ?? "",
+      end: details?.tripEnd ?? "",
+      asOf: reportLastDay(details?.tripEnd ?? "", report.rows),
+    },
   );
   return {
     policy,
