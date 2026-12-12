@@ -13,7 +13,8 @@ download. This README is updated in the same commit as the code and describes on
 
 ## For evaluators
 
-- **Live app:** _added after the first deploy_. No sign-up: press **Load sample trip** to load
+- **Live app:** https://receipts-to-report.vercel.app · **Repo:** https://github.com/AnshOP2008/receipts-to-report.
+  No sign-up: press **Load sample trip** to load
   11 receipts from a trip to Bengaluru, Delhi, Berlin, Tokyo and New York.
 - **Your receipts stay in your browser** (IndexedDB). Each image goes to an AI model only to be
   read; there is no account and no server database of receipts.
@@ -47,13 +48,13 @@ The full requirement → test table, with counts and coverage, is in
 
 ### Evidence per judging criterion
 
-| Criterion   | Where to look                                                                                                                                                                                                                                                                                                              |
-| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| It works    | One click: **Load sample trip**. The six judge tests above, automated in [`e2e/`](e2e) on a production build; field accuracy 50/50 with real models in [`EVAL.md`](docs/EVAL.md); a provider outage falls through four models, then to typing by hand                                                                      |
-| Use of AI   | Schema-constrained vision reading with a [four-provider chain](src/lib/extract/fallback.ts); [confidence computed from evidence](src/lib/receipt/confidence.ts) with a second read by a different model; a [tool-calling Q&A agent](src/lib/ask/tools.ts); policies turned into [validated rules](src/lib/policy/rules.ts) |
-| Engineering | 193 unit and property tests at 99.5 % coverage, a settle-up oracle, 19 e2e runs with axe, [CI](.github/workflows/ci.yml) (lint, types, tests, build, audit, gitleaks, e2e), [CodeQL](.github/workflows/codeql.yml), Dependabot, [ADRs](docs/adr/), [engineering log](docs/ENGINEERING_LOG.md)                              |
-| Usefulness  | Any language and currency, rates for each receipt's own date, split costs with fewest payments, spending policies in plain words, receipts from Telegram, CSV and PDF ready to file; no sign-up and receipts stay in the browser                                                                                           |
-| Demo        | [`docs/DEMO.md`](docs/DEMO.md): three minutes, the six judge tests in order, all on the sample trip                                                                                                                                                                                                                        |
+| Criterion   | Where to look                                                                                                                                                                                                                                                                                                                                          |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| It works    | One click: **Load sample trip**. The six judge tests above, automated in [`e2e/`](e2e) on a production build; field accuracy 50/50 with real models in [`EVAL.md`](docs/EVAL.md); a provider outage falls through four models, then to typing by hand                                                                                                  |
+| Use of AI   | Schema-constrained vision reading with a [four-provider chain](src/lib/extract/fallback.ts); [confidence computed from evidence](src/lib/receipt/confidence.ts) with a second read by a different model; a [tool-calling Q&A agent](src/lib/ask/tools.ts); policies turned into [validated rules](src/lib/policy/rules.ts)                             |
+| Engineering | 194 unit and property tests at 99.5 % coverage, a settle-up oracle, 21 e2e runs with axe, Lighthouse 100 on accessibility, best practices and SEO, [CI](.github/workflows/ci.yml) (lint, types, tests, build, audit, gitleaks, e2e), [CodeQL](.github/workflows/codeql.yml), Dependabot, [ADRs](docs/adr/), [engineering log](docs/ENGINEERING_LOG.md) |
+| Usefulness  | Any language and currency, rates for each receipt's own date, split costs with fewest payments, spending policies in plain words, receipts from Telegram, CSV and PDF ready to file; no sign-up and receipts stay in the browser                                                                                                                       |
+| Demo        | [`docs/DEMO.md`](docs/DEMO.md): three minutes, the six judge tests in order, all on the sample trip                                                                                                                                                                                                                                                    |
 
 ### How a receipt becomes a report line
 

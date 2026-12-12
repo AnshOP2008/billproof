@@ -4,12 +4,13 @@ Numbers from the run on 12 Dec 2026 (`npm run check`, then `E2E_PORT=3107 npx pl
 
 | Suite                            | Count                                                             | Result                              |
 | -------------------------------- | ----------------------------------------------------------------- | ----------------------------------- |
-| Unit and property (Vitest)       | 193 tests in 33 files                                             | all pass                            |
+| Unit and property (Vitest)       | 194 tests in 34 files                                             | all pass                            |
 | Coverage of `src/lib`            | statements 99.5 %, branches 95.3 %, functions 100 %               | build fails below 90 %              |
-| End to end (Playwright)          | 10 tests, run as 19 (phone 390 px and desktop 1280 px)            | all pass on the production build    |
+| End to end (Playwright)          | 11 tests, run as 21 (phone 390 px and desktop 1280 px)            | all pass on the production build    |
 | Accessibility (axe, WCAG 2.2 AA) | home and the populated review screen, light and dark, both widths | 0 violations                        |
 | Field accuracy (real models)     | 10 receipts, 50 fields, two reads                                 | 50 / 50 each ([`EVAL.md`](EVAL.md)) |
 | Dependency audit                 | `npm audit`                                                       | 0 vulnerabilities                   |
+| No CSP violations on load        | e2e listens for `securitypolicyviolation`                         | none                                |
 | Secret scan                      | gitleaks over the full history                                    | no leaks                            |
 
 Property tests (fast-check) cover money arithmetic, totals, the CSV, the Q&A tools, the image

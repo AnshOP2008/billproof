@@ -30,8 +30,18 @@ _Found:_ the same eval (6 misses of 50 fields). _Cause:_ the category rules live
 schema description, which that model appears to weigh less than the prompt. _Fix:_ the rules are now also in
 the prompt text, and the re-run scored 50 of 50 ([`EVAL.md`](EVAL.md)). _Test:_ "states every category rule in the prompt text as well as in the schema" in [`normalise.test.ts`](../src/lib/extract/normalise.test.ts).
 
+**5. The live page broke its own Content-Security-Policy on every load.**
+_Found:_ Lighthouse on the first deploy (best practices 96, one CSP issue). _Cause:_ zod probes
+for `new Function` support on first parse, and the CSP forbids eval. _Fix:_ zod runs in jitless
+mode (same checks, interpreted). _Test:_ "the page loads without breaking its own
+Content-Security-Policy" in [`home.spec.ts`](../e2e/home.spec.ts), and
+[`zod-config.test.ts`](../src/lib/shared/zod-config.test.ts).
+
 ## Tooling problems and their causes
 
+- **A stale production server was tested by mistake:** a `next start` left running on the e2e
+  port served an older build, and Playwright reused it, so every upload test failed. The suite
+  passed once the stale server was stopped; CI always starts a fresh one.
 - **Browser tests could not read exported files:** the Content-Security-Policy blocks `fetch` of
   `blob:` URLs. Tests capture the download event instead.
 - **The OpenRouter free model returned 429 during a live test.** It is last in the chain, and every

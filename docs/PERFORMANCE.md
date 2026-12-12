@@ -9,7 +9,16 @@
 | First read of a receipt  | Groq 1.3 s, Gemini 2.6 s, Cloudflare 15 s | One live call per provider, 12 Dec 2026                                                                    |
 | A re-uploaded receipt    | No model call                             | Served from the cache by SHA-256 ([`handle-extract.test.ts`](../src/lib/extract/handle-extract.test.ts))   |
 
-Lighthouse on the deployed site will be added after the first deploy.
+### Lighthouse on the live site (12 Dec 2026, Lighthouse 12, headless Chromium)
+
+| Profile                            | Performance                               | Accessibility | Best practices | SEO | LCP       | TBT        | CLS |
+| ---------------------------------- | ----------------------------------------- | ------------- | -------------- | --- | --------- | ---------- | --- |
+| Mobile (simulated slow 4G, 4× CPU) | 86–99 over four runs (three of four ≥ 96) | 100           | 100            | 100 | 1.6–2.6 s | 100–500 ms | 0   |
+| Desktop                            | 100                                       | 100           | 100            | 100 | 0.6 s     | 0 ms       | 0   |
+
+Mobile varies because the runs share a laptop with other work. Best practices was 96 on the first
+deploy: zod's one-time `new Function` probe tripped our own CSP. Running zod jitless fixed it,
+and an e2e test now fails on any CSP violation during load.
 
 ## What keeps it light
 
