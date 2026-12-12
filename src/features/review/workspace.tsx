@@ -30,6 +30,7 @@ export function Workspace() {
   const rows = new Map(report.rows.map((row) => [row.id, row]));
   const titles = new Map(records.map((record) => [record.id, titleOf(record)]));
   const checks = useChecks(records, report, currency, titles);
+  const hasReceipts = loaded && records.length > 0;
   const paidBy = new Map(records.map((record) => [record.id, record.paidBy]));
   const sharing = new Map(
     records.map((record) => [record.id, { paidBy: record.paidBy, sharedBy: record.sharedBy }]),
@@ -63,8 +64,15 @@ export function Workspace() {
       </div>
       <DropZone reportCurrency={currency} />
       <DeclareForm reportCurrency={currency} />
-      {loaded && records.length > 0 ? (
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      {/* One tree for both layouts, so the panels keep their state when the first receipt arrives. */}
+      <div
+        className={
+          hasReceipts
+            ? "grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]"
+            : "grid gap-4 md:grid-cols-2"
+        }
+      >
+        {hasReceipts ? (
           <section aria-labelledby="receipts-heading" className="space-y-4">
             <h2 id="receipts-heading" className="text-lg font-semibold">
               Receipts ({records.length})
@@ -82,26 +90,28 @@ export function Workspace() {
               />
             ))}
           </section>
-          <div className="space-y-4">
-            <div>
-              <TotalsPanel
-                totals={report.totals}
-                rows={report.rows}
-                titles={titles}
-                budget={checks.budget}
-              />
-              <ExportButtons report={report} titles={titles} sharing={sharing} checks={checks} />
-            </div>
-            {checks.readiness === null ? null : <ReadinessPanel readiness={checks.readiness} />}
-            <AskPanel rows={report.rows} currency={currency} paidBy={paidBy} titles={titles} />
-            <SpendCharts totals={report.totals} />
-            <SettlePanel report={report} sharing={sharing} />
-            {setup}
-          </div>
+        ) : null}
+        <div className={hasReceipts ? "space-y-4" : "grid gap-4 md:col-span-2 md:grid-cols-2"}>
+          {hasReceipts ? (
+            <>
+              <div>
+                <TotalsPanel
+                  totals={report.totals}
+                  rows={report.rows}
+                  titles={titles}
+                  budget={checks.budget}
+                />
+                <ExportButtons report={report} titles={titles} sharing={sharing} checks={checks} />
+              </div>
+              {checks.readiness === null ? null : <ReadinessPanel readiness={checks.readiness} />}
+              <AskPanel rows={report.rows} currency={currency} paidBy={paidBy} titles={titles} />
+              <SpendCharts totals={report.totals} />
+              <SettlePanel report={report} sharing={sharing} />
+            </>
+          ) : null}
+          {setup}
         </div>
-      ) : (
-        <div className="grid gap-4 md:grid-cols-2">{setup}</div>
-      )}
+      </div>
     </div>
   );
 }

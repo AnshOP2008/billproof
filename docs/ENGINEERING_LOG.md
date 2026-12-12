@@ -37,6 +37,40 @@ mode (same checks, interpreted). _Test:_ "the page loads without breaking its ow
 Content-Security-Policy" in [`home.spec.ts`](../e2e/home.spec.ts), and
 [`zod-config.test.ts`](../src/lib/shared/zod-config.test.ts).
 
+**6. A readable real photo was refused as blurry.**
+_Found:_ running ten real public receipt photos through the app ([`EVAL.md`](EVAL.md)). _Cause:_
+the sharpness cut-off (100) was calibrated only on our own rendered samples; a small, dim photo
+scored 61 and both models read it correctly. _Fix:_ cut-off 30, between the blurred sample (1)
+and the softest real photo. _Test:_ "sits between the blurred sample (score 1) and the softest
+readable real photo (61)" in [`quality.test.ts`](../src/lib/image/quality.test.ts).
+
+**7. A Kathmandu bill did not add up and got the wrong date.**
+_Found:_ the same real-photo run. _Cause:_ the 10 % service charge was not read as a tip, and the
+bill prints both a Nepali-calendar date (2071/11/25) and the Gregorian one. _Fix:_ the prompt
+says a service charge is a tip and to give the Gregorian date; the re-run read the bill 5 of 5
+on both models and the sample trip stayed 50 of 50. _Test:_ the eval script with the real-photo
+answer key ([`eval-samples.mts`](../scripts/eval-samples.mts)).
+
+**8. An answer said "comes from receipt ." with a gap.**
+_Found:_ the live smoke test after deploying. _Cause:_ receipt ids are removed from the answer
+sentence (the links show them), leaving "receipt" with nothing after it. _Fix:_ "receipt
+&lt;id&gt;" now reads "the receipt linked below". _Test:_ "points to the links when the sentence
+names a receipt by its id" in [`answer.test.ts`](../src/lib/ask/answer.test.ts).
+
+**9. Panels lost their state when the first receipt arrived.**
+_Found:_ the new backup e2e test failed 5 times in 8 under parallel load. _Cause:_ the page
+switched to a different element tree once it had receipts, so React rebuilt the side panels: the
+restore message vanished, and so would a half-typed policy or a Telegram pairing code shown
+before the first receipt. _Fix:_ one tree for both layouts; only class names change. _Test:_ "a
+backup restores the report in a fresh browser" in
+[`more-features.spec.ts`](../e2e/more-features.spec.ts), 8 of 8 when repeated in parallel.
+
+**10. A form label made a select's name "Category Other".**
+_Found:_ the lost-receipt e2e test could not find the field by its label. _Cause:_ the label
+wrapped the select, so the accessible name included the selected option. _Fix:_ the label sits
+next to its control. _Test:_ "a lost receipt can be added by hand…" in
+[`more-features.spec.ts`](../e2e/more-features.spec.ts).
+
 ## Tooling problems and their causes
 
 - **A stale production server was tested by mistake:** a `next start` left running on the e2e

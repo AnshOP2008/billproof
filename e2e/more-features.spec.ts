@@ -1,0 +1,121 @@
+/**
+ * Features beyond the six judge tests, on a production build with the AI mocked: an expense
+ * whose receipt was lost, the category memory, backup and restore, the 404 page, and Back and
+ * Forward keeping the report.
+ */
+import { readFile } from "node:fs/promises";
+import { expect, test, type Page } from "@playwright/test";
+import { germanReceipt } from "../src/lib/extract/fixtures";
+
+const CAFE = germanReceipt();
+
+async function mockReading(page: Page) {
+  await page.route("**/api/extract", (route) =>
+    route.fulfill({
+      json: { ok: true, extraction: CAFE, provider: "gemini", cached: false, failures: [] },
+    }),
+  );
+}
+
+const totals = (page: Page) => page.getByRole("region", { name: /Report total/ });
+
+async function addLostTaxi(page: Page) {
+  await page.getByText("Lost a receipt? Add the expense by hand").click();
+  await page.getByLabel("Where").fill("Taxi from Tegel");
+  await page.getByLabel("Date", { exact: true }).fill("2026-03-05");
+  await page.getByLabel("Amount").fill("32,50");
+  await page.getByLabel("Currency", { exact: true }).fill("EUR");
+  await page.getByLabel("Category", { exact: true }).selectOption("local_transport");
+  await page.getByRole("button", { name: "Add expense without a receipt" }).click();
+}
+
+test("a lost receipt can be added by hand, is counted and is marked everywhere", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByLabel("Report currency").selectOption("EUR");
+  await addLostTaxi(page);
+  await expect(totals(page)).toContainText("32.50 EUR");
+  const card = page.locator("article", { hasText: "No receipt: Taxi from Tegel" });
+  await expect(
+    card.getByText("Audit: No receipt: entered by hand", { exact: false }),
+  ).toBeVisible();
+  await expect(page.getByRole("region", { name: "Ready to file?" })).toContainText("No receipt");
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download CSV" }).click();
+  const csv = await readFile(await (await download).path(), "utf8");
+  expect(csv).toContain("No receipt: entered by hand");
+  expect(csv).toContain("32.50");
+});
+
+test("a category set by hand is remembered for the merchant's next receipt", async ({ page }) => {
+  test.setTimeout(120_000);
+  await mockReading(page);
+  await page.goto("/");
+  const input = page.locator("input[type=file][multiple]");
+  await input.setInputFiles("public/samples/03-gasthaus-berlin-eur.jpg");
+  const first = page.locator("article").first();
+  await expect(first.getByText("Counted", { exact: false })).toBeVisible({ timeout: 60_000 });
+  const categoryForm = first
+    .locator("form")
+    .filter({ has: page.getByLabel("Category", { exact: true }) });
+  await categoryForm.getByLabel("Category", { exact: true }).selectOption("entertainment");
+  await categoryForm.getByRole("button", { name: "Save" }).click();
+  await expect(first.getByText("Corrected by you").first()).toBeVisible();
+
+  await input.setInputFiles("public/samples/04-hotel-berlin-eur.jpg");
+  const second = page.locator("article", { hasText: "04-hotel-berlin-eur.jpg" });
+  await expect(
+    second.getByText("Remembered from your earlier correction for this merchant"),
+  ).toBeVisible({
+    timeout: 60_000,
+  });
+  await expect(second.getByLabel("Category", { exact: true })).toHaveValue("entertainment");
+});
+
+test("a backup restores the report in a fresh browser", async ({ page, browser }) => {
+  await page.goto("/");
+  await page.getByLabel("Report currency").selectOption("EUR");
+  await addLostTaxi(page);
+  await expect(page.locator("article")).toHaveCount(1);
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Save backup" }).click();
+  const file = await (await download).path();
+
+  const fresh = await browser.newPage();
+  await fresh.goto("/");
+  await expect(fresh.getByLabel("Your name")).toBeVisible();
+  await fresh.getByLabel("Restore from file").setInputFiles(file);
+  await expect(fresh.getByRole("status").filter({ hasText: "Restor" })).toContainText(
+    "Restored 1 receipt;",
+    { timeout: 15_000 },
+  );
+  await expect(fresh.locator("article", { hasText: "No receipt: Taxi from Tegel" })).toBeVisible();
+  await fresh.getByLabel("Restore from file").setInputFiles(file);
+  await expect(fresh.getByText("Restored 0 receipts; 1 already here")).toBeVisible();
+  await fresh.close();
+});
+
+test("an unknown address shows a friendly page that leads back", async ({ page }) => {
+  const response = await page.goto("/no-such-page");
+  expect(response?.status()).toBe(404);
+  await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
+  await page.getByRole("link", { name: "Back to your report" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "BillProof" })).toBeVisible();
+});
+
+test("Back and Forward keep the report and its total", async ({ page }) => {
+  await page.goto("/");
+  await page.getByLabel("Report currency").selectOption("EUR");
+  await addLostTaxi(page);
+  await expect(totals(page)).toContainText("32.50");
+  for (let round = 0; round < 3; round += 1) {
+    await page.goto("/no-such-page");
+    await page.goBack();
+    await expect(totals(page)).toContainText("32.50");
+    await page.goForward();
+    await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
+    await page.goBack();
+  }
+  await expect(page.locator("article")).toHaveCount(1);
+});

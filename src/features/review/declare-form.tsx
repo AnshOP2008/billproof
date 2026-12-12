@@ -38,10 +38,10 @@ export function DeclareForm({ reportCurrency }: { readonly reportCurrency: strin
   }
 
   const label = (field: string, text: string, input: ReactNode) => (
-    <label className="block text-sm font-medium" htmlFor={`${id}-${field}`}>
-      {text}
+    <div className="text-sm font-medium">
+      <label htmlFor={`${id}-${field}`}>{text}</label>
       {input}
-    </label>
+    </div>
   );
 
   return (

@@ -17,6 +17,7 @@ const SUGGESTIONS = [
   "What was my biggest expense?",
   "How much did I spend each week?",
   "Which receipts are not counted yet?",
+  "Summarise this report for my manager",
 ] as const;
 
 interface AskPanelProps {

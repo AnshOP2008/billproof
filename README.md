@@ -49,13 +49,13 @@ The full requirement → test table, with counts and coverage, is in
 
 ### Evidence per judging criterion
 
-| Criterion   | Where to look                                                                                                                                                                                                                                                                                                                                                                                      |
-| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| It works    | One click: **Load sample trip**. The six judge tests above, automated in [`e2e/`](e2e) on a production build; field accuracy 50/50 with real models in [`EVAL.md`](docs/EVAL.md); a provider outage falls through four models, then to typing by hand                                                                                                                                              |
-| Use of AI   | Schema-constrained vision reading with a [four-provider chain](src/lib/extract/fallback.ts); [confidence computed from evidence](src/lib/receipt/confidence.ts) with a second read by a different model; a [tool-calling Q&A agent](src/lib/ask/tools.ts); policies turned into [validated rules](src/lib/policy/rules.ts)                                                                         |
-| Engineering | 219 unit and property tests at 99.3 % coverage, a settle-up oracle, 24 e2e runs with axe, Lighthouse 100 on accessibility, best practices and SEO, [CI](.github/workflows/ci.yml) (lint, types, tests, build, audit, gitleaks, e2e), [CodeQL](.github/workflows/codeql.yml), Dependabot, [ADRs](docs/adr/), [engineering log](docs/ENGINEERING_LOG.md)                                             |
-| Usefulness  | Any language and currency, rates for each receipt's own date, a ready-to-file checklist, report details and a budget, tax per currency for reclaims, split costs with fewest payments, spending policies in plain words, receipts from Telegram or the phone camera, a PDF with every receipt image; no sign-up, receipts stay in the browser and details and policy are remembered for next month |
-| Demo        | [`docs/DEMO.md`](docs/DEMO.md): three minutes, the six judge tests in order, all on the sample trip                                                                                                                                                                                                                                                                                                |
+| Criterion   | Where to look                                                                                                                                                                                                                                                                                                                                                                                          |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| It works    | One click: **Load sample trip**. The six judge tests above, automated in [`e2e/`](e2e) on a production build; field accuracy 50/50 with real models in [`EVAL.md`](docs/EVAL.md); a provider outage falls through four models, then to typing by hand                                                                                                                                                  |
+| Use of AI   | Schema-constrained vision reading with a [four-provider chain](src/lib/extract/fallback.ts); [confidence computed from evidence](src/lib/receipt/confidence.ts) with a second read by a different model; a [tool-calling Q&A agent](src/lib/ask/tools.ts); policies turned into [validated rules](src/lib/policy/rules.ts)                                                                             |
+| Engineering | 230 unit and property tests at 99.4 % coverage, a settle-up oracle, 29 e2e runs with axe, a [live smoke script](scripts/verify-live.mjs), Lighthouse 100 on accessibility, best practices and SEO, [CI](.github/workflows/ci.yml) (lint, types, tests, build, audit, gitleaks, e2e), [CodeQL](.github/workflows/codeql.yml), Dependabot, [ADRs](docs/adr/), [engineering log](docs/ENGINEERING_LOG.md) |
+| Usefulness  | Any language and currency, rates for each receipt's own date, a ready-to-file checklist, report details and a budget, tax per currency for reclaims, split costs with fewest payments, spending policies in plain words, receipts from Telegram or the phone camera, a PDF with every receipt image; no sign-up, receipts stay in the browser and details and policy are remembered for next month     |
+| Demo        | [`docs/DEMO.md`](docs/DEMO.md): three minutes, the six judge tests in order, all on the sample trip                                                                                                                                                                                                                                                                                                    |
 
 ### How a receipt becomes a report line
 
@@ -85,9 +85,17 @@ plain words and turned into checked rules, and a Telegram bot for sending receip
 - **A PDF you can send:** details, every table, the reconciliation line, and an image of every
   receipt at the end. Hindi, Japanese, Cyrillic and Thai names are drawn by the browser's own
   fonts, so nothing is replaced by a placeholder.
-- **Take the tour:** fifteen stops, each highlighting one part of the screen and saying what it
+- **Take the tour:** seventeen stops, each highlighting one part of the screen and saying what it
   does; it skips parts not on screen yet and can load the sample trip for you.
-- **Take a photo** on phones opens the camera straight away.
+- **Take a photo** on phones opens the camera straight away, and the app installs to the home screen.
+- **Lost a receipt?** Add the expense by hand: it is checked like a correction, counted, and marked
+  "No receipt" on the card, in the checklist, the audit notes and both exports. Duplicate detection
+  still runs, so declaring a receipt that was also uploaded is caught.
+- **It learns from your corrections:** set a merchant's category once and its next receipts get it,
+  labelled "Remembered from your earlier correction for this merchant".
+- **Backup and restore:** save the whole report (receipts, images, rates, settings) to one file and
+  restore it in any browser; every restored record is checked by a schema, and nothing here is
+  overwritten.
 
 ### How the AI is used, and what happens when it is wrong
 
@@ -121,7 +129,7 @@ can be typed by hand; the rest of the report keeps working.
 - In the PDF, non-Latin names are drawn as images, so they cannot be selected or searched there;
   the CSV keeps the exact text. A currency the ECB does not publish cannot be converted.
 - HEIC photos work only where the browser can decode them; otherwise the app asks for JPG.
-- A report lives in one browser; move it by exporting.
+- A report lives in one browser until you save a backup file; there is no account or cloud sync by design.
 - Free model tiers have small rate limits; a busy minute falls through the chain to slower models.
 
 ## Documentation
