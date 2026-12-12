@@ -45,6 +45,16 @@ download. This README is updated in the same commit as the code and describes on
 The full requirement → test table, with counts and coverage, is in
 [`docs/TEST_REPORT.md`](docs/TEST_REPORT.md).
 
+### Evidence per judging criterion
+
+| Criterion   | Where to look                                                                                                                                                                                                                                                                                                              |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| It works    | One click: **Load sample trip**. The six judge tests above, automated in [`e2e/`](e2e) on a production build; field accuracy 50/50 with real models in [`EVAL.md`](docs/EVAL.md); a provider outage falls through four models, then to typing by hand                                                                      |
+| Use of AI   | Schema-constrained vision reading with a [four-provider chain](src/lib/extract/fallback.ts); [confidence computed from evidence](src/lib/receipt/confidence.ts) with a second read by a different model; a [tool-calling Q&A agent](src/lib/ask/tools.ts); policies turned into [validated rules](src/lib/policy/rules.ts) |
+| Engineering | 193 unit and property tests at 99.5 % coverage, a settle-up oracle, 19 e2e runs with axe, [CI](.github/workflows/ci.yml) (lint, types, tests, build, audit, gitleaks, e2e), [CodeQL](.github/workflows/codeql.yml), Dependabot, [ADRs](docs/adr/), [engineering log](docs/ENGINEERING_LOG.md)                              |
+| Usefulness  | Any language and currency, rates for each receipt's own date, split costs with fewest payments, spending policies in plain words, receipts from Telegram, CSV and PDF ready to file; no sign-up and receipts stay in the browser                                                                                           |
+| Demo        | [`docs/DEMO.md`](docs/DEMO.md): three minutes, the six judge tests in order, all on the sample trip                                                                                                                                                                                                                        |
+
 ### How a receipt becomes a report line
 
 1. **In the browser:** PDFs are split into pages; every image is compressed, hashed (SHA-256 and a
@@ -59,7 +69,7 @@ The full requirement → test table, with counts and coverage, is in
    duplicate detection, and nothing uncertain counted until a person confirms it.
 
 Bonuses: spend charts, split costs with the fewest settle-up payments, a spending policy written in
-plain words and turned into checked rules, and a Telegram bot for sending receipts from a phone.
+plain words and turned into checked rules, and a Telegram bot for sending receipts from a phone (pair once with a code; checked end to end from a phone on 12 Dec 2026).
 
 ### How the AI is used, and what happens when it is wrong
 
