@@ -106,6 +106,9 @@ plain words and turned into checked rules, and a Telegram bot for sending receip
   earlier. Charges with no receipt are listed, each with one click to add it as declared;
   receipts not on the card are listed too. Columns are found by name (English, German, Spanish,
   French), and the matching is the largest possible, checked against brute force in tests.
+- **For accounting software:** the counted expenses as a QuickBooks (Date, Description, Amount)
+  or Xero (Date, Amount, Payee, Description, Reference) import file, money out as negative plain
+  numbers, in the date order the company uses; a property test checks it sums to the report total.
 - **Drove for work?** A mileage entry takes the route, distance and rate per km or mile; the
   total is distance × rate, worked out in code, and the row says so.
 - **A summary for the approver:** ask "Summarise this report for my manager"; if every number in
