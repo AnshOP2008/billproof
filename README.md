@@ -13,8 +13,14 @@ download. This README is updated in the same commit as the code and describes on
 
 ## For evaluators
 
-> **Judging the code?** Start with [`docs/ENGINEERING_STORY.md`](docs/ENGINEERING_STORY.md): the
-> decisions, the hard parts, and every real bug found with its fix, each linked to code and tests.
+> **Judging the code? Three files show all the work without reading every line:**
+>
+> - [`docs/FEATURES.md`](docs/FEATURES.md): every feature (must-haves, bonuses, report
+>   finishing, safety), each with the code that does it and the test that proves it.
+> - [`docs/ENGINEERING_LOG.md`](docs/ENGINEERING_LOG.md): 23 real bugs, how each was found, the
+>   cause, the fix and the test that now guards it.
+> - [`docs/ENGINEERING_STORY.md`](docs/ENGINEERING_STORY.md): the decisions, the hard parts, how
+>   it is tested and how the work was done.
 
 - **Live app:** https://bill-proof.vercel.app · **Repo:** https://github.com/AnshOP2008/billproof.
   No sign-up: press **Load sample trip** to load
@@ -194,6 +200,7 @@ can be typed by hand; the rest of the report keeps working.
 
 ## Documentation
 
+[Features](docs/FEATURES.md) · [Engineering story](docs/ENGINEERING_STORY.md) · [Code walkthrough](docs/CODE_WALKTHROUGH.md) ·
 [Architecture](docs/ARCHITECTURE.md) · [Decisions (ADRs)](docs/adr/) ·
 [Test report](docs/TEST_REPORT.md) · [Eval](docs/EVAL.md) · [Engineering log](docs/ENGINEERING_LOG.md) ·
 [Security](SECURITY.md) · [Accessibility](docs/ACCESSIBILITY.md) · [Performance](docs/PERFORMANCE.md) · [Demo script](docs/DEMO.md)
