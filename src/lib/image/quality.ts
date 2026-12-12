@@ -7,6 +7,11 @@
  * are comparable. Calibration at that width: the blurred sample scores 1; real public receipt
  * photos (dim, crumpled, small) score 61 to 2700 and all were read correctly, so the cut-off
  * sits at 30, well clear of both (docs/EVAL.md).
+ *
+ * Contrast has two measures. The spread of all pixels is low for a washed-out photo, but also for
+ * a clean PDF page that is mostly white with a few lines of black text. So an image is only
+ * called faint when both that spread and the ink spread (background minus the darkest 0.1 % of
+ * pixels) are low: a sparse but crisp page has dark ink on light paper, a faint one does not.
  */
 import { valueAt } from "../shared/arrays";
 
@@ -29,12 +34,14 @@ export interface QualityReport {
 export interface QualityThresholds {
   readonly minBlurScore: number;
   readonly minContrast: number;
+  readonly minInkSpread: number;
   readonly minSide: number;
 }
 
 export const DEFAULT_THRESHOLDS: QualityThresholds = {
   minBlurScore: 30,
   minContrast: 20,
+  minInkSpread: 60,
   minSide: 200,
 };
 
@@ -79,6 +86,31 @@ export function contrastOf({ pixels }: GrayImage): number {
   return pixels.length === 0 ? 0 : Math.sqrt(variance(sum, sumOfSquares, pixels.length));
 }
 
+const INK_SHARE = 0.001;
+
+/** Median luminance minus the luminance of the darkest 0.1 % of pixels. */
+export function inkSpread({ pixels }: GrayImage): number {
+  if (pixels.length === 0) {
+    return 0;
+  }
+  const histogram = new Array<number>(256).fill(0);
+  for (const value of pixels) {
+    histogram[value] = (histogram[value] ?? 0) + 1;
+  }
+  const levelAt = (share: number) => {
+    const wanted = Math.max(1, Math.ceil(pixels.length * share));
+    let seen = 0;
+    for (let level = 0; level < histogram.length; level += 1) {
+      seen += histogram[level] ?? 0;
+      if (seen >= wanted) {
+        return level;
+      }
+    }
+    return 255;
+  };
+  return levelAt(0.5) - levelAt(INK_SHARE);
+}
+
 function variance(sum: number, sumOfSquares: number, count: number): number {
   const mean = sum / count;
   return Math.max(0, sumOfSquares / count - mean * mean);
@@ -96,7 +128,7 @@ export function assessQuality(
     const size = `${image.width}×${image.height}`;
     return { ...scores, verdict: "too_small", reason: `Image is only ${size} pixels` };
   }
-  if (contrast < limits.minContrast) {
+  if (contrast < limits.minContrast && inkSpread(image) < limits.minInkSpread) {
     return { ...scores, verdict: "low_contrast", reason: "Too faint or dark to read" };
   }
   if (blurScore < limits.minBlurScore) {

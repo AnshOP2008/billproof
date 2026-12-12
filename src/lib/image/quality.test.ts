@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   assessQuality,
   contrastOf,
+  inkSpread,
   laplacianVariance,
   toGrayscale,
   type GrayImage,
@@ -60,5 +61,30 @@ describe("blur cut-off calibrated on real photos", () => {
     const { DEFAULT_THRESHOLDS } = await import("./quality");
     expect(DEFAULT_THRESHOLDS.minBlurScore).toBeGreaterThan(1 * 10);
     expect(DEFAULT_THRESHOLDS.minBlurScore).toBeLessThan(61 / 1.5);
+  });
+});
+
+describe("a clean PDF page: mostly white paper with a little black text", () => {
+  const width = 400;
+  const height = 400;
+  const pixels = new Uint8ClampedArray(width * height).fill(255);
+  for (let x = 40; x < 360; x += 1) {
+    for (const y of [100, 300]) {
+      pixels[y * width + x] = (x % 7) * 10;
+    }
+  }
+  const page = { width, height, pixels };
+
+  it("is read, although its overall spread is under the faint limit", () => {
+    expect(contrastOf(page)).toBeLessThan(20);
+    expect(inkSpread(page)).toBeGreaterThan(150);
+    expect(assessQuality(page).verdict).toBe("ok");
+  });
+
+  it("is still called faint when the ink is as light as the paper", () => {
+    const faint = { width, height, pixels: pixels.map((value) => 200 + Math.round(value / 10)) };
+    expect(inkSpread(faint)).toBeLessThan(60);
+    expect(assessQuality(faint).verdict).toBe("low_contrast");
+    expect(inkSpread({ width: 0, height: 0, pixels: new Uint8ClampedArray(0) })).toBe(0);
   });
 });
