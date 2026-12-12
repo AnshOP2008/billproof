@@ -53,6 +53,15 @@ export function useChecks(
       title: titles.get(row.id) ?? row.id,
       merchant: row.merchant,
       date: row.date,
+      ...(row.originalTotal !== null && row.originalTax !== null && row.originalCurrency !== null
+        ? {
+            tax: {
+              total: row.originalTotal,
+              amount: row.originalTax,
+              currency: row.originalCurrency,
+            },
+          }
+        : {}),
     })),
     report.duplicates,
     {

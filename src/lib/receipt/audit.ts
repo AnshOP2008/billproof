@@ -6,10 +6,12 @@
  *  - outside the trip: a receipt dated before the trip starts or after it ends;
  *  - no receipt: an expense entered by hand, which many policies accept only below a limit;
  *  - old receipt: dated more than 60 days before the report's last day (the trip end, or the
- *    newest receipt), a common deadline for claims and the US IRS "accountable plan" limit.
+ *    newest receipt), a common deadline for claims and the US IRS "accountable plan" limit;
+ *  - unusual tax: the tax read is far from every standard rate for the currency (tax-rates.ts).
  */
 import { daysBetween } from "../shared/dates";
 import { normaliseMerchant } from "./duplicates";
+import { taxRateNote } from "./tax-rates";
 
 export interface AuditInput {
   readonly id: string;
@@ -17,6 +19,8 @@ export interface AuditInput {
   readonly merchant: string | null;
   readonly date: string | null;
   readonly declared: boolean;
+  /** The receipt's own total, tax and currency, for the tax-rate check. */
+  readonly tax?: { readonly total: string; readonly amount: string; readonly currency: string };
 }
 
 export const NO_RECEIPT_NOTE = "No receipt: entered by hand, so an approver may ask why";
@@ -47,6 +51,13 @@ export function auditNotes(
   receipts.forEach((receipt, index) => {
     if (receipt.declared) {
       add(receipt.id, NO_RECEIPT_NOTE);
+    }
+    const taxNote =
+      receipt.tax === undefined
+        ? null
+        : taxRateNote(receipt.tax.total, receipt.tax.amount, receipt.tax.currency);
+    if (taxNote !== null) {
+      add(receipt.id, taxNote);
     }
     if (receipt.merchant === null || receipt.date === null) {
       return;
