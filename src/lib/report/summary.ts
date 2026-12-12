@@ -5,14 +5,17 @@
  */
 import Decimal from "decimal.js";
 import type { Report } from "../pipeline/build-report";
-import { sumAmounts, toMoneyString } from "../money/money";
+import { convertAmount, sumAmounts, toMoneyString } from "../money/money";
 import { CATEGORIES, CATEGORY_LABELS } from "../receipt/types";
 import { computeBalances, fromMinorUnits, type SharedExpense } from "../settle/balances";
 import { settleUp } from "../settle/settle-up";
 import type { PolicyFlags } from "./csv";
+import { budgetStatus, detailLines, type ReportDetails } from "./details";
+import type { ReportRow } from "./totals";
 import { isCountable } from "./totals";
 
 export interface SummaryRow {
+  readonly id: string;
   readonly title: string;
   readonly merchant: string;
   readonly date: string;
@@ -34,6 +37,12 @@ export interface ReportSummary {
   readonly byWeek: readonly { readonly week: string; readonly amount: string }[];
   readonly excluded: readonly { readonly title: string; readonly reason: string }[];
   readonly policyViolations: readonly { readonly title: string; readonly message: string }[];
+  readonly auditNotes: readonly { readonly title: string; readonly message: string }[];
+  /** Tax per receipt currency over the counted receipts, for VAT or GST reclaim. */
+  readonly taxByCurrency: readonly TaxLine[];
+  /** "Prepared by: …" lines for the header, and the budget line when a budget is set. */
+  readonly details: readonly string[];
+  readonly budgetLine: string | null;
   readonly transfers: readonly {
     readonly from: string;
     readonly to: string;
@@ -41,6 +50,13 @@ export interface ReportSummary {
   }[];
   readonly reconciliation: readonly string[];
   readonly balanced: boolean;
+}
+
+export interface TaxLine {
+  readonly currency: string;
+  readonly tax: string;
+  readonly converted: string;
+  readonly receipts: number;
 }
 
 export interface Sharing {
@@ -54,6 +70,8 @@ export interface SummaryInput {
   readonly sharing: ReadonlyMap<string, Sharing>;
   readonly generatedOn: string;
   readonly policyFlags: PolicyFlags;
+  readonly auditNotes: PolicyFlags;
+  readonly details: ReportDetails;
 }
 
 export function buildSummary({
@@ -62,6 +80,8 @@ export function buildSummary({
   sharing,
   generatedOn,
   policyFlags,
+  auditNotes,
+  details,
 }: SummaryInput): ReportSummary {
   const { rows, totals } = report;
   const currency = totals.currency;
@@ -76,6 +96,7 @@ export function buildSummary({
     generatedOn,
     grandTotal: totals.grandTotal,
     rows: rows.map((row) => ({
+      id: row.id,
       title: titles.get(row.id) ?? row.id,
       merchant: row.merchant ?? "",
       date: row.date ?? "",
@@ -96,12 +117,11 @@ export function buildSummary({
       title: titles.get(excluded.id) ?? excluded.id,
       reason: excluded.reason,
     })),
-    policyViolations: rows.flatMap((row) =>
-      (policyFlags.get(row.id) ?? []).map((message) => ({
-        title: titles.get(row.id) ?? row.id,
-        message,
-      })),
-    ),
+    policyViolations: notesFor(rows, policyFlags, titles),
+    auditNotes: notesFor(rows, auditNotes, titles),
+    taxByCurrency: taxByCurrency(counted, currency),
+    details: detailLines(details, currency),
+    budgetLine: budgetLineFor(totals.grandTotal, details.budget, currency),
     transfers: transfersFor(report, sharing),
     reconciliation: [
       `${rows.length} receipts in the report; ${counted.length} counted; ${totals.excludedRows.length} left out and listed with the reason.`,
@@ -140,4 +160,51 @@ export function transfersFor(report: Report, sharing: ReadonlyMap<string, Sharin
     to: transfer.to,
     amount: fromMinorUnits(transfer.units, currency),
   }));
+}
+
+function notesFor(
+  rows: readonly ReportRow[],
+  notes: PolicyFlags,
+  titles: ReadonlyMap<string, string>,
+): { title: string; message: string }[] {
+  return rows.flatMap((row) =>
+    (notes.get(row.id) ?? []).map((message) => ({ title: titles.get(row.id) ?? row.id, message })),
+  );
+}
+
+function budgetLineFor(grandTotal: string, budget: string, currency: string): string | null {
+  const status = budgetStatus(grandTotal, budget, currency);
+  if (status === null) {
+    return null;
+  }
+  return status.over
+    ? `Over the ${status.budget} ${currency} budget by ${status.left} ${currency}.`
+    : `${status.percent}% of the ${status.budget} ${currency} budget used; ${status.left} ${currency} left.`;
+}
+
+/** Tax summed in each receipt currency, and converted at each receipt's own rate. */
+export function taxByCurrency(
+  counted: readonly (ReportRow & { convertedTotal: string })[],
+  reportCurrency: string,
+): TaxLine[] {
+  const groups = new Map<string, { taxes: string[]; converted: string[] }>();
+  for (const row of counted) {
+    if (row.originalTax === null || row.originalCurrency === null || row.rate === null) {
+      continue;
+    }
+    const group = groups.get(row.originalCurrency) ?? { taxes: [], converted: [] };
+    group.taxes.push(row.originalTax);
+    group.converted.push(
+      toMoneyString(convertAmount(row.originalTax, row.rate, reportCurrency), reportCurrency),
+    );
+    groups.set(row.originalCurrency, group);
+  }
+  return [...groups.entries()]
+    .sort(([first], [second]) => first.localeCompare(second))
+    .map(([currency, group]) => ({
+      currency,
+      tax: toMoneyString(sumAmounts(group.taxes), currency),
+      converted: toMoneyString(sumAmounts(group.converted), reportCurrency),
+      receipts: group.taxes.length,
+    }));
 }

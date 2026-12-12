@@ -87,6 +87,7 @@ function toRow(
     category: category === null ? null : validCategory(category),
     originalTotal: total,
     originalCurrency: currency,
+    originalTax: checkedValue(record, "tax"),
     rate: rate?.rate ?? null,
     rateDate: rate?.date ?? null,
     convertedTotal:

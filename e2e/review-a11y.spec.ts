@@ -22,7 +22,7 @@ for (const colorScheme of ["light", "dark"] as const) {
     await page.goto("/");
     await page.getByLabel("Report currency").selectOption("EUR");
     await page
-      .locator("input[type=file]")
+      .locator("input[type=file][multiple]")
       .setInputFiles("public/samples/03-gasthaus-berlin-eur.jpg");
     await expect(page.locator("article")).toContainText("Counted: 23.80 EUR", { timeout: 60_000 });
     await expect(page.getByText(/Agent working/)).toBeHidden({ timeout: 60_000 });

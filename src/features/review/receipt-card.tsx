@@ -20,6 +20,7 @@ interface ReceiptCardProps {
   readonly reportCurrency: string;
   readonly canRetry: boolean;
   readonly policyFlags: readonly string[];
+  readonly auditNotes: readonly string[];
 }
 
 export function ReceiptCard({
@@ -29,12 +30,14 @@ export function ReceiptCard({
   reportCurrency,
   canRetry,
   policyFlags,
+  auditNotes,
 }: ReceiptCardProps) {
   const title = record.page === null ? record.fileName : `${record.fileName}, page ${record.page}`;
   const headingId = `receipt-${record.id}`;
   return (
     <article
       id={headingId}
+      data-tour="receipt"
       aria-labelledby={`${headingId}-title`}
       className="rounded-xl border border-neutral-300 p-4 dark:border-neutral-700"
     >
@@ -47,7 +50,9 @@ export function ReceiptCard({
       <div className="mt-3 grid gap-4 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
         <div className="space-y-3">
           <ReceiptImage id={record.id} label={title} />
-          <StepList steps={record.steps} />
+          <div data-tour="agent">
+            <StepList steps={record.steps} />
+          </div>
         </div>
         <div className="space-y-3">
           <IssueList issues={issues} recordId={record.id} />
@@ -63,7 +68,19 @@ export function ReceiptCard({
               ))}
             </ul>
           ) : null}
-          <div className="grid gap-2 2xl:grid-cols-2">
+          {auditNotes.length > 0 ? (
+            <ul
+              className="space-y-1 text-sm font-medium text-amber-800 dark:text-amber-300"
+              aria-label="Audit notes"
+            >
+              {auditNotes.map((note) => (
+                <li key={note}>
+                  <span aria-hidden="true">◆ </span>Audit: {note}
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          <div data-tour="fields" className="grid gap-2 2xl:grid-cols-2">
             {REVIEWED_FIELDS.map((field) => (
               <FieldRow
                 key={field}
@@ -131,7 +148,7 @@ function IssueList({ issues, recordId }: IssueListProps) {
     );
   }
   return (
-    <ul className="space-y-1 text-sm" aria-label="Problems found">
+    <ul data-tour="issues" className="space-y-1 text-sm" aria-label="Problems found">
       {issues.map((issue) => (
         <li
           key={`${issue.kind}-${issue.field ?? issue.relatedId ?? ""}`}

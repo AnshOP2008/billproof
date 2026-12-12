@@ -25,7 +25,7 @@ const TAXI = germanReceipt({
 });
 
 async function addReceipt(page: Page, file: string) {
-  await page.locator("input[type=file]").setInputFiles(`public/samples/${file}`);
+  await page.locator("input[type=file][multiple]").setInputFiles(`public/samples/${file}`);
 }
 
 test("judge test 2: a blurry photo is flagged for a retake and never sent to the AI", async ({

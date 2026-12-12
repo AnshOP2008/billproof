@@ -50,6 +50,7 @@ export function PolicyPanel({ policy, currency, violationCount }: PolicyPanelPro
 
   return (
     <section
+      data-tour="policy"
       aria-labelledby={`${id}-heading`}
       className="rounded-xl border border-neutral-300 p-4 dark:border-neutral-700"
     >

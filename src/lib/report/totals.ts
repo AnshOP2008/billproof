@@ -14,6 +14,8 @@ export interface ReportRow {
   readonly category: Category | null;
   readonly originalTotal: string | null;
   readonly originalCurrency: string | null;
+  /** Tax in the receipt's own currency, where the receipt shows it. */
+  readonly originalTax: string | null;
   readonly rate: string | null;
   readonly rateDate: string | null;
   /** Total in the report currency; null when it cannot be computed. */

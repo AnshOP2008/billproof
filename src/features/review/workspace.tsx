@@ -2,40 +2,32 @@
 /** The whole review screen: add receipts, watch the agent work, fix what it flags, see totals. */
 import "@/lib/shared/zod-config";
 import { AskPanel } from "@/features/ask/ask-panel";
+import { DetailsPanel } from "@/features/details/details-panel";
 import { ExportButtons } from "@/features/export/export-buttons";
 import { PolicyPanel } from "@/features/policy/policy-panel";
 import { TelegramPanel } from "@/features/telegram/telegram-panel";
-import { readPolicy } from "@/features/policy/policy-store";
-import { evaluatePolicies, messagesByReceipt } from "@/lib/policy/evaluate";
-import { policyReceiptsFrom } from "@/lib/policy/inputs";
-import { useLiveQuery } from "dexie-react-hooks";
+import { GuidedTour } from "@/features/tour/guided-tour";
 import { receiptStage } from "@/lib/pipeline/progress";
 import type { ReceiptRecord } from "@/lib/pipeline/record";
 import { CurrencyPicker } from "./currency-picker";
 import { DropZone } from "./drop-zone";
+import { ReadinessPanel } from "./readiness-panel";
 import { ReceiptCard } from "./receipt-card";
 import { SettlePanel } from "./settle-panel";
 import { SpendCharts } from "./spend-charts";
 import { TotalsPanel } from "./totals-panel";
+import { useChecks } from "./use-checks";
 import { useLiveReport } from "./use-report";
 
 function titleOf(record: ReceiptRecord): string {
   return record.page === null ? record.fileName : `${record.fileName}, page ${record.page}`;
 }
 
-const NO_POLICY = { text: "", rules: [] };
-
 export function Workspace() {
   const { loaded, records, currency, report, progress } = useLiveReport();
   const rows = new Map(report.rows.map((row) => [row.id, row]));
-  const policy = useLiveQuery(readPolicy) ?? NO_POLICY;
-  const violations = evaluatePolicies(
-    policy.rules,
-    policyReceiptsFrom(records, report.rows),
-    currency,
-  );
-  const policyFlags = messagesByReceipt(violations);
   const titles = new Map(records.map((record) => [record.id, titleOf(record)]));
+  const checks = useChecks(records, report, currency, titles);
   const paidBy = new Map(records.map((record) => [record.id, record.paidBy]));
   const sharing = new Map(
     records.map((record) => [record.id, { paidBy: record.paidBy, sharedBy: record.sharedBy }]),
@@ -43,7 +35,14 @@ export function Workspace() {
 
   const setup = (
     <>
-      <PolicyPanel policy={policy} currency={currency} violationCount={violations.length} />
+      {checks.details === undefined ? null : (
+        <DetailsPanel details={checks.details} currency={currency} />
+      )}
+      <PolicyPanel
+        policy={checks.policy}
+        currency={currency}
+        violationCount={checks.violationCount}
+      />
       <TelegramPanel reportCurrency={currency} />
     </>
   );
@@ -51,7 +50,10 @@ export function Workspace() {
   return (
     <div className="mt-8 space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <CurrencyPicker value={currency} />
+        <div className="flex flex-wrap items-center gap-3">
+          <CurrencyPicker value={currency} />
+          <GuidedTour reportCurrency={currency} hasReceipts={records.length > 0} />
+        </div>
         <p role="status" className="text-sm font-medium">
           {progress.busy ? `Agent working: ${progress.done} of ${progress.total} done` : ""}
         </p>
@@ -71,20 +73,22 @@ export function Workspace() {
                 issues={report.issues.get(record.id) ?? []}
                 reportCurrency={currency}
                 canRetry={receiptStage(record) === "stopped"}
-                policyFlags={policyFlags.get(record.id) ?? []}
+                policyFlags={checks.policyFlags.get(record.id) ?? []}
+                auditNotes={checks.audit.get(record.id) ?? []}
               />
             ))}
           </section>
           <div className="space-y-4">
             <div>
-              <TotalsPanel totals={report.totals} rows={report.rows} titles={titles} />
-              <ExportButtons
-                report={report}
+              <TotalsPanel
+                totals={report.totals}
+                rows={report.rows}
                 titles={titles}
-                sharing={sharing}
-                policyFlags={policyFlags}
+                budget={checks.budget}
               />
+              <ExportButtons report={report} titles={titles} sharing={sharing} checks={checks} />
             </div>
+            {checks.readiness === null ? null : <ReadinessPanel readiness={checks.readiness} />}
             <AskPanel rows={report.rows} currency={currency} paidBy={paidBy} titles={titles} />
             <SpendCharts totals={report.totals} />
             <SettlePanel report={report} sharing={sharing} />

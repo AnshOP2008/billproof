@@ -3,20 +3,23 @@
  * so nothing silently disappears from the report.
  */
 import { CATEGORY_LABELS, type Category } from "@/lib/receipt/types";
+import type { BudgetStatus } from "@/lib/report/details";
 import type { ReportRow, ReportTotals } from "@/lib/report/totals";
 
 interface TotalsPanelProps {
   readonly totals: ReportTotals;
   readonly rows: readonly ReportRow[];
   readonly titles: ReadonlyMap<string, string>;
+  readonly budget: BudgetStatus | null;
 }
 
-export function TotalsPanel({ totals, rows, titles }: TotalsPanelProps) {
+export function TotalsPanel({ totals, rows, titles, budget }: TotalsPanelProps) {
   const categories = Object.entries(totals.byCategory).filter(
     (entry): entry is [Category, string] => entry[1] !== undefined,
   );
   return (
     <section
+      data-tour="totals"
       aria-labelledby="totals-heading"
       className="rounded-xl border border-neutral-300 p-4 dark:border-neutral-700"
     >
@@ -30,6 +33,15 @@ export function TotalsPanel({ totals, rows, titles }: TotalsPanelProps) {
         From {totals.countedRows} of {rows.length} receipt{rows.length === 1 ? "" : "s"}, each
         converted at the rate for its own date.
       </p>
+      {budget === null ? null : (
+        <p
+          className={`mt-2 text-sm font-semibold ${budget.over ? "text-red-800 dark:text-red-300" : "text-green-800 dark:text-green-300"}`}
+        >
+          {budget.over
+            ? `Over the ${budget.budget} ${totals.currency} budget by ${budget.left}`
+            : `${budget.percent}% of the ${budget.budget} ${totals.currency} budget used, ${budget.left} left`}
+        </p>
+      )}
       {categories.length > 0 ? (
         <dl className="mt-3 grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 text-sm">
           {categories.map(([category, amount]) => (

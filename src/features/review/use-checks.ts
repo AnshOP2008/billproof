@@ -1,0 +1,78 @@
+"use client";
+/**
+ * Everything checked on top of the report: policy flags, audit notes, the report details with
+ * the budget, and the "ready to file" checklist. Recomputed on every change, like the report.
+ */
+import { useLiveQuery } from "dexie-react-hooks";
+import { readDetails } from "@/features/details/details-store";
+import { readPolicy } from "@/features/policy/policy-store";
+import type { Report } from "@/lib/pipeline/build-report";
+import type { ReceiptRecord } from "@/lib/pipeline/record";
+import { evaluatePolicies, messagesByReceipt } from "@/lib/policy/evaluate";
+import { policyReceiptsFrom } from "@/lib/policy/inputs";
+import { auditNotes } from "@/lib/receipt/audit";
+import { budgetStatus, type ReportDetails } from "@/lib/report/details";
+import { readiness, type Readiness } from "@/lib/report/readiness";
+import type { StoredPolicy } from "@/features/policy/policy-store";
+import type { BudgetStatus } from "@/lib/report/details";
+
+const NO_POLICY: StoredPolicy = { text: "", rules: [] };
+
+export interface Checks {
+  readonly policy: StoredPolicy;
+  readonly violationCount: number;
+  readonly policyFlags: ReadonlyMap<string, readonly string[]>;
+  readonly audit: ReadonlyMap<string, readonly string[]>;
+  /** Undefined until read from storage, so the form starts with the saved values. */
+  readonly details: ReportDetails | undefined;
+  readonly budget: BudgetStatus | null;
+  readonly readiness: Readiness | null;
+}
+
+export function useChecks(
+  records: readonly ReceiptRecord[],
+  report: Report,
+  currency: string,
+  titles: ReadonlyMap<string, string>,
+): Checks {
+  const policy = useLiveQuery(readPolicy) ?? NO_POLICY;
+  const details = useLiveQuery(readDetails);
+  const violations = evaluatePolicies(
+    policy.rules,
+    policyReceiptsFrom(records, report.rows),
+    currency,
+  );
+  const policyFlags = messagesByReceipt(violations);
+  const audit = auditNotes(
+    report.rows.map((row) => ({
+      id: row.id,
+      title: titles.get(row.id) ?? row.id,
+      merchant: row.merchant,
+      date: row.date,
+    })),
+    report.duplicates,
+    { start: details?.tripStart ?? "", end: details?.tripEnd ?? "" },
+  );
+  return {
+    policy,
+    violationCount: violations.length,
+    policyFlags,
+    audit,
+    details,
+    budget:
+      details === undefined
+        ? null
+        : budgetStatus(report.totals.grandTotal, details.budget, currency),
+    readiness:
+      details === undefined
+        ? null
+        : readiness({
+            rows: report.rows,
+            issues: report.issues,
+            policyFlags,
+            auditNotes: audit,
+            titles,
+            details,
+          }),
+  };
+}

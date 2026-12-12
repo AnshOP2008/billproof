@@ -24,6 +24,7 @@ export function SpendCharts({ totals }: { readonly totals: ReportTotals }) {
   }
   return (
     <section
+      data-tour="charts"
       aria-labelledby="charts-heading"
       className="rounded-xl border border-neutral-300 p-4 dark:border-neutral-700"
     >

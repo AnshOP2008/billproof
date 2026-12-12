@@ -12,6 +12,7 @@ const row = (overrides: Partial<ReportRow>): ReportRow => ({
   category: "meals",
   originalTotal: "23.80",
   originalCurrency: "EUR",
+  originalTax: null,
   rate: "106.1745",
   rateDate: "2026-03-09",
   convertedTotal: "2526.95",
@@ -92,9 +93,9 @@ describe("CSV export (must-have 7)", () => {
     const lines = csv.trimEnd().split("\r\n");
     expect(lines[0]).toContain("Amount (INR)");
     expect(lines).toHaveLength(1 + rows.length + 3);
-    expect(lines.at(-2)).toBe("Total of 2 counted receipts,,,,,,,,43526.95,,,");
-    expect(lines.at(-1)).toBe("Receipts left out until reviewed: 2,,,,,,,,,,,");
+    expect(lines.at(-2)).toBe("Total of 2 counted receipts,,,,,,,,43526.95,,,,");
+    expect(lines.at(-1)).toBe("Receipts left out until reviewed: 2,,,,,,,,,,,,");
     expect(csv).toContain("no (needs review),Blurry");
-    expect(lines[0]?.endsWith(",Flags,Policy")).toBe(true);
+    expect(lines[0]?.endsWith(",Flags,Policy,Tax (original currency)")).toBe(true);
   });
 });

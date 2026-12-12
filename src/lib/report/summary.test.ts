@@ -4,7 +4,8 @@ import { buildReport, rateKey } from "../pipeline/build-report";
 import { readRecord } from "../pipeline/fixtures";
 import { withCorrection } from "../pipeline/record";
 import { buildCsv } from "./csv";
-import { NON_LATIN_NOTE, pdfSafe, pdfTables } from "./pdf-tables";
+import { needsSystemFont, NON_LATIN_NOTE, pdfSafe, pdfTables } from "./pdf-tables";
+import { EMPTY_DETAILS } from "./details";
 import { buildSummary, type Sharing } from "./summary";
 
 const RATE: RateQuote = { base: "EUR", quote: "INR", date: "2026-03-06", rate: "90.5" };
@@ -41,6 +42,8 @@ describe("judge test 6: the exports agree with the totals", () => {
     sharing,
     generatedOn: "2026-12-12",
     policyFlags,
+    auditNotes: new Map(),
+    details: EMPTY_DETAILS,
   });
 
   it("shows the same amounts in the PDF, the CSV and the totals", () => {
@@ -69,6 +72,8 @@ describe("judge test 6: the exports agree with the totals", () => {
       sharing,
       generatedOn: "x",
       policyFlags: new Map(),
+      auditNotes: new Map(),
+      details: EMPTY_DETAILS,
     });
     expect(noCurrency.rows[0]?.original).toBe("23.8");
     expect(summary.excluded).toEqual([
@@ -89,6 +94,7 @@ describe("judge test 6: the exports agree with the totals", () => {
       "By week",
       "Left out of the total",
       "Policy flags",
+      "Tax shown on counted receipts (for VAT or GST reclaim)",
       "Settle up",
     ]);
   });
@@ -99,9 +105,9 @@ describe("judge test 6: the exports agree with the totals", () => {
     const amounts = (csv: string) => csv.split("\r\n").map((line) => line.split(",")[8]);
     expect(amounts(flaggedCsv)).toEqual(amounts(plainCsv));
     const [header, cafe, hotel] = flaggedCsv.split("\r\n");
-    expect(header?.endsWith(",Policy")).toBe(true);
-    expect(cafe?.endsWith(',"No alcohol: ""Pils 0,5l"""')).toBe(true);
-    expect(hotel?.endsWith(",")).toBe(true);
+    expect(header?.endsWith(",Policy,Tax (original currency)")).toBe(true);
+    expect(cafe).toContain(',"No alcohol: ""Pils 0,5l""",');
+    expect(hotel).not.toContain("No alcohol");
     expect(summary.rows[0]?.policy).toBe('No alcohol: "Pils 0,5l"');
     const policyTable = pdfTables(summary).find((table) => table.title === "Policy flags");
     expect(policyTable?.body).toEqual([["cafe.jpg", 'No alcohol: "Pils 0,5l"']]);
@@ -116,6 +122,8 @@ describe("judge test 6: the exports agree with the totals", () => {
       sharing: new Map(),
       generatedOn: "x",
       policyFlags: new Map(),
+      auditNotes: new Map(),
+      details: EMPTY_DETAILS,
     });
     expect(broken.balanced).toBe(false);
     expect(broken.reconciliation[1]).toMatch(/does NOT match the report total 1\.00\.$/);
@@ -124,6 +132,7 @@ describe("judge test 6: the exports agree with the totals", () => {
       "By category",
       "By week",
       "Left out of the total",
+      "Tax shown on counted receipts (for VAT or GST reclaim)",
     ]);
   });
 });
@@ -133,5 +142,37 @@ describe("text in the PDF", () => {
     expect(pdfSafe("Café Einstein")).toBe("Café Einstein");
     expect(pdfSafe("ローソン")).toBe(NON_LATIN_NOTE);
     expect(pdfSafe("Lawson ローソン 渋谷")).toBe(`Lawson ${NON_LATIN_NOTE}`);
+  });
+
+  it("keeps Hindi and Japanese text exact in the PDF tables, for the renderer to draw", () => {
+    expect(needsSystemFont("शर्मा भोजनालय")).toBe(true);
+    expect(needsSystemFont("ローソン")).toBe(true);
+    expect(needsSystemFont("Gasthaus Zum Löwen")).toBe(false);
+  });
+});
+
+describe("tax summary for VAT or GST reclaim", () => {
+  it("sums tax per receipt currency and converts it at each receipt's own rate", async () => {
+    const { taxByCurrency } = await import("./summary");
+    const counted = [
+      { originalTax: "3.80", originalCurrency: "EUR", rate: "90.5", convertedTotal: "1" },
+      { originalTax: "1.20", originalCurrency: "EUR", rate: "91", convertedTotal: "1" },
+      { originalTax: "40.25", originalCurrency: "INR", rate: "1", convertedTotal: "1" },
+      { originalTax: null, originalCurrency: "JPY", rate: "0.55", convertedTotal: "1" },
+    ].map((partial, index) => ({
+      id: String(index),
+      merchant: null,
+      date: null,
+      category: null,
+      originalTotal: null,
+      rateDate: null,
+      counted: true,
+      flags: [],
+      ...partial,
+    }));
+    expect(taxByCurrency(counted, "INR")).toEqual([
+      { currency: "EUR", tax: "5.00", converted: "453.10", receipts: 2 },
+      { currency: "INR", tax: "40.25", converted: "40.25", receipts: 1 },
+    ]);
   });
 });

@@ -15,9 +15,14 @@ const OUTSIDE_LATIN1 = /[^\u0020-\u00FF]/;
 const ALL_OUTSIDE_LATIN1 = /[^\u0020-\u00FF]/g;
 export const NON_LATIN_NOTE = "(non-Latin text: see the CSV)";
 
+/** True when the PDF's built-in fonts cannot draw the text (Devanagari, Japanese, …). */
+export function needsSystemFont(text: string): boolean {
+  return OUTSIDE_LATIN1.test(text);
+}
+
 /**
- * The built-in PDF fonts cannot draw scripts such as Japanese or Devanagari. Rather than print
- * garbage, those characters are dropped and the cell says where the exact text is.
+ * Fallback for when the browser cannot draw text into an image: the characters the built-in
+ * fonts cannot draw are dropped and the cell says where the exact text is.
  */
 export function pdfSafe(text: string): string {
   if (!OUTSIDE_LATIN1.test(text)) {
@@ -27,14 +32,8 @@ export function pdfSafe(text: string): string {
   return latin === "" ? NON_LATIN_NOTE : `${latin} ${NON_LATIN_NOTE}`;
 }
 
+/** The tables with their exact text; the renderer draws non-Latin cells with the system font. */
 export function pdfTables(summary: ReportSummary): PdfTable[] {
-  return buildTables(summary).map((table) => ({
-    ...table,
-    body: table.body.map((cells) => cells.map(pdfSafe)),
-  }));
-}
-
-function buildTables(summary: ReportSummary): PdfTable[] {
   const { currency } = summary;
   const tables: PdfTable[] = [
     {
@@ -86,6 +85,25 @@ function buildTables(summary: ReportSummary): PdfTable[] {
       title: "Policy flags",
       head: ["Receipt", "Rule broken"],
       body: summary.policyViolations.map((entry) => [entry.title, entry.message]),
+    });
+  }
+  if (summary.auditNotes.length > 0) {
+    tables.push({
+      title: "Audit notes",
+      head: ["Receipt", "Note"],
+      body: summary.auditNotes.map((entry) => [entry.title, entry.message]),
+    });
+  }
+  if (summary.taxByCurrency.length > 0) {
+    tables.push({
+      title: "Tax shown on counted receipts (for VAT or GST reclaim)",
+      head: ["Currency", "Tax", `In ${currency}`, "Receipts"],
+      body: summary.taxByCurrency.map((line) => [
+        line.currency,
+        line.tax,
+        line.converted,
+        String(line.receipts),
+      ]),
     });
   }
   if (summary.transfers.length > 0) {

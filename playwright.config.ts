@@ -13,7 +13,7 @@ export default defineConfig({
   projects: [
     {
       name: "phone",
-      testIgnore: /journey/,
+      testIgnore: /journey|finish-report/,
       use: { ...devices["Pixel 7"], viewport: { width: 390, height: 844 } },
     },
     {

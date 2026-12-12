@@ -55,6 +55,7 @@ export function AskPanel({ rows, currency, paidBy, titles }: AskPanelProps) {
 
   return (
     <section
+      data-tour="ask"
       aria-labelledby={`${inputId}-heading`}
       className="rounded-xl border border-neutral-300 p-4 dark:border-neutral-700"
     >

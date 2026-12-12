@@ -31,7 +31,7 @@ async function mockReading(page: Page) {
 }
 
 async function addReceipt(page: Page, file: string) {
-  await page.locator("input[type=file]").setInputFiles(`public/samples/${file}`);
+  await page.locator("input[type=file][multiple]").setInputFiles(`public/samples/${file}`);
 }
 
 const reportTotal = (page: Page) => page.getByRole("region", { name: /Report total/ });

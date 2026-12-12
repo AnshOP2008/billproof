@@ -26,6 +26,7 @@ export const CSV_COLUMNS = [
   "Counted",
   "Flags",
   "Policy",
+  "Tax (original currency)",
 ] as const;
 
 /** Policy messages per receipt id; empty when no policy is set. */
@@ -46,6 +47,7 @@ function rowCells(row: ReportRow, policyFlags: PolicyFlags): string[] {
     row.counted ? "yes" : "no (needs review)",
     row.flags.join("; "),
     (policyFlags.get(row.id) ?? []).join("; "),
+    row.originalTax ?? "",
   ];
 }
 

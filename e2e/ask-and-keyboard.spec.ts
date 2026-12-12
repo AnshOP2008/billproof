@@ -23,7 +23,9 @@ async function mockReading(page: Page) {
 
 async function addGermanReceipt(page: Page) {
   await page.getByLabel("Report currency").selectOption("EUR");
-  await page.locator("input[type=file]").setInputFiles("public/samples/03-gasthaus-berlin-eur.jpg");
+  await page
+    .locator("input[type=file][multiple]")
+    .setInputFiles("public/samples/03-gasthaus-berlin-eur.jpg");
   await expect(page.locator("article")).toContainText("Counted: 23.80 EUR", { timeout: 60_000 });
 }
 
@@ -81,7 +83,7 @@ test("keyboard only: add a receipt, correct its total and download the CSV", asy
   await page.goto("/");
 
   await tabTo(page, () =>
-    page.locator("input[type=file]").evaluate((el) => el === document.activeElement),
+    page.locator("input[type=file][multiple]").evaluate((el) => el === document.activeElement),
   );
   // The operating system's file dialog is outside the page; choosing the file stands in for it.
   await addGermanReceipt(page);

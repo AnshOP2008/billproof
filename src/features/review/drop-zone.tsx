@@ -48,6 +48,7 @@ export function DropZone({ reportCurrency }: DropZoneProps) {
 
   return (
     <section
+      data-tour="intake"
       aria-labelledby={`${inputId}-label`}
       className={`rounded-xl border-2 border-dashed p-6 text-center transition-colors ${
         dragging ? "border-blue-600 bg-blue-50 dark:bg-blue-950" : "border-neutral-400"
@@ -67,6 +68,26 @@ export function DropZone({ reportCurrency }: DropZoneProps) {
       >
         Load sample trip
       </button>
+      <span className="hidden pointer-coarse:inline">
+        <label
+          htmlFor={`${inputId}-camera`}
+          className="ml-3 inline-block cursor-pointer rounded-lg border-2 border-blue-700 px-5 py-2.5 font-semibold text-blue-800 dark:border-blue-400 dark:text-blue-300"
+        >
+          Take a photo
+        </label>
+        <input
+          id={`${inputId}-camera`}
+          type="file"
+          accept="image/*"
+          capture="environment"
+          className="sr-only"
+          onChange={(event) => {
+            const files = [...(event.currentTarget.files ?? [])];
+            event.currentTarget.value = "";
+            void accept(files);
+          }}
+        />
+      </span>
       <input
         id={inputId}
         type="file"

@@ -1,0 +1,64 @@
+import { describe, expect, it } from "vitest";
+import { auditNotes, type AuditInput } from "./audit";
+
+const NO_TRIP = { start: "", end: "" };
+const receipt = (id: string, merchant: string | null, date: string | null): AuditInput => ({
+  id,
+  title: `${id}.jpg`,
+  merchant,
+  date,
+});
+
+describe("audit notes", () => {
+  it("flags two receipts from the same merchant on the same day as a possible split purchase", () => {
+    const notes = auditNotes(
+      [
+        receipt("a", "Café Einstein GmbH", "2026-03-05"),
+        receipt("b", "cafe einstein", "2026-03-05"),
+      ],
+      [],
+      NO_TRIP,
+    );
+    expect(notes.get("a")?.[0]).toContain("b.jpg");
+    expect(notes.get("b")?.[0]).toContain("a.jpg");
+  });
+
+  it("leaves a pair already flagged as duplicates to the duplicate warning", () => {
+    const notes = auditNotes(
+      [receipt("a", "Gasthaus", "2026-03-05"), receipt("b", "Gasthaus", "2026-03-05")],
+      [{ firstId: "a", secondId: "b" }],
+      NO_TRIP,
+    );
+    expect(notes.size).toBe(0);
+  });
+
+  it("ignores different days, different merchants and unread fields", () => {
+    const notes = auditNotes(
+      [
+        receipt("a", "Gasthaus", "2026-03-05"),
+        receipt("b", "Gasthaus", "2026-03-06"),
+        receipt("c", "Hotel", "2026-03-05"),
+        receipt("d", null, "2026-03-05"),
+        receipt("e", "Gasthaus", null),
+      ],
+      [],
+      NO_TRIP,
+    );
+    expect(notes.size).toBe(0);
+  });
+
+  it("flags receipts dated outside the trip", () => {
+    const notes = auditNotes(
+      [
+        receipt("early", "A", "2026-02-27"),
+        receipt("in", "B", "2026-03-03"),
+        receipt("late", "C", "2026-03-20"),
+      ],
+      [],
+      { start: "2026-03-01", end: "2026-03-12" },
+    );
+    expect(notes.get("early")).toEqual(["Dated before the trip starts (2026-03-01)"]);
+    expect(notes.get("late")).toEqual(["Dated after the trip ends (2026-03-12)"]);
+    expect(notes.has("in")).toBe(false);
+  });
+});

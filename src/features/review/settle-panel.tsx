@@ -15,6 +15,7 @@ export function SettlePanel({ report, sharing }: SettlePanelProps) {
   const transfers = transfersFor(report, sharing);
   return (
     <section
+      data-tour="settle"
       aria-labelledby="settle-heading"
       className="rounded-xl border border-neutral-300 p-4 dark:border-neutral-700"
     >

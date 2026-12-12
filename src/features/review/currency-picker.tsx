@@ -5,7 +5,7 @@ import { setReportCurrency } from "./actions";
 
 export function CurrencyPicker({ value }: { readonly value: string }) {
   return (
-    <label className="flex items-center gap-2 text-sm font-semibold">
+    <label data-tour="currency" className="flex items-center gap-2 text-sm font-semibold">
       Report currency
       <select
         value={value}

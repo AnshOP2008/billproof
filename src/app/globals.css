@@ -64,3 +64,14 @@ article:target {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* The part of the screen the guided tour is explaining. */
+.tour-highlight {
+  position: relative;
+  z-index: 40;
+  outline: 3px solid var(--focus);
+  outline-offset: 4px;
+  border-radius: 0.75rem;
+  box-shadow: 0 0 0 100vmax rgb(0 0 0 / 0.35);
+  scroll-margin: 6rem;
+}

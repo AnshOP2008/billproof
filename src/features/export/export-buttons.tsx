@@ -2,29 +2,31 @@
 /** CSV and PDF downloads of the current report, built in the browser. */
 import { useState } from "react";
 import type { Report } from "@/lib/pipeline/build-report";
-import { buildCsv, type PolicyFlags } from "@/lib/report/csv";
+import { buildCsv } from "@/lib/report/csv";
+import { EMPTY_DETAILS } from "@/lib/report/details";
 import { buildSummary, type Sharing } from "@/lib/report/summary";
 import { localIsoDate } from "@/lib/shared/dates";
 import { errorMessage } from "@/lib/shared/guards";
 import { downloadBlob } from "./download";
+import type { Checks } from "@/features/review/use-checks";
 import { renderReportPdf } from "./pdf";
 
 interface ExportButtonsProps {
   readonly report: Report;
   readonly titles: ReadonlyMap<string, string>;
   readonly sharing: ReadonlyMap<string, Sharing>;
-  readonly policyFlags: PolicyFlags;
+  readonly checks: Checks;
 }
 
 const BUTTON_CLASS =
   "rounded-md border border-neutral-500 px-3 py-1.5 text-sm font-semibold disabled:opacity-60";
 
-export function ExportButtons({ report, titles, sharing, policyFlags }: ExportButtonsProps) {
+export function ExportButtons({ report, titles, sharing, checks }: ExportButtonsProps) {
   const [status, setStatus] = useState("");
   const today = localIsoDate(new Date());
 
   function exportCsv() {
-    const csv = buildCsv(report.rows, report.totals, policyFlags);
+    const csv = buildCsv(report.rows, report.totals, checks.policyFlags);
     downloadBlob(
       new Blob([csv], { type: "text/csv;charset=utf-8" }),
       `expense-report-${today}.csv`,
@@ -40,7 +42,9 @@ export function ExportButtons({ report, titles, sharing, policyFlags }: ExportBu
         titles,
         sharing,
         generatedOn: today,
-        policyFlags,
+        policyFlags: checks.policyFlags,
+        auditNotes: checks.audit,
+        details: checks.details ?? EMPTY_DETAILS,
       });
       downloadBlob(await renderReportPdf(summary), `expense-report-${today}.pdf`);
       setStatus(
@@ -55,7 +59,7 @@ export function ExportButtons({ report, titles, sharing, policyFlags }: ExportBu
 
   const empty = report.rows.length === 0;
   return (
-    <div className="mt-4 space-y-2">
+    <div data-tour="export" className="mt-4 space-y-2">
       <div className="flex flex-wrap gap-2">
         <button type="button" onClick={exportCsv} disabled={empty} className={BUTTON_CLASS}>
           Download CSV
