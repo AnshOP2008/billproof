@@ -10,6 +10,7 @@ import { EMPTY_DETAILS } from "@/lib/report/details";
 import { buildSummary, type Sharing } from "@/lib/report/summary";
 import { localIsoDate } from "@/lib/shared/dates";
 import { errorMessage } from "@/lib/shared/guards";
+import { AccountingExport } from "./accounting-export";
 import { downloadBlob } from "./download";
 import type { Checks } from "@/features/review/use-checks";
 import { renderReportPdf } from "./pdf";
@@ -85,6 +86,9 @@ export function ExportButtons({
           Download PDF
         </button>
       </div>
+      {empty ? null : (
+        <AccountingExport rows={report.rows} currency={report.totals.currency} titles={titles} />
+      )}
       {aiSummary === null ? null : (
         <div className="rounded-lg border border-neutral-300 p-2 text-xs dark:border-neutral-700">
           <p className="font-semibold">{AI_SUMMARY_HEADING}</p>

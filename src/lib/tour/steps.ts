@@ -149,6 +149,10 @@ export const TOUR_STEPS: readonly TourStep[] = [
     buttons: [
       ["Download CSV", "For Excel or Google Sheets, with exact amounts and every flag."],
       ["Download PDF", "To send to an approver, with an image of every receipt."],
+      [
+        "For accounting software",
+        "Opens a QuickBooks or Xero import file of the counted expenses, in the date order you pick.",
+      ],
     ],
   },
   {

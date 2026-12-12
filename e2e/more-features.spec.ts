@@ -224,3 +224,23 @@ test("a card statement shows which charges have no receipt, and one click adds t
   await panel.getByRole("button", { name: "Forget this statement" }).click();
   await expect(panel).not.toContainText("march.csv");
 });
+
+test("the report downloads as a Xero import file, money out negative", async ({ page }) => {
+  await page.goto("/");
+  await page.getByLabel("Report currency").selectOption("EUR");
+  await addLostTaxi(page);
+  await expect(totals(page)).toContainText("32.50 EUR");
+
+  const panel = page.locator("details", { hasText: "For accounting software" });
+  await panel.getByText("For accounting software").click();
+  await panel.getByLabel("Format").selectOption("xero");
+  await panel.getByLabel("Date order").selectOption("month-first");
+  const download = page.waitForEvent("download");
+  await panel.getByRole("button", { name: "Download for Xero" }).click();
+  const csv = await readFile(await (await download).path(), "utf8");
+  expect(csv.split("\r\n")[0]).toBe("Date,Amount,Payee,Description,Reference");
+  expect(csv).toContain(
+    "03/05/2026,-32.50,Taxi from Tegel,Local transport: Taxi from Tegel (32.50 EUR),",
+  );
+  await expect(panel.getByRole("status")).toContainText("Xero file saved: 1 expenses in EUR");
+});
