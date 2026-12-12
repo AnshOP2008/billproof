@@ -9,16 +9,23 @@
 | First read of a receipt  | Groq 1.3 s, Gemini 2.6 s, Cloudflare 15 s | One live call per provider, 12 Dec 2026                                                                    |
 | A re-uploaded receipt    | No model call                             | Served from the cache by SHA-256 ([`handle-extract.test.ts`](../src/lib/extract/handle-extract.test.ts))   |
 
-### Lighthouse on the live site (12 Dec 2026, Lighthouse 12, headless Chromium)
+### Lighthouse on the live site (12 Dec 2026, final build, Lighthouse 12, headless Chromium)
 
-| Profile                            | Performance                               | Accessibility | Best practices | SEO | LCP       | TBT        | CLS |
-| ---------------------------------- | ----------------------------------------- | ------------- | -------------- | --- | --------- | ---------- | --- |
-| Mobile (simulated slow 4G, 4× CPU) | 86–99 over four runs (three of four ≥ 96) | 100           | 100            | 100 | 1.6–2.6 s | 100–500 ms | 0   |
-| Desktop                            | 100                                       | 100           | 100            | 100 | 0.6 s     | 0 ms       | 0   |
+| Profile                            | Performance | Accessibility | Best practices | SEO | FCP    | LCP    | TBT    | CLS |
+| ---------------------------------- | ----------- | ------------- | -------------- | --- | ------ | ------ | ------ | --- |
+| Desktop (two runs)                 | 100, 100    | 100           | 100            | 100 | 0.32 s | 0.57 s | 0 ms   | 0   |
+| Mobile (simulated slow 4G, 4× CPU) | 98          | 100           | 100            | 100 | 0.85 s | 1.29 s | 174 ms | 0   |
 
-Mobile varies because the runs share a laptop with other work. Best practices was 96 on the first
-deploy: zod's one-time `new Function` probe tripped our own CSP. Running zod jitless fixed it,
-and an e2e test now fails on any CSP violation during load.
+Two problems Lighthouse found, both fixed and recorded in the
+[engineering log](ENGINEERING_LOG.md):
+
+- **Best practices 96** on the first deploy: zod's one-time `new Function` probe tripped our own
+  CSP. zod now runs jitless, and an e2e test fails on any CSP violation during load.
+- **Desktop performance 95** after the report-details panel was added: it appeared a moment after
+  load and pushed the policy panel down (layout shift 0.125). It now renders from the first paint,
+  marked `aria-busy` until the saved details load; layout shift is 0.
+
+Mobile scores vary by a few points between runs on a shared laptop.
 
 ## What keeps it light
 

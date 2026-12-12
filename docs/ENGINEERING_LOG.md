@@ -71,6 +71,12 @@ wrapped the select, so the accessible name included the selected option. _Fix:_ 
 next to its control. _Test:_ "a lost receipt can be added by hand…" in
 [`more-features.spec.ts`](../e2e/more-features.spec.ts).
 
+**11. The page shifted after load on desktop.**
+_Found:_ Lighthouse on the live site (performance 95, layout shift 0.125). _Cause:_ the report
+details panel rendered only after its saved values loaded, pushing the policy panel down. _Fix:_
+it renders from the first paint, `aria-busy` until loaded, then remounts with the saved values.
+_Result:_ desktop 100 in all four categories, layout shift 0 ([`PERFORMANCE.md`](PERFORMANCE.md)).
+
 ## Tooling problems and their causes
 
 - **A stale production server was tested by mistake:** a `next start` left running on the e2e
