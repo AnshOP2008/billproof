@@ -47,6 +47,13 @@ export function checkTotals(input: TotalsInput): TotalsCheck {
       explanation: "Line items, tax, tip and discount add up to the total",
     };
   }
+  const roundedTo = cashRoundingStep(closest, total, input.currency);
+  if (roundedTo !== null) {
+    return {
+      status: "match",
+      explanation: `Line items, tax, tip and discount add up to ${toMoneyString(closest, input.currency)}, rounded to the nearest ${roundedTo.toString()} as printed`,
+    };
+  }
   const difference = toMoneyString(total.minus(closest).abs(), input.currency);
   const expected = toMoneyString(closest, input.currency);
   return {
@@ -79,6 +86,28 @@ function baseAmount(input: TotalsInput): { amount: Decimal; lineCount: number } 
 function toleranceFor(currency: string, lineCount: number): Decimal {
   const minorUnit = new Decimal(10).pow(-fractionDigits(currency));
   return Decimal.max(minorUnit, minorUnit.times(lineCount).dividedBy(2));
+}
+
+/** Cash rounding steps, in whole currency units: a rupee, half a unit, ten or five cents. */
+const CASH_STEPS = ["1", "0.5", "0.1", "0.05"].map((step) => new Decimal(step));
+
+/**
+ * Many bills round the payable total to a cash step (India to the rupee, Switzerland to five
+ * cents) and print a "round off" line. The total is accepted when it is exactly the added-up
+ * amount rounded to one such step; any other difference is still a mismatch.
+ */
+function cashRoundingStep(amount: Decimal, total: Decimal, currency: string): Decimal | null {
+  const minorUnit = new Decimal(10).pow(-fractionDigits(currency));
+  const step = CASH_STEPS.find(
+    (candidate) =>
+      candidate.gt(minorUnit) &&
+      amount
+        .dividedBy(candidate)
+        .toDecimalPlaces(0, Decimal.ROUND_HALF_UP)
+        .times(candidate)
+        .eq(total),
+  );
+  return step ?? null;
 }
 
 function closestCandidate(candidates: readonly Decimal[], total: Decimal): Decimal {

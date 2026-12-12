@@ -71,4 +71,22 @@ describe("totals check (must-have 4: totals that don't match the line items)", (
     });
     expect(result.status).toBe("not_checkable");
   });
+
+  it("accepts a total rounded to a cash step, as on Indian GST bills, and nothing looser", () => {
+    const gst = {
+      currency: "INR",
+      subtotal: "1330.00",
+      tax: "239.40",
+    };
+    const rounded = checkTotals({ ...gst, total: "1569.00" });
+    expect(rounded.status).toBe("match");
+    expect(rounded.explanation).toContain("rounded to the nearest 1 as printed");
+    expect(checkTotals({ ...gst, total: "1568.00" }).status).toBe("mismatch");
+    expect(checkTotals({ currency: "CHF", subtotal: "12.38", total: "12.40" }).status).toBe(
+      "match",
+    );
+    expect(checkTotals({ currency: "JPY", subtotal: "1000", total: "1010" }).status).toBe(
+      "mismatch",
+    );
+  });
 });
