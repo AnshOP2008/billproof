@@ -164,6 +164,17 @@ _Test:_ [`nights.test.ts`](../src/lib/receipt/nights.test.ts) and "divides a hot
 nights printed on it" in [`evaluate.test.ts`](../src/lib/policy/evaluate.test.ts); then
 re-checked on the live site with a real model.
 
+**23. The brief's own question, "How much did we spend on travel in March?", hit a dead end.**
+_Found:_ asking it on the live sample trip while auditing every line of the brief. _Cause:_ the
+trip has taxis (local transport) and a hotel (lodging) but no flights or trains, so the agent
+summed the travel category and said INR 0.00 with no receipts: correct by category, useless to a
+person. Telling the model about related categories in its instructions did not change the live
+answer. _Fix:_ the sum tool itself returns `otherCategories`, the totals and receipt ids of every
+other category in the same period, whenever a category filter finds nothing; the agent names
+them. The live answer now gives local transport 5269.63 and lodging 31476.64 INR, matching the
+chart, with the three receipts linked. _Test:_ "names what other categories come to when the one
+asked about is empty" in [`tools.test.ts`](../src/lib/ask/tools.test.ts); re-asked on the live site.
+
 ## Tooling problems and their causes
 
 - **A stale production server was tested by mistake:** a `next start` left running on the e2e
