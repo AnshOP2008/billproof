@@ -62,6 +62,22 @@ The full requirement → test table, with counts and coverage, is in
 | Usefulness  | Any language and currency, rates for each receipt's own date, a ready-to-file checklist, report details and a budget, tax per currency for reclaims, split costs with fewest payments, spending policies in plain words, receipts from Telegram or the phone camera, a PDF with every receipt image; no sign-up, receipts stay in the browser and details and policy are remembered for next month                      |
 | Demo        | [`docs/DEMO.md`](docs/DEMO.md): three minutes, the six judge tests in order, all on the sample trip                                                                                                                                                                                                                                                                                                                     |
 
+### Why someone comes back next month
+
+Expense reports repeat: every trip, every month, every event. BillProof gets faster the second
+time, without an account:
+
+- **It learns your fixes:** file a merchant under a category once and its next receipt is filed
+  the same way, marked as remembered ([`memory.ts`](src/lib/receipt/memory.ts)).
+- **Your setup stays:** name, client, purpose, budget and spending policy are saved in the browser
+  and apply to the next report.
+- **Past reports stay:** start a new report and the finished one is kept under Past reports, to
+  reopen, download again or delete ([`archive.ts`](src/lib/history/archive.ts)).
+- **Receipts arrive as you spend:** pair Telegram once (7 days) and photos sent from the trip are
+  waiting when you open the app; the bot replies with what was counted.
+- **Nothing is retyped:** a receipt read once is cached by its fingerprint for 30 days, and a
+  backup file moves everything to another browser or phone.
+
 ### How a receipt becomes a report line
 
 1. **In the browser:** PDFs are split into pages (pages of one invoice whose total is only on
