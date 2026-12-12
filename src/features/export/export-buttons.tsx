@@ -4,7 +4,7 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { useState } from "react";
 import { clearAiSummary, readAiSummary } from "@/features/ask/summary-store";
 import type { Report } from "@/lib/pipeline/build-report";
-import { buildCsv } from "@/lib/report/csv";
+import { buildCsv, type Attendees } from "@/lib/report/csv";
 import { AI_SUMMARY_HEADING, summaryFor } from "@/lib/report/ai-summary";
 import { EMPTY_DETAILS } from "@/lib/report/details";
 import { buildSummary, type Sharing } from "@/lib/report/summary";
@@ -21,6 +21,8 @@ interface ExportButtonsProps {
   readonly sharing: ReadonlyMap<string, Sharing>;
   readonly checks: Checks;
   readonly fingerprint: string;
+  /** Who attended each meal or event, by receipt id. */
+  readonly attendees: Attendees;
 }
 
 const BUTTON_CLASS =
@@ -32,13 +34,14 @@ export function ExportButtons({
   sharing,
   checks,
   fingerprint,
+  attendees,
 }: ExportButtonsProps) {
   const [status, setStatus] = useState("");
   const aiSummary = summaryFor(useLiveQuery(readAiSummary) ?? null, fingerprint);
   const today = localIsoDate(new Date());
 
   function exportCsv() {
-    const csv = buildCsv(report.rows, report.totals, checks.policyFlags);
+    const csv = buildCsv(report.rows, report.totals, checks.policyFlags, attendees);
     downloadBlob(
       new Blob([csv], { type: "text/csv;charset=utf-8" }),
       `expense-report-${today}.csv`,

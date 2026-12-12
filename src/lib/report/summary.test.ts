@@ -102,10 +102,19 @@ describe("judge test 6: the exports agree with the totals", () => {
   it("carries policy flags into the CSV and the PDF without changing any amount", () => {
     const plainCsv = buildCsv(report.rows, report.totals);
     const flaggedCsv = buildCsv(report.rows, report.totals, policyFlags);
+    const firstId = report.rows[0]?.id ?? "";
+    const withGuests = buildCsv(
+      report.rows,
+      report.totals,
+      policyFlags,
+      new Map([[firstId, ["Me", "Priya (Acme)"]]]),
+    );
+    expect(withGuests.split("\r\n")[0]).toMatch(/,Attendees$/);
+    expect(withGuests.split("\r\n")[1]).toMatch(/,Me; Priya \(Acme\)$/);
     const amounts = (csv: string) => csv.split("\r\n").map((line) => line.split(",")[8]);
     expect(amounts(flaggedCsv)).toEqual(amounts(plainCsv));
     const [header, cafe, hotel] = flaggedCsv.split("\r\n");
-    expect(header?.endsWith(",Policy,Tax (original currency)")).toBe(true);
+    expect(header?.endsWith(",Policy,Tax (original currency),Attendees")).toBe(true);
     expect(cafe).toContain(',"No alcohol: ""Pils 0,5l""",');
     expect(hotel).not.toContain("No alcohol");
     expect(summary.rows[0]?.policy).toBe('No alcohol: "Pils 0,5l"');

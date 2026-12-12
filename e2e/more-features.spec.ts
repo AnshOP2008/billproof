@@ -262,4 +262,10 @@ test("a business dinner records who was there and shows the cost per person", as
   await card.getByRole("button", { name: "Save attendees" }).click();
   await expect(card.getByText("3 people: 33.33 EUR each")).toBeVisible();
   await expect(card.getByLabel(/Attendees/)).toHaveValue("Me, Priya (Acme), Ken (Acme)");
+
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download CSV" }).click();
+  const csv = await readFile(await (await download).path(), "utf8");
+  expect(csv).toContain(",Attendees\r\n");
+  expect(csv).toContain(",Me; Priya (Acme); Ken (Acme)\r\n");
 });

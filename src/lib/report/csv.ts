@@ -27,13 +27,17 @@ export const CSV_COLUMNS = [
   "Flags",
   "Policy",
   "Tax (original currency)",
+  "Attendees",
 ] as const;
 
 /** Policy messages per receipt id; empty when no policy is set. */
 export type PolicyFlags = ReadonlyMap<string, readonly string[]>;
 const NO_POLICY_FLAGS: PolicyFlags = new Map();
+/** Who attended each meal or event, by receipt id. */
+export type Attendees = ReadonlyMap<string, readonly string[]>;
+const NO_ATTENDEES: Attendees = new Map();
 
-function rowCells(row: ReportRow, policyFlags: PolicyFlags): string[] {
+function rowCells(row: ReportRow, policyFlags: PolicyFlags, attendees: Attendees): string[] {
   return [
     row.id,
     row.merchant ?? "",
@@ -48,6 +52,7 @@ function rowCells(row: ReportRow, policyFlags: PolicyFlags): string[] {
     row.flags.join("; "),
     (policyFlags.get(row.id) ?? []).join("; "),
     row.originalTax ?? "",
+    (attendees.get(row.id) ?? []).join("; "),
   ];
 }
 
@@ -55,11 +60,12 @@ export function buildCsv(
   rows: readonly ReportRow[],
   totals: ReportTotals,
   policyFlags: PolicyFlags = NO_POLICY_FLAGS,
+  attendees: Attendees = NO_ATTENDEES,
 ): string {
   const header = CSV_COLUMNS.map((column) =>
     column === "Amount" ? `Amount (${totals.currency})` : column,
   );
-  const lines = [header, ...rows.map((row) => rowCells(row, policyFlags))];
+  const lines = [header, ...rows.map((row) => rowCells(row, policyFlags, attendees))];
   const blank = CSV_COLUMNS.map(() => "");
   const footer = (label: string, value: string) => {
     const cells = [...blank];

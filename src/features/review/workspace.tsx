@@ -30,6 +30,7 @@ export function Workspace() {
   const { loaded, records, currency, report, progress } = useLiveReport();
   const rows = new Map(report.rows.map((row) => [row.id, row]));
   const titles = new Map(records.map((record) => [record.id, receiptTitle(record)]));
+  const attendees = new Map(records.map((record) => [record.id, record.attendees ?? []]));
   const checks = useChecks(records, report, currency, titles);
   const hasReceipts = loaded && records.length > 0;
   const fingerprint = reportFingerprint(currency, report.totals.grandTotal, report.rows);
@@ -123,6 +124,7 @@ export function Workspace() {
                   sharing={sharing}
                   checks={checks}
                   fingerprint={fingerprint}
+                  attendees={attendees}
                 />
               </div>
               {checks.readiness === null ? null : <ReadinessPanel readiness={checks.readiness} />}
