@@ -92,6 +92,9 @@ plain words and turned into checked rules, and a Telegram bot for sending receip
 - **Lost a receipt?** Add the expense by hand: it is checked like a correction, counted, and marked
   "No receipt" on the card, in the checklist, the audit notes and both exports. Duplicate detection
   still runs, so declaring a receipt that was also uploaded is caught.
+- **Your bank charged a different amount?** Type the amount from your statement and it replaces
+  the converted amount for that receipt; the row says what the ECB rate would have given, and
+  the rate shown becomes charged ÷ total. It also converts a currency the ECB does not publish.
 - **It learns from your corrections:** set a merchant's category once and its next receipts get it,
   labelled "Remembered from your earlier correction for this merchant".
 - **Backup and restore:** save the whole report (receipts, images, rates, settings) to one file and
@@ -131,7 +134,7 @@ can be typed by hand; the rest of the report keeps working.
 - The eval covers 30 receipts (20 rendered, 10 real photos); a larger set would find more misses,
   most likely in which printed name counts as the merchant.
 - In the PDF, non-Latin names are drawn as images, so they cannot be selected or searched there;
-  the CSV keeps the exact text. A currency the ECB does not publish cannot be converted.
+  the CSV keeps the exact text. A currency the ECB does not publish is converted only from an amount typed from a bank statement.
 - HEIC photos work only where the browser can decode them; otherwise the app asks for JPG.
 - A report lives in one browser until you save a backup file; there is no account or cloud sync by design.
 - Free model tiers have small rate limits; a busy minute falls through the chain to slower models.

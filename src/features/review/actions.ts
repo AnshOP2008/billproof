@@ -10,6 +10,7 @@ import {
   type ReceiptRecord,
 } from "@/lib/pipeline/record";
 import type { ReviewedField } from "@/lib/receipt/types";
+import { validateCharged } from "@/lib/pipeline/charged";
 import { declaredRecord, type DeclaredInput } from "@/lib/pipeline/declared";
 import { validateSplit } from "@/lib/settle/people";
 import { localIsoDate } from "@/lib/shared/dates";
@@ -43,6 +44,28 @@ export async function correctField(
     }
   }
   return checked;
+}
+
+/** Uses the amount from the person's bank statement for this receipt, in the report currency. */
+export async function setCharged(
+  id: string,
+  text: string,
+  reportCurrency: string,
+): Promise<Result<unknown>> {
+  const checked = validateCharged(text, reportCurrency);
+  if (checked.ok) {
+    await updateRecord(id, (record) => ({ ...record, charged: checked.value }));
+  }
+  return checked;
+}
+
+/** Goes back to the ECB rate for this receipt. */
+export async function clearCharged(id: string): Promise<void> {
+  await updateRecord(id, (record) => {
+    const next = { ...record };
+    delete next.charged;
+    return next;
+  });
 }
 
 export async function confirmField(id: string, field: ReviewedField): Promise<void> {

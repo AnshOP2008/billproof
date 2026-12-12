@@ -49,6 +49,8 @@ export interface ReceiptRecord {
   readonly pdfId?: string;
   /** Set when consecutive pages of a PDF were joined into this one receipt. */
   readonly joinedPages?: readonly number[];
+  /** What the bank actually charged, typed from a statement; replaces the converted amount. */
+  readonly charged?: { readonly amount: string; readonly currency: string };
 }
 
 export type ValueSource = "corrected" | "confirmed" | "read" | "missing";

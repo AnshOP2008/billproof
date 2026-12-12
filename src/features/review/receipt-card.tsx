@@ -11,6 +11,7 @@ import type { ReportRow } from "@/lib/report/totals";
 import { keepDespiteDuplicate, removeReceipt, retryReceipt } from "./actions";
 import { FieldRow } from "./field-row";
 import { ReceiptImage } from "./receipt-image";
+import { ChargedEditor } from "./charged-editor";
 import { SplitEditor } from "./split-editor";
 import { StepList } from "./step-list";
 
@@ -91,6 +92,9 @@ export function ReceiptCard({
               />
             ))}
           </div>
+          {record.read !== null || record.declared === true ? (
+            <ChargedEditor record={record} reportCurrency={reportCurrency} />
+          ) : null}
           <SplitEditor record={record} />
           <div className="flex flex-wrap gap-3 text-sm">
             {canRetry ? (

@@ -102,6 +102,7 @@ export const receiptRecordSchema = z.object({
   remembered: z.array(reviewedField).exactOptional(),
   pdfId: text.exactOptional(),
   joinedPages: z.array(z.number().int().positive()).max(10).exactOptional(),
+  charged: z.object({ amount: text, currency: z.string().length(3) }).exactOptional(),
 }) satisfies z.ZodType<ReceiptRecord>;
 
 export const backupSchema = z.object({

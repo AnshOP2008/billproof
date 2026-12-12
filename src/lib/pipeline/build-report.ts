@@ -5,11 +5,11 @@
  */
 import { validCategory } from "../extract/normalise";
 import type { RateQuote } from "../fx/frankfurter";
-import { convertAmount, toMoneyString } from "../money/money";
 import { isCountedInTotals } from "../receipt/confidence";
 import { findDuplicates, type DuplicateMatch } from "../receipt/duplicates";
 import type { ReviewedField } from "../receipt/types";
 import { buildTotals, type ReportRow, type ReportTotals } from "../report/totals";
+import { chargedIn, convertRow } from "./charged";
 import { DECLARED_NOTE } from "./declared";
 import { describeIssues, type Issue } from "./issues";
 import { checkedValue, effectiveField, type ReceiptRecord } from "./record";
@@ -59,7 +59,8 @@ export function buildReport(
   const rows = records.map((record) => {
     const rate = rateFor(record, rates, reportCurrency);
     const duplicate = laterDuplicates.get(record.id);
-    const recordIssues = describeIssues(record, duplicates, rate !== null);
+    const hasRate = rate !== null || chargedIn(record, reportCurrency) !== null;
+    const recordIssues = describeIssues(record, duplicates, hasRate);
     issues.set(record.id, recordIssues);
     return toRow(record, rate, reportCurrency, duplicate, recordIssues);
   });
@@ -81,6 +82,13 @@ function toRow(
     return isCountedInTotals(level, source === "corrected" || source === "confirmed");
   });
   const heldAsDuplicate = duplicate !== undefined && !record.keepDespiteDuplicate;
+  const conversion = convertRow({
+    total,
+    date: checkedValue(record, "date"),
+    reportCurrency,
+    charged: chargedIn(record, reportCurrency),
+    ecb: rate,
+  });
   return {
     id: record.id,
     merchant: effectiveField(record, "merchant").value,
@@ -89,15 +97,13 @@ function toRow(
     originalTotal: total,
     originalCurrency: currency,
     originalTax: checkedValue(record, "tax"),
-    rate: rate?.rate ?? null,
-    rateDate: rate?.date ?? null,
-    convertedTotal:
-      total === null || rate === null
-        ? null
-        : toMoneyString(convertAmount(total, rate.rate, reportCurrency), reportCurrency),
+    rate: conversion.rate,
+    rateDate: conversion.rateDate,
+    convertedTotal: conversion.convertedTotal,
     counted: trusted && !heldAsDuplicate,
     flags: [
       ...(record.declared === true ? [DECLARED_NOTE] : []),
+      ...(conversion.note === null ? [] : [conversion.note]),
       ...issues.map((issue) => issue.message),
     ],
     ...(heldAsDuplicate && trusted ? { exclusionReason: duplicate.reason } : {}),

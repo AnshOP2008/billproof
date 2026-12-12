@@ -122,3 +122,23 @@ test("Back and Forward keep the report and its total", async ({ page }) => {
   }
   await expect(page.locator("article")).toHaveCount(1);
 });
+
+test("the amount on a bank statement replaces the converted amount, and can be undone", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByLabel("Report currency").selectOption("INR");
+  await addLostTaxi(page);
+  const card = page.locator("article", { hasText: "No receipt: Taxi from Tegel" });
+  await card.getByText("Bank charged a different amount?").click();
+  await card.getByLabel("Amount charged (INR)").fill("3,290.75");
+  await card.getByRole("button", { name: "Use this amount" }).click();
+  await expect(totals(page)).toContainText("3290.75 INR");
+  await expect(card.getByText("Charged on your statement: 3290.75 INR")).toBeVisible();
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download CSV" }).click();
+  const csv = await readFile(await (await download).path(), "utf8");
+  expect(csv).toContain("Converted amount from your statement: 3290.75 INR");
+  await card.getByRole("button", { name: "Use the ECB rate" }).click();
+  await expect(totals(page)).not.toContainText("3290.75");
+});
