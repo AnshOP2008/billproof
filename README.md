@@ -1,7 +1,7 @@
-# Receipts to Report
+# BillProof
 
-[![CI](https://github.com/AnshOP2008/receipts-to-report/actions/workflows/ci.yml/badge.svg)](https://github.com/AnshOP2008/receipts-to-report/actions/workflows/ci.yml)
-[![CodeQL](https://github.com/AnshOP2008/receipts-to-report/actions/workflows/codeql.yml/badge.svg)](https://github.com/AnshOP2008/receipts-to-report/actions/workflows/codeql.yml)
+[![CI](https://github.com/AnshOP2008/billproof/actions/workflows/ci.yml/badge.svg)](https://github.com/AnshOP2008/billproof/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/AnshOP2008/billproof/actions/workflows/codeql.yml/badge.svg)](https://github.com/AnshOP2008/billproof/actions/workflows/codeql.yml)
 
 Turn a pile of receipts — photos, PDFs and screenshots, in any language and currency — into a
 checked expense report that adds up. The AI reads; code verifies every number.
@@ -13,9 +13,10 @@ download. This README is updated in the same commit as the code and describes on
 
 ## For evaluators
 
-- **Live app:** https://receipts-to-report.vercel.app · **Repo:** https://github.com/AnshOP2008/receipts-to-report.
+- **Live app:** https://bill-proof.vercel.app · **Repo:** https://github.com/AnshOP2008/billproof.
   No sign-up: press **Load sample trip** to load
-  11 receipts from a trip to Bengaluru, Delhi, Berlin, Tokyo and New York.
+  11 receipts from a trip to Bengaluru, Delhi, Berlin, Tokyo and New York, or press
+  **Take the tour** for a guided walk through every part of the screen.
 - **Your receipts stay in your browser** (IndexedDB). Each image goes to an AI model only to be
   read; there is no account and no server database of receipts.
 
@@ -48,13 +49,13 @@ The full requirement → test table, with counts and coverage, is in
 
 ### Evidence per judging criterion
 
-| Criterion   | Where to look                                                                                                                                                                                                                                                                                                                                          |
-| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| It works    | One click: **Load sample trip**. The six judge tests above, automated in [`e2e/`](e2e) on a production build; field accuracy 50/50 with real models in [`EVAL.md`](docs/EVAL.md); a provider outage falls through four models, then to typing by hand                                                                                                  |
-| Use of AI   | Schema-constrained vision reading with a [four-provider chain](src/lib/extract/fallback.ts); [confidence computed from evidence](src/lib/receipt/confidence.ts) with a second read by a different model; a [tool-calling Q&A agent](src/lib/ask/tools.ts); policies turned into [validated rules](src/lib/policy/rules.ts)                             |
-| Engineering | 194 unit and property tests at 99.5 % coverage, a settle-up oracle, 21 e2e runs with axe, Lighthouse 100 on accessibility, best practices and SEO, [CI](.github/workflows/ci.yml) (lint, types, tests, build, audit, gitleaks, e2e), [CodeQL](.github/workflows/codeql.yml), Dependabot, [ADRs](docs/adr/), [engineering log](docs/ENGINEERING_LOG.md) |
-| Usefulness  | Any language and currency, rates for each receipt's own date, split costs with fewest payments, spending policies in plain words, receipts from Telegram, CSV and PDF ready to file; no sign-up and receipts stay in the browser                                                                                                                       |
-| Demo        | [`docs/DEMO.md`](docs/DEMO.md): three minutes, the six judge tests in order, all on the sample trip                                                                                                                                                                                                                                                    |
+| Criterion   | Where to look                                                                                                                                                                                                                                                                                                                                                                                      |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| It works    | One click: **Load sample trip**. The six judge tests above, automated in [`e2e/`](e2e) on a production build; field accuracy 50/50 with real models in [`EVAL.md`](docs/EVAL.md); a provider outage falls through four models, then to typing by hand                                                                                                                                              |
+| Use of AI   | Schema-constrained vision reading with a [four-provider chain](src/lib/extract/fallback.ts); [confidence computed from evidence](src/lib/receipt/confidence.ts) with a second read by a different model; a [tool-calling Q&A agent](src/lib/ask/tools.ts); policies turned into [validated rules](src/lib/policy/rules.ts)                                                                         |
+| Engineering | 218 unit and property tests at 99.3 % coverage, a settle-up oracle, 24 e2e runs with axe, Lighthouse 100 on accessibility, best practices and SEO, [CI](.github/workflows/ci.yml) (lint, types, tests, build, audit, gitleaks, e2e), [CodeQL](.github/workflows/codeql.yml), Dependabot, [ADRs](docs/adr/), [engineering log](docs/ENGINEERING_LOG.md)                                             |
+| Usefulness  | Any language and currency, rates for each receipt's own date, a ready-to-file checklist, report details and a budget, tax per currency for reclaims, split costs with fewest payments, spending policies in plain words, receipts from Telegram or the phone camera, a PDF with every receipt image; no sign-up, receipts stay in the browser and details and policy are remembered for next month |
+| Demo        | [`docs/DEMO.md`](docs/DEMO.md): three minutes, the six judge tests in order, all on the sample trip                                                                                                                                                                                                                                                                                                |
 
 ### How a receipt becomes a report line
 
@@ -72,6 +73,22 @@ The full requirement → test table, with counts and coverage, is in
 Bonuses: spend charts, split costs with the fewest settle-up payments, a spending policy written in
 plain words and turned into checked rules, and a Telegram bot for sending receipts from a phone (pair once with a code; checked end to end from a phone on 12 Dec 2026).
 
+### Finishing the report, not just reading receipts
+
+- **Ready to file?** A checklist of everything still to chase (photos to retake, fields to
+  confirm, duplicates, policy breaks, audit notes, missing details), each line linked to its receipt.
+- **Report details and budget:** who it is from and for (a client, a club, a team), the purpose,
+  the trip dates and an optional budget; the totals show how much is left, and the PDF prints it all.
+- **Audit notes** an approver would raise: two receipts from the same merchant on the same day
+  (a purchase split to dodge a limit), and receipts dated outside the trip. They never change totals.
+- **Tax per currency** (VAT, GST, PDV, PPN) over the counted receipts, for reclaiming it.
+- **A PDF you can send:** details, every table, the reconciliation line, and an image of every
+  receipt at the end. Hindi, Japanese, Cyrillic and Thai names are drawn by the browser's own
+  fonts, so nothing is replaced by a placeholder.
+- **Take the tour:** fifteen stops, each highlighting one part of the screen and saying what it
+  does; it skips parts not on screen yet and can load the sample trip for you.
+- **Take a photo** on phones opens the camera straight away.
+
 ### How the AI is used, and what happens when it is wrong
 
 | AI job                                  | Model (fallbacks)                                                | What code checks                                                                                            |
@@ -80,6 +97,9 @@ plain words and turned into checked rules, and a Telegram bot for sending receip
 | Answer a question about the report      | GPT-OSS 120B on Groq (Gemini)                                    | Maths runs in code tools; any number no tool returned is flagged; receipt links must be real ids            |
 | Turn a policy in plain words into rules | Gemini (Groq)                                                    | Rules must fit a zod schema; code evaluates them; rules that fail are named, not dropped silently           |
 
+On ten **real public receipt photos** (dim, crumpled, handwritten; Nepal, Croatia, Poland,
+Indonesia, Ukraine, India, Germany, the US and Thailand) the app counted 8 with the right
+amounts, rates and dates, and held the 2 that print no date for a person instead of inventing one.
 On the sample trip both reads got **50 of 50 fields** right after one prompt fix; before it, the
 second model filed taxis under travel and once **invented a total** for a cropped receipt. That
 invented total never reached the report: a second read only changes confidence, and nothing
@@ -91,14 +111,15 @@ can be typed by hand; the rest of the report keeps working.
 
 - **Duplicate:** the same file; or a similar photo with the same amount; or the same merchant, a date
   within one day and an amount within 1 %. Duplicates are held out, never deleted.
-- **Blurry:** variance of the Laplacian below 100, or contrast below 20, or a side under 200 px.
+- **Blurry:** variance of the Laplacian below 30 (calibrated on real photos, see EVAL), or contrast below 20, or a side under 200 px.
 - **Limits:** 50 files per drop, 25 MB per file, 10 pages per PDF, 500 receipts per question.
 
 ### Known limitations
 
-- The eval uses 10 receipts rendered by our own script; real phone photos will be harder.
-- The PDF's built-in fonts cannot draw Devanagari or Japanese, so those names are marked "see the
-  CSV" in the PDF; the CSV and the screen keep the original text.
+- The eval covers 20 receipts (10 rendered, 10 real photos); a larger set would find more misses,
+  most likely in which printed name counts as the merchant.
+- In the PDF, non-Latin names are drawn as images, so they cannot be selected or searched there;
+  the CSV keeps the exact text. A currency the ECB does not publish cannot be converted.
 - HEIC photos work only where the browser can decode them; otherwise the app asks for JPG.
 - A report lives in one browser; move it by exporting.
 - Free model tiers have small rate limits; a busy minute falls through the chain to slower models.
@@ -140,6 +161,8 @@ production build (`npm run build` first).
   data, self-hosted).
 - **AI:** Vercel AI SDK; Gemini 3.1 Flash-Lite (Google AI Studio), Qwen 3.8 and GPT-OSS 120B
   (Groq), Qwen 3.8 (Cloudflare Workers AI), Gemma 4 (OpenRouter).
+- **Test data:** the sample trip (rendered by our script) and ten freely licensed receipt
+  photos from Wikimedia Commons, used for testing only and not stored here.
 - **Services:** Frankfurter (ECB exchange rates), Upstash Redis (cache, rate limits, Telegram
   pairing), Telegram Bot API, Vercel.
 - **Quality:** Vitest, fast-check, Playwright, axe-core, ESLint (typescript-eslint, SonarJS,

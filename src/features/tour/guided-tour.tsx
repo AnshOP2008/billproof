@@ -47,7 +47,10 @@ export function GuidedTour({ reportCurrency, hasReceipts }: GuidedTourProps) {
     const step = TOUR_STEPS[current];
     const element = step === undefined ? null : anchorElement(step.anchor);
     element?.classList.add(HIGHLIGHT);
-    element?.scrollIntoView({ behavior: smoothScroll(), block: "center" });
+    if (element !== null) {
+      const tall = element.getBoundingClientRect().height > window.innerHeight * 0.6;
+      element.scrollIntoView({ behavior: smoothScroll(), block: tall ? "start" : "center" });
+    }
     cardRef.current?.focus();
     return () => element?.classList.remove(HIGHLIGHT);
   }, [current]);

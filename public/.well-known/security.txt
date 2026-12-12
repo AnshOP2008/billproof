@@ -1,4 +1,4 @@
-Contact: https://github.com/AnshOP2008/receipts-to-report/security/advisories/new
+Contact: https://github.com/AnshOP2008/billproof/security/advisories/new
 Expires: 2027-12-31T23:59:59.000Z
 Preferred-Languages: en
-Policy: https://github.com/AnshOP2008/receipts-to-report/blob/main/SECURITY.md
+Policy: https://github.com/AnshOP2008/billproof/blob/main/SECURITY.md

@@ -6,7 +6,7 @@ const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Receipts to Report",
+  title: "BillProof: receipts to a checked expense report",
   description:
     "Turn a pile of receipts in any language and currency into a checked, finished expense report.",
 };

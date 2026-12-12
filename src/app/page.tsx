@@ -13,7 +13,10 @@ const PIPELINE_STEPS = [
 export default function HomePage() {
   return (
     <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 py-12 sm:px-6">
-      <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Receipts to Report</h1>
+      <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">BillProof</h1>
+      <p className="mt-1 text-xl font-medium">
+        A pile of receipts in, a checked expense report out.
+      </p>
       <p className="text-muted mt-4 text-lg">
         Drop in a pile of receipts in any language and currency. The AI reads them, code checks
         every number, and you get an expense report that adds up.

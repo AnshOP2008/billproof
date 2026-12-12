@@ -12,6 +12,7 @@ import { localIsoDate } from "@/lib/shared/dates";
 import { askQuestion } from "./ask-client";
 
 const SUGGESTIONS = [
+  "How much did we spend on local transport in March?",
   "How much did I spend on meals?",
   "What was my biggest expense?",
   "How much did I spend each week?",
