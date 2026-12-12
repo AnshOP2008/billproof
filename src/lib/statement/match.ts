@@ -6,7 +6,8 @@
  *
  * A pair must agree on the amount and fall in the posting window. Among the pairs that do, the
  * closest ones are taken first (smallest amount gap, then fewest days apart, then a merchant
- * name in common), so the result does not depend on the order of the file or the receipts.
+ * name in common, and a counted receipt before an excluded copy), so the result does not
+ * depend on the order of the file or the receipts.
  */
 import Decimal from "decimal.js";
 import { daysBetween } from "../shared/dates";
@@ -40,6 +41,7 @@ interface Comparable {
   readonly amount: Decimal;
   readonly exact: boolean;
   readonly merchant: string;
+  readonly counted: boolean;
 }
 
 /** The receipt's amount in the statement currency, or why it cannot be compared. */
@@ -48,6 +50,7 @@ function comparable(row: ReportRow, currency: string, reportCurrency: string): C
     return "no date to compare";
   }
   const merchant = row.merchant ?? "";
+  const counted = row.counted && row.convertedTotal !== null;
   if (row.originalCurrency === currency && row.originalTotal !== null) {
     return {
       id: row.id,
@@ -55,6 +58,7 @@ function comparable(row: ReportRow, currency: string, reportCurrency: string): C
       amount: new Decimal(row.originalTotal),
       exact: true,
       merchant,
+      counted,
     };
   }
   if (currency === reportCurrency && row.convertedTotal !== null) {
@@ -64,6 +68,7 @@ function comparable(row: ReportRow, currency: string, reportCurrency: string): C
       amount: new Decimal(row.convertedTotal),
       exact: false,
       merchant,
+      counted,
     };
   }
   return `in ${row.originalCurrency ?? "an unknown currency"}, which this statement cannot be compared with`;
@@ -110,6 +115,8 @@ function candidate(line: StatementLine, lineIndex: number, receipt: Comparable):
 function closerFirst(a: Candidate, b: Candidate): number {
   return (
     a.gap.comparedTo(b.gap) ||
+    // A copy left out of the total should not take the charge from the receipt that counts.
+    Number(b.receipt.counted) - Number(a.receipt.counted) ||
     Math.abs(a.days) - Math.abs(b.days) ||
     Number(b.named) - Number(a.named) ||
     a.lineIndex - b.lineIndex ||
@@ -153,6 +160,27 @@ export function largestMatching(
   return chosen;
 }
 
+function leftOverReason(receipt: Comparable): string {
+  return receipt.counted
+    ? "no charge with this amount near this date"
+    : "no charge of its own; it is left out of the total";
+}
+
+/** Each charge's possible receipts, closest first; charges with none are left out. */
+function optionsByLine(lines: readonly StatementLine[], receipts: readonly Comparable[]) {
+  const byLine = new Map<number, Candidate[]>();
+  for (const [index, line] of lines.entries()) {
+    const options = receipts
+      .map((receipt) => candidate(line, index, receipt))
+      .filter((item): item is Candidate => item !== null)
+      .sort(closerFirst);
+    if (options.length > 0) {
+      byLine.set(index, options);
+    }
+  }
+  return byLine;
+}
+
 export function reconcile(
   lines: readonly StatementLine[],
   rows: readonly ReportRow[],
@@ -169,17 +197,7 @@ export function reconcile(
       receipts.push(item);
     }
   }
-  const byLine = new Map<number, Candidate[]>();
-  for (const [index, line] of lines.entries()) {
-    const options = receipts
-      .map((receipt) => candidate(line, index, receipt))
-      .filter((item): item is Candidate => item !== null)
-      .sort(closerFirst);
-    if (options.length > 0) {
-      byLine.set(index, options);
-    }
-  }
-  const chosen = largestMatching(byLine);
+  const chosen = largestMatching(optionsByLine(lines, receipts));
   const usedReceipts = new Set<string>();
   const matches: Match[] = [];
   for (const [index, pick] of chosen) {
@@ -198,7 +216,7 @@ export function reconcile(
   }
   for (const receipt of receipts) {
     if (!usedReceipts.has(receipt.id)) {
-      notOnStatement.push({ id: receipt.id, reason: "no charge with this amount near this date" });
+      notOnStatement.push({ id: receipt.id, reason: leftOverReason(receipt) });
     }
   }
   matches.sort((a, b) => a.line.line - b.line.line);

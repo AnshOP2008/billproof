@@ -190,6 +190,15 @@ describe("reconcile", () => {
     ]);
   });
 
+  it("gives a charge to the counted receipt, not to a copy left out of the total", () => {
+    const copy = row("a-copy", { counted: false });
+    const result = reconcile([line(2, "10")], [copy, row("z-counted")], "EUR", "INR");
+    expect(result.matches.map((match) => match.receiptId)).toEqual(["z-counted"]);
+    expect(result.receiptsNotOnStatement).toEqual([
+      { id: "a-copy", reason: "no charge of its own; it is left out of the total" },
+    ]);
+  });
+
   it("finds the largest matching, one-to-one, whatever the order of the inputs", () => {
     const amount = fc.constantFrom("10", "20", "30");
     const day = fc.integer({ min: 1, max: 20 }).map((d) => `2026-03-${String(d).padStart(2, "0")}`);
