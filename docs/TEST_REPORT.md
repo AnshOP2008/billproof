@@ -4,7 +4,7 @@ Numbers from the run on 12 Dec 2026 (`npm run check`, then `E2E_PORT=3107 npx pl
 
 | Suite                            | Count                                                             | Result                                                        |
 | -------------------------------- | ----------------------------------------------------------------- | ------------------------------------------------------------- |
-| Unit and property (Vitest)       | 218 tests in 39 files                                             | all pass                                                      |
+| Unit and property (Vitest)       | 219 tests in 39 files                                             | all pass                                                      |
 | Coverage of `src/lib`            | statements 99.3 %, branches 94.7 %, functions 99.7 %              | build fails below 90 %                                        |
 | End to end (Playwright)          | 14 tests, run as 24 (phone 390 px and desktop 1280 px)            | all pass on the production build                              |
 | Accessibility (axe, WCAG 2.2 AA) | home and the populated review screen, light and dark, both widths | 0 violations                                                  |

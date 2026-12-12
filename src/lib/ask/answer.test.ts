@@ -56,4 +56,18 @@ describe("checking the agent's answer", () => {
     );
     expect(checked.text).toBe("Meals came to 3190.20 INR. See too.");
   });
+
+  it("points to the links when the sentence names a receipt by its id", () => {
+    const checked = checkAnswer(
+      {
+        text: "We spent 3190.20 INR. The total comes from receipt cafe. See receipts cafe and lunch.",
+        receiptIds: ["cafe", "lunch"],
+        answerable: true,
+      },
+      context,
+    );
+    expect(checked.text).toBe(
+      "We spent 3190.20 INR. The total comes from the receipt linked below. See the receipts linked below.",
+    );
+  });
 });

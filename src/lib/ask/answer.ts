@@ -41,9 +41,27 @@ const EMPTY_BRACKETS = /[【[(][\s,]*[】\])]/g;
 const SPACE_RUN = /\s{2,}/g;
 const SPACE_BEFORE_PUNCTUATION = / ([.,;:])/g;
 
+function escapeForRegExp(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+/** "from receipt <id>" reads "from the receipt linked below" instead of leaving a gap. */
+function pointToLinks(text: string, ids: ReadonlySet<string>): string {
+  if (ids.size === 0) {
+    return text;
+  }
+  const anyId = `(?:${[...ids].map(escapeForRegExp).join("|")})`;
+  const idList = `${anyId}(?:\\s*(?:,|and|&)\\s*${anyId})*`;
+  const named = new RegExp(
+    `\\b(?:the\\s+)?(receipts?)\\s*[:#]?\\s*[(【[]?\\s*${idList}\\s*[)】\\]]?`,
+    "gi",
+  );
+  return text.replace(named, (_match, word: string) => `the ${word.toLowerCase()} linked below`);
+}
+
 /** Receipt ids belong in the links under the answer, not in its sentence. */
 function withoutIds(text: string, ids: ReadonlySet<string>): string {
-  let cleaned = text;
+  let cleaned = pointToLinks(text, ids);
   for (const id of ids) {
     cleaned = cleaned.split(id).join("");
   }
