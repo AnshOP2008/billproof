@@ -59,7 +59,7 @@ export async function handleExtract(
   if ((await sha256Hex(bytes)) !== sha256) {
     return refuse(400, "The sha256 field does not match the image bytes");
   }
-  const cacheKey = `extract:v2:${pass}:${avoidProvider ?? "any"}:${sha256}`;
+  const cacheKey = `extract:v3:${pass}:${avoidProvider ?? "any"}:${sha256}`;
   const cached = await readCache(dependencies.cache, cacheKey);
   if (cached !== null) {
     return cached;

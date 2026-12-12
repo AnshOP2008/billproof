@@ -17,6 +17,20 @@ export const legibilitySchema = z
   .enum(["clear", "partial", "unreadable"])
   .describe("How clearly the value can be seen on the image");
 
+/**
+ * How to choose a category. Some models weigh the prompt far more than schema descriptions
+ * (the eval found taxis filed under travel), so the same text goes in both places.
+ */
+export const CATEGORY_GUIDE = [
+  "travel: flights, long-distance trains and long-distance buses only",
+  "local_transport: taxis, cabs, rideshare, metro, local buses, parking and tolls (never travel)",
+  "lodging: hotels and other stays",
+  "meals: any food or drink, including coffee, snacks and convenience-store food",
+  "entertainment: shows, museums, events",
+  "office: stationery, printing, supplies",
+  "other: only when none of the above fits, such as pharmacy items",
+].join("; ");
+
 const textField = (description: string) =>
   z.object({ text: z.string().nullable().describe(description), legibility: legibilitySchema });
 
@@ -45,12 +59,7 @@ export const extractionSchema = z
     tip: printedAmount,
     discount: printedAmount,
     category: z.object({
-      text: z
-        .enum(CATEGORIES)
-        .nullable()
-        .describe(
-          "What was bought. travel: flights and long-distance trains or buses; local_transport: taxis, cabs, rideshare, metro, parking, tolls; lodging: hotels; meals: food and drink",
-        ),
+      text: z.enum(CATEGORIES).nullable().describe(`What was bought. ${CATEGORY_GUIDE}`),
       legibility: legibilitySchema,
     }),
     language: z.string().nullable().describe("Main language of the receipt, e.g. German"),
@@ -81,5 +90,5 @@ export const EXTRACTION_INSTRUCTIONS = [
   "Copy amounts exactly as printed (for example 1.234,56 or 2,45,000.00). Do not add, convert or round.",
   "Give the date as YYYY-MM-DD only when the printed day, month and year are unambiguous.",
   "Infer the currency from the symbol, the country or the language only when it is clear.",
-  "Pick the category from the allowed list based on what was bought.",
+  `Pick the category from what was bought. ${CATEGORY_GUIDE}.`,
 ].join("\n");

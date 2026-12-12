@@ -18,16 +18,29 @@ The latest raw table is in [`eval-results.md`](eval-results.md).
 
 ## Results (10 receipts, 50 fields, 12 Dec 2026)
 
-| Read   | Model                 | Fields right     |
-| ------ | --------------------- | ---------------- |
-| First  | Gemini 3.1 Flash-Lite | 50 of 50 (100 %) |
-| Second | Qwen 3.8 on Groq      | 44 of 50 (88 %)  |
+| Read   | Model                 | First run       | After the prompt fix |
+| ------ | --------------------- | --------------- | -------------------- |
+| First  | Gemini 3.1 Flash-Lite | 50 of 50        | 50 of 50             |
+| Second | Qwen 3.8 on Groq      | 44 of 50 (88 %) | 50 of 50             |
 
-The second model's six misses: it filed cab and taxi rides under travel (3) and food under
-"other" (2), and it **invented a total of 80.00 for the cropped receipt** (the sum of the lines it
-could see). The first read correctly returned no total, and in the app the receipt showed
-"Total missing: enter it by hand" and stayed out of the total; the second read never replaces a
-first-read value, it only raises or lowers confidence.
+**First run.** The second model's six misses: it filed cab and taxi rides under travel (3) and
+food under "other" (2), and it **invented a total of 80.00 for the cropped receipt** (the sum of
+the lines it could see). The first read correctly returned no total, and in the app the receipt
+showed "Total missing: enter it by hand" and stayed out of the total; the second read never
+replaces a first-read value, it only raises or lowers confidence.
+
+**The fix.** The category rules were only in the JSON schema's description, which Qwen appears
+to weigh less than the prompt. They are now written in the prompt text too
+([`schema.ts`](../src/lib/extract/schema.ts) `CATEGORY_GUIDE`), with explicit cases (taxis are
+never travel; coffee and convenience-store food are meals). The cache key was bumped so no old
+reading was reused.
+
+**Re-run.** All 50 second-read fields were right, including the categories and a null total for
+the cropped receipt. On the first attempt of the re-run, three second reads failed because the
+free tiers were exhausted (Groq and OpenRouter answered 429, Cloudflare timed out after 15 s);
+running again a minute later, with the other readings served from the cache, completed them.
+That is the behaviour the app relies on: a failed second read leaves the first read in place and
+the field at its computed confidence.
 
 What the app caught without any model on these samples:
 
@@ -43,5 +56,7 @@ What the app caught without any model on these samples:
   Japanese).
 - Running the eval found one real bug: printed receipts share a layout, so a 64-bit image hash
   put _different_ receipts 2 to 7 bits apart. An image match now also needs the same amount.
-- In the app the second read runs only for receipts with a low-confidence field, so its weaker
-  category choices rarely matter. A person confirms every flagged field anyway.
+- 50 of 50 on ten clean, rendered receipts does not mean 100 % on real phone photos; expect
+  misses on crumpled, faded or handwritten receipts. That is why every value carries a computed
+  confidence and nothing uncertain is counted until a person confirms it.
+- In the app the second read runs only for receipts with a low-confidence field.

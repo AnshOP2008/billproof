@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { CATEGORIES } from "../receipt/types";
 import { germanReceipt } from "./fixtures";
 import {
   normaliseExtraction,
@@ -7,7 +8,7 @@ import {
   validCurrency,
   validDate,
 } from "./normalise";
-import { extractionSchema } from "./schema";
+import { CATEGORY_GUIDE, EXTRACTION_INSTRUCTIONS, extractionSchema } from "./schema";
 
 const TODAY = "2026-12-12";
 
@@ -89,5 +90,15 @@ describe("field validators", () => {
     expect(validAmount("2,45,000.00")).toBe("245000");
     expect(validAmount("-5")).toBeNull();
     expect(validCategory("Meals")).toBe("meals");
+  });
+});
+
+describe("the reading prompt (must-have 2)", () => {
+  it("states every category rule in the prompt text as well as in the schema", () => {
+    for (const category of CATEGORIES) {
+      expect(EXTRACTION_INSTRUCTIONS).toContain(`${category}:`);
+    }
+    expect(EXTRACTION_INSTRUCTIONS).toContain("taxis");
+    expect(extractionSchema.shape.category.shape.text.description).toContain(CATEGORY_GUIDE);
   });
 });
