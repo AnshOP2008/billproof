@@ -8,6 +8,8 @@ import { saveDetails } from "./details-store";
 interface DetailsPanelProps {
   readonly details: ReportDetails;
   readonly currency: string;
+  /** False until the saved details are read from this browser. */
+  readonly ready: boolean;
 }
 
 type TextKey = keyof ReportDetails;
@@ -15,7 +17,7 @@ type TextKey = keyof ReportDetails;
 const INPUT_CLASS =
   "mt-1 w-full rounded-md border border-neutral-500 bg-white px-2 py-1.5 text-sm text-neutral-950 dark:bg-neutral-900 dark:text-neutral-50";
 
-export function DetailsPanel({ details, currency }: DetailsPanelProps) {
+export function DetailsPanel({ details, currency, ready }: DetailsPanelProps) {
   const id = useId();
   const [draft, setDraft] = useState<ReportDetails>(details);
   const budgetInvalid = draft.budget.trim() !== "" && validAmount(draft.budget) === null;
@@ -43,6 +45,7 @@ export function DetailsPanel({ details, currency }: DetailsPanelProps) {
   return (
     <section
       data-tour="details"
+      aria-busy={!ready}
       aria-labelledby={`${id}-heading`}
       className="rounded-xl border border-neutral-300 p-4 dark:border-neutral-700"
     >

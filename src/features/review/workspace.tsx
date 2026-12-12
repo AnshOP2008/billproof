@@ -9,6 +9,7 @@ import { PolicyPanel } from "@/features/policy/policy-panel";
 import { TelegramPanel } from "@/features/telegram/telegram-panel";
 import { GuidedTour } from "@/features/tour/guided-tour";
 import { receiptStage } from "@/lib/pipeline/progress";
+import { EMPTY_DETAILS } from "@/lib/report/details";
 import type { ReceiptRecord } from "@/lib/pipeline/record";
 import { CurrencyPicker } from "./currency-picker";
 import { DeclareForm } from "./declare-form";
@@ -38,9 +39,13 @@ export function Workspace() {
 
   const setup = (
     <>
-      {checks.details === undefined ? null : (
-        <DetailsPanel details={checks.details} currency={currency} />
-      )}
+      {/* Shown from the first paint (no layout shift); remounted once the saved details load. */}
+      <DetailsPanel
+        key={checks.details === undefined ? "loading" : "loaded"}
+        details={checks.details ?? EMPTY_DETAILS}
+        currency={currency}
+        ready={checks.details !== undefined}
+      />
       <PolicyPanel
         policy={checks.policy}
         currency={currency}

@@ -84,7 +84,10 @@ test("a backup restores the report in a fresh browser", async ({ page, browser }
 
   const fresh = await browser.newPage();
   await fresh.goto("/");
-  await expect(fresh.getByLabel("Your name")).toBeVisible();
+  await expect(fresh.getByRole("region", { name: "Report details" })).toHaveAttribute(
+    "aria-busy",
+    "false",
+  );
   await fresh.getByLabel("Restore from file").setInputFiles(file);
   await expect(fresh.getByRole("status").filter({ hasText: "Restor" })).toContainText(
     "Restored 1 receipt;",
