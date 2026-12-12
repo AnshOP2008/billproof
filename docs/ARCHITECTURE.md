@@ -40,23 +40,31 @@ Each step writes a log entry onto the stored record, so the review card shows ex
 ([`run-receipt.ts`](../src/features/intake/run-receipt.ts)):
 
 1. **Quality** (browser): variance of the Laplacian, contrast and size. A failing photo is never
-   sent to a model ([`quality.ts`](../src/lib/image/quality.ts)).
+   sent to a model ([`quality.ts`](../src/lib/image/quality.ts)). Before the image is re-encoded,
+   its own metadata is read for signs of AI generation or editing
+   ([`provenance.ts`](../src/lib/image/provenance.ts)).
 2. **Read** (server): a vision model fills a zod schema in which every amount is the _printed
    text_ and every field says how legible it was ([`schema.ts`](../src/lib/extract/schema.ts)).
    Providers are tried in order on any error, timeout, rate limit or schema failure
    ([`fallback.ts`](../src/lib/extract/fallback.ts)).
 3. **Verify** (browser): line items + tax + tip − discount against the total
    ([`totals-check.ts`](../src/lib/receipt/totals-check.ts)), OCR text must contain the same
-   numbers ([`ocr-match.ts`](../src/lib/pipeline/ocr-match.ts)), and a field still in doubt gets a
+   numbers and currency marks ([`ocr-match.ts`](../src/lib/pipeline/ocr-match.ts),
+   [`ocr-currency.ts`](../src/lib/pipeline/ocr-currency.ts)), the date must fit the printed digits
+   in the currency's usual day/month order
+   ([`printed-date.ts`](../src/lib/receipt/printed-date.ts)), and a field still in doubt gets a
    second read from a _different_ provider ([`verify.ts`](../src/lib/pipeline/verify.ts)). The
    result is a level per field (Sure, Check, Unsure) with its reasons
    ([`confidence.ts`](../src/lib/receipt/confidence.ts)).
 4. **Convert**: the ECB rate for the receipt's own date, cached per day
    ([`frankfurter.ts`](../src/lib/fx/frankfurter.ts)).
-5. **Checks**: duplicates, gaps and policy rules, recomputed on every change
-   ([`build-report.ts`](../src/lib/pipeline/build-report.ts)).
+5. **Checks**: duplicates, gaps, policy rules and audit notes (split purchases, dates outside
+   the trip, unusual tax rates, image provenance), recomputed on every change
+   ([`build-report.ts`](../src/lib/pipeline/build-report.ts),
+   [`audit.ts`](../src/lib/receipt/audit.ts)).
 
-A row is counted only when its money fields are Sure, or a person corrected or confirmed them.
+A row is counted unless one of its money fields is Unsure; an Unsure field counts once a person
+corrects or confirms it ([`isCountedInTotals`](../src/lib/receipt/confidence.ts)).
 
 ## Folders
 
