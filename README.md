@@ -96,7 +96,7 @@ can be typed by hand; the rest of the report keeps working.
 
 [Architecture](docs/ARCHITECTURE.md) · [Decisions (ADRs)](docs/adr/) ·
 [Test report](docs/TEST_REPORT.md) · [Eval](docs/EVAL.md) · [Engineering log](docs/ENGINEERING_LOG.md) ·
-[Security](SECURITY.md) · [Accessibility](docs/ACCESSIBILITY.md) · [Performance](docs/PERFORMANCE.md)
+[Security](SECURITY.md) · [Accessibility](docs/ACCESSIBILITY.md) · [Performance](docs/PERFORMANCE.md) · [Demo script](docs/DEMO.md)
 
 ## Quality standards (enforced, not aspirational)
 
