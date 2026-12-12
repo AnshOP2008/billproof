@@ -1,4 +1,7 @@
-/** The review screen with receipts on it, checked by axe at both widths, light and dark. */
+/**
+ * The review screen with receipts on it, checked by axe at both widths, light and dark, with the
+ * attendees, card statement and accounting panels open.
+ */
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { germanReceipt } from "../src/lib/extract/fixtures";
@@ -26,6 +29,12 @@ for (const colorScheme of ["light", "dark"] as const) {
       .setInputFiles("public/samples/03-gasthaus-berlin-eur.jpg");
     await expect(page.locator("article")).toContainText("Counted: 23.80 EUR", { timeout: 60_000 });
     await expect(page.getByText(/Agent working/)).toBeHidden({ timeout: 60_000 });
+    // Open the panels that hide their controls, so axe checks them too.
+    await page.getByText("Who was there?").click();
+    await page.getByText("Check against your card statement").click();
+    await page.getByRole("button", { name: "Try the sample statement" }).click();
+    await expect(page.getByRole("list", { name: "Charges with no receipt" })).toBeVisible();
+    await page.getByText("For accounting software").click();
     const results = await new AxeBuilder({ page })
       .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
       .analyze();
