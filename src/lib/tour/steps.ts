@@ -8,18 +8,50 @@ export interface TourStep {
   readonly anchor: string;
   readonly title: string;
   readonly body: string;
+  /** What each button in this part of the screen does: [label, what it does]. */
+  readonly buttons?: readonly (readonly [string, string])[];
 }
 
 export const TOUR_STEPS: readonly TourStep[] = [
   {
+    anchor: "start",
+    title: "Welcome to BillProof",
+    body: "BillProof turns a pile of receipts into an expense report that adds up, in four moves: add receipts, let the agent read and check them, fix what it flags, download. This tour stops at every part of the screen and says what each button does. Use the arrow keys or Next and Back; Esc ends the tour.",
+    buttons: [
+      ["Report currency", "The one currency every receipt is converted into."],
+      ["Take the tour", "Starts this walk-through again at any time."],
+    ],
+  },
+  {
     anchor: "intake",
     title: "Add your receipts",
-    body: "Drop photos, PDFs or screenshots here, several at once, or paste with Ctrl+V. No receipts to hand? Press Load sample trip: 11 receipts in Hindi, German, Japanese and English.",
+    body: "Photos, PDFs and screenshots in any language and currency, several at once. Each one is checked for blur first, then read by AI and verified by code. No receipts to hand? Load the sample trip: 11 receipts in Hindi, German, Japanese and English.",
+    buttons: [
+      ["Add receipts", "Opens the file picker for photos, screenshots and PDFs."],
+      ["Take a photo", "On a phone: opens the camera to photograph a paper receipt."],
+      ["Drop files here", "Drag files from your computer onto this box, or paste one with Ctrl+V."],
+      [
+        "Load sample trip",
+        "Adds a ready-made trip so you can try everything without your own receipts.",
+      ],
+    ],
   },
   {
     anchor: "declare",
     title: "Lost a receipt?",
     body: "Add the expense by hand. It is checked like a correction, counted, and always marked as having no receipt, so an approver can see it.",
+    buttons: [
+      [
+        "Add expense without a receipt",
+        "Saves the typed expense; any problem is named field by field.",
+      ],
+    ],
+  },
+  {
+    anchor: "mileage",
+    title: "Drove for work?",
+    body: "Type the route, distance and rate per km or mile. The total is distance times rate, worked out in code, and the row says how it was worked out.",
+    buttons: [["Add mileage", "Adds the trip as an expense in Local transport."]],
   },
   {
     anchor: "currency",
@@ -29,22 +61,57 @@ export const TOUR_STEPS: readonly TourStep[] = [
   {
     anchor: "details",
     title: "Say who the report is for",
-    body: "Your name, the client or club, the purpose and an optional budget. They go on the PDF, and the budget shows how much is left.",
+    body: "Your name, the client or club, the purpose, the trip dates and an optional budget, saved as you type. They go on the PDF; the budget shows how much is left, and receipts outside the trip dates are noted.",
   },
   {
     anchor: "receipt",
     title: "See what the AI read",
-    body: "Each field shows how sure the app is: Sure, Check or Unsure, with the reason. Sure needs evidence: the arithmetic adds up, the in-browser OCR found the same number, or a second AI model agreed.",
+    body: "Each receipt has its own card: the image, the agent's steps, and every field with how sure the app is: Sure, Check or Unsure, with the reason. Sure needs evidence: the arithmetic adds up, the in-browser OCR found the same number, or a second AI model agreed. The badge at the top says whether it is counted.",
   },
   {
     anchor: "fields",
     title: "Correct anything",
-    body: "Type over any field, or confirm it if it is right. Your change wins, the field is marked Corrected by you, and the totals, charts and exports update at once.",
+    body: "Type over any field, or confirm it if it is right. Your change wins, the field is marked Corrected by you, and the totals, charts and exports update at once. A category you set is remembered for that merchant's next receipt.",
+    buttons: [
+      [
+        "Save",
+        "Keeps your value for that field; it is checked first (a date cannot be in the future).",
+      ],
+      ["This is right: confirm", "Says the AI's value is right, so a Check field can be counted."],
+    ],
   },
   {
     anchor: "issues",
     title: "Problems are flagged, never guessed",
     body: "Blurry photos are stopped before any AI sees them. Missing fields stay empty, totals that do not match their items are shown, and duplicates are held out until you decide.",
+    buttons: [
+      ["See the other receipt", "Jumps to the receipt this one may duplicate."],
+      ["Not a duplicate: keep both", "Counts both when they really are two purchases."],
+    ],
+  },
+  {
+    anchor: "charged",
+    title: "Your bank charged a different amount?",
+    body: "Banks add a margin to the exchange rate. Type what your statement shows and the report uses it for this receipt, next to what the ECB rate would have given.",
+    buttons: [
+      ["Use this amount", "Replaces the converted amount for this receipt."],
+      ["Use the ECB rate", "Goes back to the official rate."],
+    ],
+  },
+  {
+    anchor: "split",
+    title: "Who paid, who shares",
+    body: "For a group trip, say who paid this receipt and who shares it. The Split costs panel then works out who owes whom.",
+    buttons: [["Save split", "Saves the names; one payer, any number of people sharing."]],
+  },
+  {
+    anchor: "receipt-actions",
+    title: "Read again or remove",
+    body: "If a provider was busy or a reading looks wrong, the agent can read the receipt again from scratch. Removing deletes the receipt and its image from this browser.",
+    buttons: [
+      ["Read again", "Runs the AI read and every check again."],
+      ["Remove receipt", "Takes it out of the report for good."],
+    ],
   },
   {
     anchor: "agent",
@@ -54,22 +121,33 @@ export const TOUR_STEPS: readonly TourStep[] = [
   {
     anchor: "readiness",
     title: "Ready to file?",
-    body: "A checklist of everything still to chase: receipts to retake, fields to confirm, duplicates and policy flags. Each item jumps to its receipt.",
+    body: "A checklist of everything still to chase: receipts to retake, fields to confirm, duplicates, policy flags and audit notes. Each item links to its receipt.",
   },
   {
     anchor: "totals",
     title: "The total you can trust",
-    body: "Only checked amounts are counted. Anything left out is listed with the reason, so nothing disappears silently.",
+    body: "Only checked amounts are counted. Anything left out is listed with the reason, so nothing disappears silently. Tax is totalled per currency for VAT or GST reclaims.",
   },
   {
     anchor: "export",
     title: "Download the report",
-    body: "CSV for spreadsheets, PDF to send. Both list every receipt, category subtotals and the grand total, and the PDF ends with a line proving it all reconciles.",
+    body: "Both files list every receipt, category subtotals and the grand total, and the PDF ends with a line proving it all reconciles.",
+    buttons: [
+      ["Download CSV", "For Excel or Google Sheets, with exact amounts and every flag."],
+      ["Download PDF", "To send to an approver, with an image of every receipt."],
+    ],
   },
   {
     anchor: "ask",
     title: "Ask about your spending",
-    body: "Try: What did I spend on meals? The AI answers by calling code tools over your rows, links every receipt it used, and warns about any number the tools did not produce.",
+    body: "The AI answers by calling code tools over your rows, links every receipt it used, and warns about any number the tools did not produce.",
+    buttons: [
+      ["Ask", "Sends your question; the suggestion chips below ask common ones in one click."],
+      [
+        "Add this answer to the PDF",
+        "Shown only when every number was checked: it becomes the PDF's summary.",
+      ],
+    ],
   },
   {
     anchor: "charts",
@@ -79,22 +157,40 @@ export const TOUR_STEPS: readonly TourStep[] = [
   {
     anchor: "settle",
     title: "Split costs",
-    body: "Set who paid and who shares each receipt, and see who owes whom with the fewest payments.",
+    body: "From who paid and who shares each receipt, it shows each person's balance and who should pay whom, with the fewest payments.",
   },
   {
     anchor: "policy",
     title: "Your spending rules",
     body: "Write a policy in plain words, such as meals up to 2000 INR or no alcohol. The AI turns it into rules, code checks every receipt against them, and breaks are flagged.",
+    buttons: [
+      ["Turn into rules", "The AI turns your words into rules, shown so you can check them."],
+    ],
+  },
+  {
+    anchor: "history",
+    title: "One trip at a time",
+    body: "When this report is done, start a new one: the current report is kept under Past reports.",
+    buttons: [
+      ["Start a new report", "Sets this report aside and leaves an empty one."],
+      ["Reopen", "Brings a past report back; the open one is set aside first."],
+      ["Delete", "Removes a past report and its images, after asking."],
+    ],
   },
   {
     anchor: "telegram",
     title: "Send receipts from your phone",
     body: "Pair a Telegram chat once with a code, then send photos to the bot. They appear here as receipts.",
+    buttons: [["Connect Telegram", "Shows a one-time code and a link to the bot."]],
   },
   {
     anchor: "backup",
     title: "Keep it safe",
-    body: "Everything stays in this browser. Save a backup file to move the report to another browser or phone, or to keep it; restoring never overwrites anything.",
+    body: "Everything stays in this browser. Save a backup file to move the report to another browser or phone, or to keep it; restoring never overwrites anything. That is the end of the tour.",
+    buttons: [
+      ["Save backup", "Downloads one file with every receipt, image and setting."],
+      ["Restore from file", "Adds the receipts from a backup that are not here yet."],
+    ],
   },
 ];
 

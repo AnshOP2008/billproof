@@ -96,7 +96,7 @@ export function ReceiptCard({
             <ChargedEditor record={record} reportCurrency={reportCurrency} />
           ) : null}
           <SplitEditor record={record} />
-          <div className="flex flex-wrap gap-3 text-sm">
+          <div data-tour="receipt-actions" className="flex flex-wrap gap-3 text-sm">
             {canRetry ? (
               <button
                 type="button"

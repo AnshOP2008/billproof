@@ -38,7 +38,10 @@ export function ChargedEditor({ record, reportCurrency }: ChargedEditorProps) {
   }
 
   return (
-    <details className="rounded-lg border border-neutral-300 p-3 text-sm dark:border-neutral-700">
+    <details
+      data-tour="charged"
+      className="rounded-lg border border-neutral-300 p-3 text-sm dark:border-neutral-700"
+    >
       <summary className="cursor-pointer font-semibold">
         {charged === null
           ? "Bank charged a different amount?"

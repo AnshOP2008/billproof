@@ -25,7 +25,10 @@ export function SplitEditor({ record }: { readonly record: ReceiptRecord }) {
   }
 
   return (
-    <details className="rounded-lg border border-neutral-300 p-3 text-sm dark:border-neutral-700">
+    <details
+      data-tour="split"
+      className="rounded-lg border border-neutral-300 p-3 text-sm dark:border-neutral-700"
+    >
       <summary className="cursor-pointer font-semibold">
         Split this cost{record.paidBy === null ? "" : `: paid by ${record.paidBy}`}
       </summary>

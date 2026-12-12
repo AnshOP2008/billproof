@@ -45,23 +45,30 @@ test("the guided tour walks each part of the screen and hands focus back", async
   const start = page.getByRole("button", { name: "Take the tour" });
   await start.click();
   const tour = page.getByRole("dialog");
-  await expect(tour.getByRole("heading", { name: "Add your receipts" })).toBeVisible();
+  await expect(tour.getByRole("heading", { name: "Welcome to BillProof" })).toBeVisible();
   await expect(tour.getByText(/Tour: stop 1 of \d+/)).toBeVisible();
-  await expect(page.locator('[data-tour="intake"]')).toHaveClass(/tour-highlight/);
 
   await tour.getByRole("button", { name: "Next" }).click();
+  await expect(tour.getByRole("heading", { name: "Add your receipts" })).toBeVisible();
+  await expect(page.locator('[data-tour="intake"]')).toHaveClass(/tour-highlight/);
+  await expect(tour.getByRole("definition").first()).toContainText("file picker");
+
+  await page.keyboard.press("ArrowRight");
   await expect(tour.getByRole("heading", { name: "Lost a receipt?" })).toBeVisible();
   await expect(page.locator('[data-tour="intake"]')).not.toHaveClass(/tour-highlight/);
-  await expect(page.locator('[data-tour="declare"]')).toHaveClass(/tour-highlight/);
+  const declare = page.locator('[data-tour="declare"]');
+  await expect(declare).toHaveClass(/tour-highlight/);
+  await expect(declare).toHaveAttribute("open", "");
 
   await tour.getByRole("button", { name: "Back" }).click();
   await expect(tour.getByRole("heading", { name: "Add your receipts" })).toBeVisible();
+  await expect(declare).not.toHaveAttribute("open");
   await page.keyboard.press("Escape");
   await expect(tour).toBeHidden();
   await expect(start).toBeFocused();
 
   await start.click();
-  for (let stop = 0; stop < 20 && (await tour.isVisible()); stop += 1) {
+  for (let stop = 0; stop < 30 && (await tour.isVisible()); stop += 1) {
     await tour.getByRole("button", { name: /Next|Finish/ }).click();
   }
   await expect(tour).toBeHidden();

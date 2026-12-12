@@ -68,7 +68,7 @@ export function Workspace() {
   return (
     <div className="mt-8 space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-3">
+        <div data-tour="start" className="flex flex-wrap items-center gap-3">
           <CurrencyPicker value={currency} />
           <GuidedTour reportCurrency={currency} hasReceipts={records.length > 0} />
         </div>

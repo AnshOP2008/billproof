@@ -32,4 +32,16 @@ describe("guided tour", () => {
       expect(anchors).toContain(anchor);
     }
   });
+
+  it("starts with a welcome and explains the buttons of every panel that has them", () => {
+    expect(TOUR_STEPS[0]?.anchor).toBe("start");
+    const withButtons = TOUR_STEPS.filter((step) => (step.buttons ?? []).length > 0);
+    expect(withButtons.length).toBeGreaterThanOrEqual(15);
+    for (const step of withButtons) {
+      for (const [label, does] of step.buttons ?? []) {
+        expect(label.length).toBeGreaterThan(0);
+        expect(does.endsWith(".")).toBe(true);
+      }
+    }
+  });
 });

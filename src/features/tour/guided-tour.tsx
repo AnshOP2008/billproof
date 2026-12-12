@@ -3,7 +3,7 @@
  * "Take the tour": highlights each part of the screen in turn with a short explanation and
  * Back / Next. The card is not modal, so the user can try each part while it explains it.
  */
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type RefObject } from "react";
 import { loadSampleTrip } from "@/features/samples/load-sample";
 import { errorMessage } from "@/lib/shared/guards";
 import { nextVisibleStep, TOUR_STEPS, visiblePosition } from "@/lib/tour/steps";
@@ -18,8 +18,64 @@ function isVisible(anchor: string): boolean {
   return anchorElement(anchor) !== null;
 }
 
+/** Arrow keys move the tour, except while the person is typing in a field. */
+function isTyping(target: EventTarget | null): boolean {
+  return (
+    target instanceof HTMLInputElement ||
+    target instanceof HTMLTextAreaElement ||
+    target instanceof HTMLSelectElement
+  );
+}
+
 function smoothScroll(): ScrollBehavior {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+}
+
+/** Highlights the current stop's part of the screen, opening it if it is a collapsed panel. */
+function useHighlight(current: number | null, cardRef: RefObject<HTMLDivElement | null>) {
+  useEffect(() => {
+    if (current === null) {
+      return undefined;
+    }
+    const step = TOUR_STEPS[current];
+    const element = step === undefined ? null : anchorElement(step.anchor);
+    element?.classList.add(HIGHLIGHT);
+    const opened = element instanceof HTMLDetailsElement && !element.open ? element : null;
+    if (opened !== null) {
+      opened.open = true;
+    }
+    if (element !== null) {
+      const tall = element.getBoundingClientRect().height > window.innerHeight * 0.6;
+      element.scrollIntoView({ behavior: smoothScroll(), block: tall ? "start" : "center" });
+    }
+    cardRef.current?.focus();
+    return () => {
+      element?.classList.remove(HIGHLIGHT);
+      if (opened !== null) {
+        opened.open = false;
+      }
+    };
+  }, [current, cardRef]);
+}
+
+/** Esc ends the tour; the arrow keys move it, except while typing in a field. */
+function useTourKeys(current: number | null, close: () => void, move: (step: 1 | -1) => void) {
+  useEffect(() => {
+    if (current === null) {
+      return undefined;
+    }
+    function onKey(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        close();
+      } else if (event.key === "ArrowRight" && !isTyping(event.target)) {
+        move(1);
+      } else if (event.key === "ArrowLeft" && !isTyping(event.target)) {
+        move(-1);
+      }
+    }
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [current, close, move]);
 }
 
 interface GuidedTourProps {
@@ -40,48 +96,23 @@ export function GuidedTour({ reportCurrency, hasReceipts }: GuidedTourProps) {
     startRef.current?.focus();
   }, []);
 
-  useEffect(() => {
-    if (current === null) {
-      return undefined;
-    }
-    const step = TOUR_STEPS[current];
-    const element = step === undefined ? null : anchorElement(step.anchor);
-    element?.classList.add(HIGHLIGHT);
-    if (element !== null) {
-      const tall = element.getBoundingClientRect().height > window.innerHeight * 0.6;
-      element.scrollIntoView({ behavior: smoothScroll(), block: tall ? "start" : "center" });
-    }
-    cardRef.current?.focus();
-    return () => element?.classList.remove(HIGHLIGHT);
-  }, [current]);
-
-  useEffect(() => {
-    if (current === null) {
-      return undefined;
-    }
-    function onKey(event: KeyboardEvent) {
-      if (event.key === "Escape") {
-        close();
+  const move = useCallback(
+    (direction: 1 | -1) => {
+      if (current === null) {
+        return;
       }
-    }
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [current, close]);
-
-  function move(direction: 1 | -1) {
-    if (current === null) {
-      return;
-    }
-    const next = nextVisibleStep(TOUR_STEPS, current, direction, isVisible);
-    if (next === null && direction === 1) {
-      close();
-      return;
-    }
-    if (next !== null) {
-      setNote("");
-      setCurrent(next);
-    }
-  }
+      const next = nextVisibleStep(TOUR_STEPS, current, direction, isVisible);
+      if (next === null && direction === 1) {
+        close();
+      } else if (next !== null) {
+        setNote("");
+        setCurrent(next);
+      }
+    },
+    [current, close],
+  );
+  useHighlight(current, cardRef);
+  useTourKeys(current, close, move);
 
   async function loadSamples() {
     setNote("Loading the sample trip… the tour will show each part as it appears.");
@@ -121,7 +152,19 @@ export function GuidedTour({ reportCurrency, hasReceipts }: GuidedTourProps) {
           <h2 id={titleId} className="mt-1 font-semibold">
             {step.title}
           </h2>
-          <p className="mt-1 text-sm">{step.body}</p>
+          <div className="mt-1 max-h-[45vh] overflow-y-auto">
+            <p className="text-sm">{step.body}</p>
+            {step.buttons === undefined ? null : (
+              <dl className="mt-2 space-y-1 text-sm" aria-label="Buttons here">
+                {step.buttons.map(([label, does]) => (
+                  <div key={label}>
+                    <dt className="inline font-semibold">{label}: </dt>
+                    <dd className="inline">{does}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+          </div>
           {step.anchor === "intake" && !hasReceipts ? (
             <button
               type="button"

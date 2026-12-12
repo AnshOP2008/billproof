@@ -90,8 +90,10 @@ plain words and turned into checked rules, and a Telegram bot for sending receip
 - **A PDF you can send:** details, every table, the reconciliation line, and an image of every
   receipt at the end. Hindi, Japanese, Cyrillic and Thai names are drawn by the browser's own
   fonts, so nothing is replaced by a placeholder.
-- **Take the tour:** seventeen stops, each highlighting one part of the screen and saying what it
-  does; it skips parts not on screen yet and can load the sample trip for you.
+- **Take the tour:** a welcome and 21 more stops, each highlighting one part of the screen, saying
+  what it is for and what every button there does. Collapsed panels open while they are shown,
+  the arrow keys move between stops, parts not on screen yet are skipped, and it can load the
+  sample trip for you.
 - **Take a photo** on phones opens the camera straight away, and the app installs to the home screen.
 - **Lost a receipt?** Add the expense by hand: it is checked like a correction, counted, and marked
   "No receipt" on the card, in the checklist, the audit notes and both exports. Duplicate detection
