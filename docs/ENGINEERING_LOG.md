@@ -125,6 +125,22 @@ random id sorted first. _Fix:_ a counted receipt wins a tie over a copy left out
 and a left-over copy says why. _Test:_ "gives a charge to the counted receipt" in
 [`statement.test.ts`](../src/lib/statement/statement.test.ts).
 
+**18. The first draft of the date check would have rejected correct Japanese dates.**
+_Found:_ reviewing the draft against real receipt formats before wiring it in. _Cause:_ it read
+"26.03.07" only as day-month-year (26 March 2007), so a correct read of 7 March 2026 would have
+counted as contradicting the receipt and been held out of the total. _Fix:_ a two-digit year
+also gets a year-first reading, and JPY, CNY, KRW and TWD use year-first as their local order.
+Then all 21 sample and stress receipts were read by the live models and checked: no false
+alarms. _Test:_ "reads short East Asian dates year-first" in
+[`printed-date.test.ts`](../src/lib/receipt/printed-date.test.ts).
+
+**19. The first draft of the currency check would have seen currencies in plain words.**
+_Found:_ reviewing the draft before wiring it in. _Cause:_ it matched any ISO 4217 code, and
+many are English words a receipt prints ("CUP", "ALL", "TOP"), so a dollar coffee receipt
+would have looked as if it named Cuban pesos and lost confidence. _Fix:_ codes come from an
+allow-list of common currencies that are not words; "$" is ignored. _Test:_ "ignores ISO codes
+that are also everyday words" in [`ocr-currency.test.ts`](../src/lib/pipeline/ocr-currency.test.ts).
+
 ## Tooling problems and their causes
 
 - **A stale production server was tested by mistake:** a `next start` left running on the e2e
