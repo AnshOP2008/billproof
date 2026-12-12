@@ -1,5 +1,6 @@
 /** Each report row as the policy checker sees it: amount in the report currency and its items. */
 import type { ReceiptRecord } from "../pipeline/record";
+import { headcount } from "../receipt/attendees";
 import type { ReportRow } from "../report/totals";
 import type { PolicyReceipt } from "./evaluate";
 
@@ -14,7 +15,7 @@ export function policyReceiptsFrom(
       id: row.id,
       category: row.category,
       convertedTotal: row.counted ? row.convertedTotal : null,
-      headcount: Math.max(1, record?.sharedBy.length ?? 1),
+      headcount: headcount(record?.sharedBy ?? [], record?.attendees),
       lineItems: (record?.read?.lineItems ?? []).map((item) => ({
         description: item.description,
         amount: item.amount,

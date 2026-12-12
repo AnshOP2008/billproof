@@ -12,6 +12,12 @@ const RATES = new Map([
 ]);
 
 describe("policy inputs from the report", () => {
+  it("counts the people at a meal when more attended than share the cost", () => {
+    const dinner = { ...readRecord("d"), attendees: ["Asha", "Priya (Acme)", "Ken (Acme)"] };
+    const report = buildReport([dinner], RATES, "INR");
+    expect(policyReceiptsFrom([dinner], report.rows)[0]?.headcount).toBe(3);
+  });
+
   it("uses the converted amount per head and the receipt's line items", () => {
     const shared = readRecord("a", {}, { paidBy: "Asha", sharedBy: ["Asha", "Ravi"] });
     const doubtful = readRecord("b", { total: { text: "23,80", legibility: "unreadable" } });
