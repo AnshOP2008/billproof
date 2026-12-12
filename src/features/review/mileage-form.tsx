@@ -12,8 +12,8 @@ const INPUT_CLASS =
   "mt-1 w-full rounded-md border border-neutral-500 bg-white px-2 py-1.5 text-sm text-neutral-950 dark:bg-neutral-900 dark:text-neutral-50";
 
 const FIELDS = [
-  ["from", "From"],
-  ["to", "To"],
+  ["from", "Drove from"],
+  ["to", "Drove to"],
   ["date", "Date (today if empty)"],
   ["distance", "Distance"],
   ["rate", "Rate per km or mile"],

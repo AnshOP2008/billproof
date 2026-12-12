@@ -148,8 +148,8 @@ test("a mileage entry is worked out in code, counted and marked in the CSV", asy
   await page.getByLabel("Report currency").selectOption("EUR");
   await page.getByText("Drove for work? Add mileage").click();
   const form = page.locator("form").filter({ has: page.getByLabel("Distance") });
-  await form.getByLabel("From", { exact: true }).fill("Office");
-  await form.getByLabel("To", { exact: true }).fill("Client site");
+  await form.getByLabel("Drove from").fill("Office");
+  await form.getByLabel("Drove to").fill("Client site");
   await form.getByLabel("Distance").fill("42");
   await form.getByLabel("Rate per km or mile (EUR)").fill("0.30");
   await form.getByRole("button", { name: "Add mileage" }).click();
