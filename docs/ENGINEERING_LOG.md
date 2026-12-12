@@ -154,6 +154,16 @@ _Found:_ the same live pass, after starting a new report and loading the sample 
 the Past reports panel kept its last status message. _Fix:_ that message shows only while the
 report is empty. _Test:_ the past-reports e2e in [`more-features.spec.ts`](../e2e/more-features.spec.ts).
 
+**22. A per-night hotel limit was checked per receipt.**
+_Found:_ typing "Hotels up to 12000 a night" into the spending policy on the live site. _Cause:_
+rules could only be per receipt or per person, so the model labelled the rule "per night" but the
+code divided by nothing, and a two-night Berlin bill showed as 19476.64 over instead of 3738.32.
+_Fix:_ rules can be per night; the nights are read in code from the bill's own lines ("2
+Nächte", "3 nights", "2泊"), and a bill with no count is checked as one night and says so.
+_Test:_ [`nights.test.ts`](../src/lib/receipt/nights.test.ts) and "divides a hotel bill by the
+nights printed on it" in [`evaluate.test.ts`](../src/lib/policy/evaluate.test.ts); then
+re-checked on the live site with a real model.
+
 ## Tooling problems and their causes
 
 - **A stale production server was tested by mistake:** a `next start` left running on the e2e
