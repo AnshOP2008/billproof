@@ -1,6 +1,7 @@
 # Engineering story
 
-A guide for anyone judging the code: what problem BillProof solves, the decisions behind it, the
+A guide for anyone judging the code (for a ten-minute route through the files, see
+[`CODE_WALKTHROUGH.md`](CODE_WALKTHROUGH.md)): what problem BillProof solves, the decisions behind it, the
 hard parts and how they were solved, and every real bug found along the way with its fix. Each
 claim links to the code or test that backs it. Numbers come from commands you can run (see
 [Check it yourself](#check-it-yourself)).
