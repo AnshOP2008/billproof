@@ -45,6 +45,10 @@ function instructions(request: AskRequest): string {
     "Finish by calling answer with one to three plain sentences and the ids of the receipts",
     "the answer is based on (ids go only in receiptIds, never in the text). If the receipts cannot answer the question (for example it asks",
     "about something not on any receipt), call answer with answerable false and say why.",
+    "Answer in the language of the question: a question in Hindi (in Devanagari, or Hindi",
+    "written in Latin letters) gets its answer in Hindi in Devanagari. Tool arguments stay in",
+    "English (category names, dates). Write amounts with the digits 0-9 and currency codes",
+    "exactly as the tools return them, and merchant names as they are on the receipt.",
   ].join(" ");
 }
 

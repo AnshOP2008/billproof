@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkAnswer } from "./answer";
+import { checkAnswer, westernDigits } from "./answer";
 
 const context = {
   knownIds: new Set(["cafe", "lunch"]),
@@ -69,5 +69,19 @@ describe("checking the agent's answer", () => {
     expect(checked.text).toBe(
       "We spent 3190.20 INR. The total comes from the receipt linked below. See the receipts linked below.",
     );
+  });
+
+  it("checks a Hindi answer's amounts too, even written in Devanagari digits", () => {
+    const checked = checkAnswer(
+      {
+        text: "आपने खाने पर ३१९०.२० INR खर्च किए, और 999.00 INR टैक्सी पर।",
+        receiptIds: ["cafe"],
+        answerable: true,
+      },
+      context,
+    );
+    expect(checked.text).toBe("आपने खाने पर 3190.20 INR खर्च किए, और 999.00 INR टैक्सी पर।");
+    expect(checked.unverifiedNumbers).toEqual(["999.00"]);
+    expect(westernDigits("०१२३४५६७८९ and 42")).toBe("0123456789 and 42");
   });
 });

@@ -19,6 +19,16 @@ const NUMBER_TOKEN = /\d[\d,.']*/g;
 /** Small whole numbers are counts and ordinals ("2 receipts", "top 3"), not amounts. */
 const SMALL_WHOLE_NUMBER = /^\d{1,2}$/;
 
+const DEVANAGARI_ZERO = 0x0966;
+const DEVANAGARI_DIGIT = /[\u0966-\u096F]/g;
+
+/** "२३.८०" → "23.80": a Hindi answer's amounts are checked like any other, and shown the same. */
+export function westernDigits(text: string): string {
+  return text.replace(DEVANAGARI_DIGIT, (digit) =>
+    String((digit.codePointAt(0) ?? DEVANAGARI_ZERO) - DEVANAGARI_ZERO),
+  );
+}
+
 const TRAILING_PUNCTUATION = new Set([".", ",", "'"]);
 
 function withoutTrailingPunctuation(token: string): string {
@@ -79,7 +89,7 @@ export function checkAnswer(
   const known = new Set(
     context.evidence.flatMap(numbersIn).flatMap((token) => canonical(token) ?? []),
   );
-  const text = withoutIds(answer.text, context.knownIds);
+  const text = withoutIds(westernDigits(answer.text), context.knownIds);
   const unverified = numbersIn(text).filter((token) => {
     if (SMALL_WHOLE_NUMBER.test(token)) {
       return false;
