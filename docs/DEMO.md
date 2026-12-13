@@ -30,4 +30,5 @@ Also worth showing if there is time: on a card, **Check with a second model** wi
 total is the bottom line"): both readings side by side, "✓ Both agree" or a **Use …** button; the
 **GST input credit** lines in the totals panel; the **agent log** tick box under the downloads
 (ticked: the PDF ends with how the agent handled each receipt; unticked: it does not); and
-turning the network off and reloading: the report still opens, with an offline notice.
+turning the network off and reloading: the report still opens, with an offline notice. Receipts by email: press **Connect Telegram** and the panel also shows `box+CODE@cloudmailin.net`; forward a
+receipt (under 512 KB) from any mail app and it arrives as a new card, read and checked like an upload.
