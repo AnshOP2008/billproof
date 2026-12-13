@@ -41,6 +41,10 @@ check(
 check("nosniff", pageHeaders.get("x-content-type-options") === "nosniff");
 check("referrer policy", pageHeaders.get("referrer-policy") === "strict-origin-when-cross-origin");
 check("no framework banner", pageHeaders.get("x-powered-by") === null);
+check(
+  "microphone allowed for this site only (voice questions)",
+  pageHeaders.get("permissions-policy") === "camera=(self), microphone=(self), geolocation=()",
+);
 
 const missing = await request("/no-such-page");
 check(

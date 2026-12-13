@@ -12,6 +12,7 @@ import type { ReportRow } from "@/lib/report/totals";
 import { localIsoDate } from "@/lib/shared/dates";
 import { askQuestion } from "./ask-client";
 import { saveAiSummary } from "./summary-store";
+import { VoiceButton } from "./voice-button";
 
 const SUGGESTIONS = [
   "How much did we spend on local transport in March?",
@@ -92,6 +93,7 @@ export function AskPanel({ rows, currency, paidBy, titles, fingerprint }: AskPan
           Ask
         </button>
       </form>
+      <VoiceButton disabled={busy} onQuestion={(heard) => void ask(heard)} />
       <div className="mt-2 flex flex-wrap gap-2">
         {SUGGESTIONS.map((suggestion) => (
           <button

@@ -38,3 +38,11 @@ describe("security headers", () => {
     expect(headerValue(API_HEADERS, "Cache-Control")).toBe("no-store");
   });
 });
+
+describe("browser features", () => {
+  it("lets only this site use the camera and microphone, and nothing use location", () => {
+    expect(headerValue(buildPageHeaders(false), "Permissions-Policy")).toBe(
+      "camera=(self), microphone=(self), geolocation=()",
+    );
+  });
+});
