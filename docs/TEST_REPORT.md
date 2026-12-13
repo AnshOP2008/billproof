@@ -4,9 +4,9 @@ Numbers from the run on 13 Dec 2026 (`npm run ci:local`: lint, format, types, un
 
 | Suite                            | Count                                                                                        | Result                                                                         |
 | -------------------------------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| Unit and property (Vitest)       | 399 tests in 69 files                                                                        | all pass                                                                       |
+| Unit and property (Vitest)       | 404 tests in 70 files                                                                        | all pass                                                                       |
 | Coverage of `src/lib`            | statements 99.1 %, branches 94.0 %, functions 99.3 %                                         | build fails below 90 %                                                         |
-| End to end (Playwright)          | 38 tests, run as 62 (phone 390 px and desktop 1280 px)                                       | all pass on the production build                                               |
+| End to end (Playwright)          | 39 tests, run as 64 (phone 390 px and desktop 1280 px)                                       | all pass on the production build                                               |
 | Accessibility (axe, WCAG 2.2 AA) | home and the populated review screen, light and dark, the Hindi screen, both widths          | 0 violations                                                                   |
 | Field accuracy (real models)     | 10 rendered receipts (50 fields) and 10 real public photos; stress set of 10 harder receipts | 50 / 50; real: 8 counted right, 2 held; stress: 49 / 50 ([`EVAL.md`](EVAL.md)) |
 | Dependency audit                 | `npm audit`                                                                                  | 0 vulnerabilities                                                              |

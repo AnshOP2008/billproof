@@ -19,6 +19,25 @@ export const review = {
   "step.convert": { en: "Currency", hi: "मुद्रा" },
   "step.checks": { en: "Report checks", hi: "रिपोर्ट जाँच" },
   "step.list": { en: "What the agent did", hi: "एजेंट ने क्या किया" },
+  "activity.heading": { en: "Agent activity", hi: "एजेंट की गतिविधि" },
+  "activity.help": {
+    en: "What the agent is doing right now, and every step it has finished, newest first.",
+    hi: "एजेंट अभी क्या कर रहा है, और उसके पूरे किए हर कदम, सबसे नए पहले।",
+  },
+  "activity.now": { en: "Now", hi: "अभी" },
+  "activity.more": {
+    en: { one: "and {count} more step", other: "and {count} more steps" },
+    hi: { one: "और {count} कदम", other: "और {count} कदम" },
+  },
+  "activity.queued": {
+    en: "Waiting for the next step ({done} of {total} receipts done)",
+    hi: "अगले कदम की प्रतीक्षा ({total} में से {done} रसीदें पूरी)",
+  },
+  "activity.idle": {
+    en: "Idle: every receipt has finished its steps.",
+    hi: "खाली: हर रसीद के सभी कदम पूरे हो गए।",
+  },
+  "activity.list": { en: "Timeline of the agent's steps", hi: "एजेंट के कदमों की समयरेखा" },
 
   "card.policyFlags": { en: "Policy flags", hi: "नीति चेतावनियाँ" },
   "card.policy": { en: "Policy:", hi: "नीति:" },

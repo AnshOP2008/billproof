@@ -52,7 +52,9 @@ choice was made is in [`ENGINEERING_STORY.md`](ENGINEERING_STORY.md).
    [`actions.ts`](../src/features/review/actions.ts)); the report rebuilds at once. Expenses with
    no photo (a lost receipt, mileage, per diem) are built in code by
    [`declared.ts`](../src/lib/pipeline/declared.ts) and
-   [`per-diem.ts`](../src/lib/pipeline/per-diem.ts) and never go to a model.
+   [`per-diem.ts`](../src/lib/pipeline/per-diem.ts) and never go to a model. The live "Agent
+   activity" timeline ([`activity.ts`](../src/lib/pipeline/activity.ts)) is derived from the
+   same step logs, so it can only show work the records hold.
 3. Policy flags ([`lib/policy`](../src/lib/policy)) and audit notes
    ([`audit.ts`](../src/lib/receipt/audit.ts)) are added on top; they never change totals.
 

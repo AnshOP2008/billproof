@@ -26,6 +26,9 @@ import { ReceiptCard } from "./receipt-card";
 import { SettlePanel } from "./settle-panel";
 import { SpendCharts } from "./spend-charts";
 import { ComparePanel } from "./compare-panel";
+import { ActivityPanel } from "./activity-panel";
+import { useActivity } from "./use-activity";
+import { runningSteps } from "@/lib/pipeline/activity";
 import { TotalsPanel } from "./totals-panel";
 import { UndoBar } from "./undo-bar";
 import { useChecks } from "./use-checks";
@@ -38,6 +41,7 @@ export function Workspace() {
   const titles = new Map(records.map((record) => [record.id, receiptTitle(record)]));
   const attendees = new Map(records.map((record) => [record.id, record.attendees ?? []]));
   const checks = useChecks(records, report, currency, titles);
+  const timeline = useActivity(records, loaded);
   useTelegramReplies(records, report.rows, currency);
   const hasReceipts = loaded && records.length > 0;
   const fingerprint = reportFingerprint(currency, report.totals.grandTotal, report.rows);
@@ -92,6 +96,7 @@ export function Workspace() {
       <DeclareForm reportCurrency={currency} />
       <MileageForm reportCurrency={currency} />
       <PerDiemForm reportCurrency={currency} />
+      <ActivityPanel running={runningSteps(records)} progress={progress} timeline={timeline} />
       {/* One tree for both layouts, so the panels keep their state when the first receipt arrives. */}
       <div
         className={

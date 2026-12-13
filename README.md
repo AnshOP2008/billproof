@@ -144,7 +144,7 @@ The full requirement → test table, with counts and coverage, is in
 | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | It works    | One click: **Load sample trip**. The six judge tests above, automated in [`e2e/`](e2e) on a production build; field accuracy 50/50 with real models in [`EVAL.md`](docs/EVAL.md); a provider outage falls through four models, then to typing by hand                                                                                                                                                                                                                             |
 | Use of AI   | Schema-constrained vision reading with a [four-provider chain](src/lib/extract/fallback.ts); [confidence computed from evidence](src/lib/receipt/confidence.ts) with a second read by a different model; a [tool-calling Q&A agent](src/lib/ask/tools.ts); policies turned into [validated rules](src/lib/policy/rules.ts)                                                                                                                                                        |
-| Engineering | 399 unit and property tests at 99.1 % coverage, a settle-up oracle, 62 e2e runs with axe (light, dark and Hindi), a [live smoke script](scripts/verify-live.mjs), Lighthouse 100 in all four categories on desktop (mobile: 100 in three, performance 95–100 over five runs), [CI](.github/workflows/ci.yml) (lint, types, tests, build, audit, gitleaks, e2e), [CodeQL](.github/workflows/codeql.yml), Dependabot, [ADRs](docs/adr/), [engineering log](docs/ENGINEERING_LOG.md) |
+| Engineering | 404 unit and property tests at 99.1 % coverage, a settle-up oracle, 64 e2e runs with axe (light, dark and Hindi), a [live smoke script](scripts/verify-live.mjs), Lighthouse 100 in all four categories on desktop (mobile: 100 in three, performance 95–100 over five runs), [CI](.github/workflows/ci.yml) (lint, types, tests, build, audit, gitleaks, e2e), [CodeQL](.github/workflows/codeql.yml), Dependabot, [ADRs](docs/adr/), [engineering log](docs/ENGINEERING_LOG.md) |
 | Usefulness  | Any language and currency, rates for each receipt's own date, a ready-to-file checklist, report details and a budget, tax per currency for reclaims, split costs with fewest payments, spending policies in plain words, receipts from Telegram or the phone camera, a PDF with every receipt image; no sign-up, receipts stay in the browser and details and policy are remembered for next month                                                                                |
 | Demo        | [`docs/DEMO.md`](docs/DEMO.md): three minutes, the six judge tests in order, all on the sample trip                                                                                                                                                                                                                                                                                                                                                                               |
 
@@ -181,6 +181,13 @@ time, without an account:
    from a different model. Each field gets a level (Sure, Check, Unsure) with the reasons shown.
 4. **Report, in code:** exact decimal arithmetic, currency conversion at the receipt date's rate,
    duplicate detection, and nothing uncertain counted until a person confirms it.
+
+While it works, the **Agent activity** timeline shows the step running now ("Now: AI read ·
+05-ramen-tokyo-jpy.jpg") and every finished step with its time and finding (which model read
+it, what the cross-check found, which rate was used), each linked to its receipt card. It is
+built only from the step logs stored on each receipt, so it shows what the agent really did.
+If the agent stops on a receipt (a photo too blurry to read), its remaining steps show as
+skipped, never as waiting.
 
 Bonuses: spend charts, split costs with the fewest settle-up payments, a spending policy written in
 plain words and turned into checked rules, and a Telegram bot for sending receipts from a phone (pair once with a code; checked end to end on 12 Dec 2026). Once the receipt is read, the bot replies with what was counted, or what needs a look and why.
@@ -364,7 +371,10 @@ production build (`npm run build` first).
   pairing), Telegram Bot API, Vercel.
 - **Quality:** Vitest, fast-check, Playwright, axe-core, ESLint (typescript-eslint, SonarJS,
   jsx-a11y), Prettier, CodeQL, gitleaks, Dependabot.
-- The code was written with Claude Code as an AI coding assistant.
+- **AI coding assistant:** Claude Code wrote most of the code, tests and docs from the brief
+  and the decisions recorded in this repo. Every change went through the same checks before it
+  was committed (types, lint at zero warnings, unit and e2e tests, the pre-commit hook), and
+  features were checked on the live app with real models.
 
 ## Licence
 
