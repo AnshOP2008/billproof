@@ -70,7 +70,7 @@ export function ReceiptCard({
             hasOcr={record.ocrWords !== undefined}
           />
           <div data-tour="agent">
-            <StepList steps={record.steps} />
+            <StepList steps={record.steps} stopped={canRetry} />
           </div>
         </div>
         <div className="space-y-3">

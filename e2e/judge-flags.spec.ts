@@ -44,6 +44,8 @@ test("judge test 2: a blurry photo is flagged for a retake and never sent to the
   const card = page.locator("article", { hasText: "09-pharmacy-blurry.jpg" });
   await expect(card.getByText(/retake the photo/).first()).toBeVisible({ timeout: 60_000 });
   await expect(card.getByText("Not in the total yet")).toBeVisible();
+  // The agent stopped here: no step is left looking as if it is still waiting.
+  await expect(card.getByRole("list", { name: "What the agent did" })).not.toContainText("Waiting");
   expect(extractCalls).toBe(0);
 });
 
