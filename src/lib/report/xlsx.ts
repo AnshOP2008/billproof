@@ -42,6 +42,7 @@ function receiptCells(row: ReportRow, input: WorkbookInput, title: string): (Cel
     amount(row.originalTax),
     text((input.attendees.get(row.id) ?? []).join("; ")),
     text(taxIdText(row)),
+    text(row.billableTo ?? ""),
   ];
 }
 

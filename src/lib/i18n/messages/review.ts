@@ -86,6 +86,17 @@ export const review = {
     hi: "मंज़ूरी देने वाले पूछते हैं कि बिज़नेस भोजन पर कौन था; प्रति व्यक्ति नीति सीमा बिल को इसी गिनती से बाँटती है।",
   },
   "attendees.saveButton": { en: "Save attendees", hi: "लोग सहेजें" },
+
+  "billable.summary": { en: "Bill this to a client?", hi: "क्या यह खर्च किसी क्लाइंट से लेना है?" },
+  "billable.summaryTo": { en: "Billed to {client}", hi: "{client} से लिया जाएगा" },
+  "billable.label": { en: "Client or project", hi: "क्लाइंट या प्रोजेक्ट" },
+  "billable.help": {
+    en: "Leave empty to stop billing it. The report adds up what to invoice each client.",
+    hi: "बिल न करना हो तो ख़ाली छोड़ें। रिपोर्ट हर क्लाइंट का कुल जोड़ देती है।",
+  },
+  "billable.save": { en: "Save client", hi: "क्लाइंट सहेजें" },
+  "billable.saved": { en: "Saved.", hi: "सहेज दिया।" },
+  "billable.heading": { en: "To bill to clients", hi: "क्लाइंट से लेना है" },
   "attendees.saved": { en: "Attendees saved.", hi: "लोग सहेजे गए।" },
 
   "split.summary": { en: "Split this cost", hi: "यह खर्च बाँटें" },

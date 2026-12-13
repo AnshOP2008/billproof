@@ -17,6 +17,7 @@ import { ReceiptImage } from "./receipt-image";
 import { ChargedEditor } from "./charged-editor";
 import { SplitEditor } from "./split-editor";
 import { AttendeesEditor } from "./attendees-editor";
+import { BillableEditor } from "./billable-editor";
 import { ATTENDEE_CATEGORIES } from "@/lib/receipt/attendees";
 import { StepList } from "./step-list";
 import { TaxIds } from "./tax-ids";
@@ -124,6 +125,7 @@ export function ReceiptCard({
             <AttendeesEditor record={record} row={row} reportCurrency={reportCurrency} />
           ) : null}
           <SplitEditor record={record} />
+          <BillableEditor record={record} />
           <div data-tour="receipt-actions" className="flex flex-wrap gap-3 text-sm">
             {canRetry ? (
               <button

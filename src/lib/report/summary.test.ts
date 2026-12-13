@@ -110,12 +110,14 @@ describe("judge test 6: the exports agree with the totals", () => {
       policyFlags,
       new Map([[firstId, ["Me", "Priya (Acme)"]]]),
     );
-    expect(withGuests.split("\r\n")[0]).toMatch(/,Attendees,Tax ID$/);
-    expect(withGuests.split("\r\n")[1]).toMatch(/,Me; Priya \(Acme\),$/);
+    expect(withGuests.split("\r\n")[0]).toMatch(/,Attendees,Tax ID,Billable to$/);
+    expect(withGuests.split("\r\n")[1]).toMatch(/,Me; Priya \(Acme\),,$/);
     const amounts = (csv: string) => csv.split("\r\n").map((line) => line.split(",")[8]);
     expect(amounts(flaggedCsv)).toEqual(amounts(plainCsv));
     const [header, cafe, hotel] = flaggedCsv.split("\r\n");
-    expect(header?.endsWith(",Policy,Tax (original currency),Attendees,Tax ID")).toBe(true);
+    expect(header?.endsWith(",Policy,Tax (original currency),Attendees,Tax ID,Billable to")).toBe(
+      true,
+    );
     expect(cafe).toContain(',"No alcohol: ""Pils 0,5l""",');
     expect(hotel).not.toContain("No alcohol");
     expect(summary.rows[0]?.policy).toBe('No alcohol: "Pils 0,5l"');

@@ -106,6 +106,7 @@ export const receiptRecordSchema = z.object({
   attendees: z.array(text).max(30).exactOptional(),
   provenance: z.array(text).max(5).exactOptional(),
   mileage: z.object({ distance: text, unit: z.enum(["km", "mi"]), rate: text }).exactOptional(),
+  billableTo: z.string().trim().min(1).max(60).exactOptional(),
   perDiem: z
     .object({ first: text, last: text, days: z.number().int().min(1).max(366), rate: text })
     .exactOptional(),

@@ -18,6 +18,7 @@ import {
   detailLines,
   type ReportDetails,
 } from "./details";
+import { billableByClient, billableLine } from "./billable";
 import { signOff, type SignOff } from "./sign-off";
 import { isCountable, type ReportRow } from "./totals";
 
@@ -58,6 +59,8 @@ export interface ReportSummary {
   readonly budgetLine: string | null;
   /** Who owes whom after the cash advance, when one is set. */
   readonly advanceLine: string | null;
+  /** "Bill to <client>: …" per client, from counted receipts marked billable. */
+  readonly billable: readonly string[];
   readonly aiSummary: string | null;
   readonly transfers: readonly {
     readonly from: string;
@@ -149,6 +152,7 @@ export function buildSummary({
     details: detailLines(details, currency),
     budgetLine: budgetLineFor(totals.grandTotal, details.budget, currency),
     advanceLine: advanceLineFor(totals.grandTotal, details.advance, currency),
+    billable: billableByClient(rows, currency).map((total) => billableLine(total, currency)),
     transfers: transfersFor(report, sharing),
     signOff: signOff(details),
     reconciliation: [

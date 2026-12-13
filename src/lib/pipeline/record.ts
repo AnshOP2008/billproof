@@ -64,6 +64,8 @@ export interface ReceiptRecord {
     readonly unit: "km" | "mi";
     readonly rate: string;
   };
+  /** The client this cost is billed on to, for freelancers and agencies. */
+  readonly billableTo?: string;
   /** Set on a per diem entry: its total is days × daily rate, worked out in code. */
   readonly perDiem?: {
     readonly first: string;

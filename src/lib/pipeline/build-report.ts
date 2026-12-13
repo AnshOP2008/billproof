@@ -115,6 +115,7 @@ function toRow(
     ...(record.ocrWords === undefined
       ? {}
       : { taxIds: findTaxIds(record.ocrWords.map((word) => word.text).join(" ")) }),
+    ...(record.billableTo === undefined ? {} : { billableTo: record.billableTo }),
   };
 }
 

@@ -29,6 +29,7 @@ export const CSV_COLUMNS = [
   "Tax (original currency)",
   "Attendees",
   "Tax ID",
+  "Billable to",
 ] as const;
 
 /** Policy messages per receipt id; empty when no policy is set. */
@@ -62,6 +63,7 @@ function rowCells(row: ReportRow, policyFlags: PolicyFlags, attendees: Attendees
     row.originalTax ?? "",
     (attendees.get(row.id) ?? []).join("; "),
     taxIdText(row),
+    row.billableTo ?? "",
   ];
 }
 

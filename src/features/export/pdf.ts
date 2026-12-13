@@ -50,7 +50,7 @@ export async function renderReportPdf(summary: ReportSummary): Promise<Blob> {
     y,
     10,
   );
-  for (const line of [summary.budgetLine, summary.advanceLine]) {
+  for (const line of [summary.budgetLine, summary.advanceLine, ...summary.billable]) {
     if (line !== null) {
       y += GAP * 0.8;
       writeLine(doc, line, MARGIN, y, 10);

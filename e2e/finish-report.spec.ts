@@ -143,3 +143,32 @@ test("Hindi merchant names are drawn in the PDF instead of being replaced by a n
   expect(pdf).not.toContain("see the CSV");
   expect(imageCount(pdf)).toBeGreaterThanOrEqual(2);
 });
+
+test("a receipt billed to a client is added up per client, in the CSV and the PDF", async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  await mockReading(page, GASTHAUS);
+  await page.goto("/");
+  await page.getByLabel("Report currency").selectOption("EUR");
+  await page
+    .locator("input[type=file][multiple]")
+    .setInputFiles("public/samples/03-gasthaus-berlin-eur.jpg");
+  const totals = page.getByRole("region", { name: /Report total/ });
+  await expect(totals).toContainText("59.10 EUR", { timeout: 60_000 });
+
+  const card = page.locator("article").first();
+  await card.getByText("Bill this to a client?").click();
+  await card.getByLabel("Client or project").fill("  Acme   GmbH ");
+  await card.getByRole("button", { name: "Save client" }).click();
+  await expect(card.getByText("Billed to Acme GmbH")).toBeVisible();
+  await expect(totals).toContainText("To bill to clients");
+  await expect(totals).toContainText("Acme GmbH");
+
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download CSV" }).click();
+  const csv = await readFile(await (await download).path(), "utf8");
+  expect(csv.split("\n")[0]).toContain(",Billable to");
+  expect(csv).toContain(",Acme GmbH");
+  expect(await downloadPdf(page)).toContain("Bill to Acme GmbH: 59.10 EUR");
+});

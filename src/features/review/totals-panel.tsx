@@ -5,6 +5,7 @@
 import { useT } from "@/features/i18n/language";
 import type { Category } from "@/lib/receipt/types";
 import type { AdvanceSettlement, BudgetStatus } from "@/lib/report/details";
+import { billableByClient } from "@/lib/report/billable";
 import { AdvanceLine } from "./advance-line";
 import type { ReportRow, ReportTotals } from "@/lib/report/totals";
 
@@ -18,6 +19,7 @@ interface TotalsPanelProps {
 
 export function TotalsPanel({ totals, rows, titles, budget, advance }: TotalsPanelProps) {
   const t = useT();
+  const billable = billableByClient(rows, totals.currency);
   const categories = Object.entries(totals.byCategory).filter(
     (entry): entry is [Category, string] => entry[1] !== undefined,
   );
@@ -60,6 +62,19 @@ export function TotalsPanel({ totals, rows, titles, budget, advance }: TotalsPan
             </div>
           ))}
         </dl>
+      ) : null}
+      {billable.length > 0 ? (
+        <div className="mt-3">
+          <h3 className="font-semibold">{t("billable.heading")}</h3>
+          <ul className="mt-1 space-y-1 text-sm">
+            {billable.map((entry) => (
+              <li key={entry.client} className="flex justify-between gap-4">
+                <span>{entry.client}</span>
+                <span className="tabular-nums">{entry.amount}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
       ) : null}
       {totals.excludedRows.length > 0 ? (
         <div className="mt-4">

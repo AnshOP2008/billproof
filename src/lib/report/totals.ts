@@ -28,6 +28,8 @@ export interface ReportRow {
   readonly exclusionReason?: string;
   /** GSTIN and VAT numbers found in the OCR text; absent when the OCR check did not run. */
   readonly taxIds?: readonly TaxId[];
+  /** The client this cost is billed on to, when the person marked it. */
+  readonly billableTo?: string;
 }
 
 export interface ReportTotals {

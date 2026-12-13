@@ -13,6 +13,7 @@ import type { ReviewedField } from "@/lib/receipt/types";
 import { validateCharged } from "@/lib/pipeline/charged";
 import { declaredRecord, type DeclaredInput } from "@/lib/pipeline/declared";
 import { parseAttendees } from "@/lib/receipt/attendees";
+import { parseClient } from "@/lib/report/billable";
 import { mileageRecord, type MileageInput } from "@/lib/pipeline/mileage";
 import { perDiemRecord, type PerDiemInput } from "@/lib/pipeline/per-diem";
 import { validateSplit } from "@/lib/settle/people";
@@ -66,6 +67,20 @@ export async function setAttendees(id: string, text: string): Promise<Result<unk
       const next = { ...record };
       delete next.attendees;
       return parsed.value.length === 0 ? next : { ...next, attendees: parsed.value };
+    });
+  }
+  return parsed;
+}
+
+/** Marks the receipt as billed on to a client; empty text clears the mark. */
+export async function setBillable(id: string, text: string): Promise<Result<string | null>> {
+  const parsed = parseClient(text);
+  if (parsed.ok) {
+    const client = parsed.value;
+    await updateRecord(id, (record) => {
+      const next = { ...record };
+      delete next.billableTo;
+      return client === null ? next : { ...next, billableTo: client };
     });
   }
   return parsed;
