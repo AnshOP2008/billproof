@@ -9,7 +9,7 @@ storage, so it can be unit-tested and property-tested on its own.
 ```mermaid
 flowchart LR
   subgraph Browser
-    A[Files, PDF pages,<br/>pasted images, Telegram photos] --> B[Intake<br/>compress, SHA-256, dHash,<br/>blur/contrast check]
+    A[Files, PDF pages,<br/>pasted images, Telegram photos,<br/>emailed attachments] --> B[Intake<br/>compress, SHA-256, dHash,<br/>blur/contrast check]
     B -->|unreadable| X[Flag: retake the photo]
     B --> C[(IndexedDB<br/>receipts + images)]
     C --> D[Agent per receipt<br/>read → verify → convert → checks]
@@ -25,7 +25,7 @@ flowchart LR
     J -->|miss| K[Gemini → Groq Qwen →<br/>Cloudflare Qwen → OpenRouter Gemma]
     L[/api/ask/] --> M[GPT-OSS on Groq → Gemini<br/>tools run in code]
     N[/api/policy/] --> O[Rules as zod objects]
-    P[/api/telegram/*/] --> Q[(Upstash: pairing,<br/>queued photos, rate limits)]
+    P[/api/telegram/* and<br/>/api/email/inbound/] --> Q[(Upstash: pairing,<br/>queued photos, rate limits)]
   end
   D -->|image + hash| I
   G -->|question + rows| L

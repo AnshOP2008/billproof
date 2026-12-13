@@ -197,6 +197,39 @@ are turned into 0-9 before the check, so they are checked and shown like any oth
 _Test:_ "checks a Hindi answer's amounts too, even written in Devanagari digits" in
 [`answer.test.ts`](../src/lib/ask/answer.test.ts).
 
+**27. A blurry receipt showed its later steps as "Waiting" forever.** _Found:_ in a live run
+with real models, the blurry pharmacy photo stopped at the image check as designed, but its AI
+read, verify and currency steps still said "Waiting", as if the agent were stuck. _Cause:_ a step
+with no log entry was shown as pending, whether or not the receipt had stopped. _Fix:_ once a
+receipt has stopped (it can only be retried), unreached steps show as "Skipped". _Test:_ the
+blurry-photo check in [`judge-flags.spec.ts`](../e2e/judge-flags.spec.ts) asserts no "Waiting".
+
+**28. The activity timeline said "Idle" while receipts were still queued.** _Found:_ watching
+the sample trip load: between one receipt's read and the next one starting, no step was running.
+_Cause:_ "idle" was derived from running steps only. _Fix:_ the panel uses the report's own busy
+state and says "Waiting for the next step (n of 11 receipts done)". _Test:_
+[`activity.spec.ts`](../e2e/activity.spec.ts).
+
+**29. A service worker would have hidden requests from the browser tests.** _Found:_ while
+adding offline support: Playwright's request mocks do not see requests a service worker handles.
+_Cause:_ the worker sits between the page and the network. _Fix:_ the worker never touches
+`/api/`, and Playwright blocks it in every test except the one that reloads offline.
+_Test:_ [`offline.spec.ts`](../e2e/offline.spec.ts) with every other e2e test still mocking AI.
+
+**30. A second-opinion value could have come from an unreadable field.** _Found:_ writing the
+side-by-side comparison's tests: a second model may return a value it marks "unreadable".
+_Cause:_ the first draft offered any value that passed its format check. _Fix:_ only values that
+pass the format check and are not unreadable can be picked. _Test:_ "never offers a value the
+second model could not read cleanly" in
+[`second-opinion.test.ts`](../src/lib/pipeline/second-opinion.test.ts).
+
+**31. The email webhook's secret was first set in the URL, which the service no longer allows.**
+_Found:_ during setup the inbound-mail service rejected a URL with a username and password, and
+the first secret was exposed in the process. _Fix:_ a new secret was generated and the route
+reads it from the Authorization header ("Bearer …"), compared in constant time on SHA-256
+digests. _Test:_ "refuses a wrong or missing secret before reading the email" in
+[`handle-inbound.test.ts`](../src/lib/email/handle-inbound.test.ts); live, a wrong secret gets 401.
+
 ## Tooling problems and their causes
 
 - **A stale production server was tested by mistake:** a `next start` left running on the e2e
@@ -208,3 +241,7 @@ _Test:_ "checks a Hindi answer's amounts too, even written in Devanagari digits"
   failure reason is shown on the receipt rather than hidden.
 - **Cloudflare's Llama vision model needs a per-account licence acceptance.** Qwen on Cloudflare is
   used instead, so the chain works with a fresh key.
+- **jsPDF writes "(" and ")" escaped inside PDF text,** so tests that read the PDF back look for
+  phrases without parentheses.
+- **An inbound-mail service refused a Gmail sign-up** (work domains only); another free service
+  accepted it. See [ADR 6](adr/0006-receipts-by-email-without-mailbox-access.md).
