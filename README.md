@@ -6,6 +6,10 @@
 Turn a pile of receipts — photos, PDFs and screenshots, in any language and currency — into a
 checked expense report that adds up. The AI reads; code verifies every number.
 
+**[Open the live app](https://bill-proof.vercel.app)** (no sign-up; press "Load sample trip") ·
+**Demo video:** link added on submission day ·
+**[Repo](https://github.com/AnshOP2008/billproof)** · Track: AI for work
+
 Built for a team trip across four countries, with receipts in Hindi, German and Japanese,
 paid in rupees, euros, yen and dollars. By hand that is an evening of typing, looking up old
 exchange rates and arguing over who owes whom; here it is one drop, a few confirmations and a
