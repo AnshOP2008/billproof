@@ -22,7 +22,7 @@ export function ReadinessPanel({ readiness }: { readonly readiness: Readiness })
           <p className="mt-1 text-sm font-semibold text-amber-800 dark:text-amber-300">
             {t("readiness.count", { count: readiness.count })}
           </p>
-          <ul className="mt-2 space-y-2 text-sm">
+          <ul lang="en" className="mt-2 space-y-2 text-sm">
             {readiness.general.map((item) => (
               <li key={item}>{item}</li>
             ))}

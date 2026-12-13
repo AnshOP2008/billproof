@@ -2,6 +2,7 @@
 import type { Entry } from "../translate";
 
 export const intake = {
+  "tour.start": { en: "Take the tour", hi: "टूर देखें (अंग्रेज़ी में)" },
   "skip.main": { en: "Skip to main content", hi: "मुख्य सामग्री पर जाएँ" },
   "header.theme": { en: "Theme", hi: "थीम" },
   "theme.system": { en: "System", hi: "सिस्टम" },

@@ -21,9 +21,9 @@ export const review = {
   "step.list": { en: "What the agent did", hi: "एजेंट ने क्या किया" },
 
   "card.policyFlags": { en: "Policy flags", hi: "नीति चेतावनियाँ" },
-  "card.policy": { en: "Policy: {flag}", hi: "नीति: {flag}" },
+  "card.policy": { en: "Policy:", hi: "नीति:" },
   "card.auditNotes": { en: "Audit notes", hi: "ऑडिट नोट" },
-  "card.audit": { en: "Audit: {note}", hi: "ऑडिट: {note}" },
+  "card.audit": { en: "Audit:", hi: "ऑडिट:" },
   "card.readAgain": { en: "Read again", hi: "फिर से पढ़ें" },
   "card.remove": { en: "Remove receipt", hi: "रसीद हटाएँ" },
   "card.counted": { en: "Counted: {amount} {currency}", hi: "गिना गया: {amount} {currency}" },

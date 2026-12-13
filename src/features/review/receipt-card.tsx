@@ -82,7 +82,7 @@ export function ReceiptCard({
               {policyFlags.map((flag) => (
                 <li key={flag}>
                   <span aria-hidden="true">⚑ </span>
-                  {t("card.policy", { flag })}
+                  {t("card.policy")} <span lang="en">{flag}</span>
                 </li>
               ))}
             </ul>
@@ -95,7 +95,7 @@ export function ReceiptCard({
               {auditNotes.map((note) => (
                 <li key={note}>
                   <span aria-hidden="true">◆ </span>
-                  {t("card.audit", { note })}
+                  {t("card.audit")} <span lang="en">{note}</span>
                 </li>
               ))}
             </ul>
@@ -191,7 +191,7 @@ function IssueList({ issues, recordId }: IssueListProps) {
           key={`${issue.kind}-${issue.field ?? issue.relatedId ?? ""}`}
           className="flex flex-wrap gap-2"
         >
-          <span>
+          <span lang="en">
             <span aria-hidden="true">⚠ </span>
             {issue.message}
           </span>

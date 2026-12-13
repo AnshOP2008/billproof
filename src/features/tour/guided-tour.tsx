@@ -4,6 +4,7 @@
  * Back / Next. The card is not modal, so the user can try each part while it explains it.
  */
 import { useCallback, useEffect, useId, useRef, useState, type RefObject } from "react";
+import { useT } from "@/features/i18n/language";
 import { loadSampleTrip } from "@/features/samples/load-sample";
 import { errorMessage } from "@/lib/shared/guards";
 import { nextVisibleStep, TOUR_STEPS, visiblePosition } from "@/lib/tour/steps";
@@ -84,6 +85,7 @@ interface GuidedTourProps {
 }
 
 export function GuidedTour({ reportCurrency, hasReceipts }: GuidedTourProps) {
+  const t = useT();
   const [current, setCurrent] = useState<number | null>(null);
   const [note, setNote] = useState("");
   const startRef = useRef<HTMLButtonElement>(null);
@@ -136,12 +138,13 @@ export function GuidedTour({ reportCurrency, hasReceipts }: GuidedTourProps) {
         onClick={() => setCurrent(nextVisibleStep(TOUR_STEPS, -1, 1, isVisible))}
         className="rounded-md border border-blue-700 px-3 py-1.5 text-sm font-semibold text-blue-800 hover:bg-blue-50 dark:border-blue-400 dark:text-blue-300 dark:hover:bg-blue-950"
       >
-        Take the tour
+        {t("tour.start")}
       </button>
       {step !== undefined && place !== null ? (
         <div
           ref={cardRef}
           role="dialog"
+          lang="en"
           aria-labelledby={titleId}
           tabIndex={-1}
           className="fixed inset-x-4 bottom-4 z-50 mx-auto max-w-md rounded-xl border border-neutral-300 bg-white p-4 text-neutral-950 shadow-2xl sm:right-6 sm:left-auto dark:border-neutral-600 dark:bg-neutral-900 dark:text-neutral-50"

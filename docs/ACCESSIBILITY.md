@@ -31,5 +31,8 @@ Design choices that axe cannot check:
   person who reads only one can still find it. Choosing हिन्दी sets `<html lang="hi">` before
   the first paint, so screen readers switch voice, and loads a Devanagari font. axe runs on the
   Hindi screen too ([`e2e/hindi.spec.ts`](../e2e/hindi.spec.ts)).
+  Text that stays in English on the Hindi screen (check messages, audit notes, the
+  ready-to-file list, rule descriptions, the guided tour) is marked `lang="en"`, so a screen
+  reader switches back to an English voice for it (WCAG 3.1.2, language of parts).
 
 Known gap: not yet tested with a physical screen reader.

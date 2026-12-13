@@ -85,7 +85,9 @@ export function PolicyPanel({ policy, currency, violationCount }: PolicyPanelPro
               <li key={rule.id} className="flex items-start justify-between gap-2">
                 <span>
                   <span className="font-medium">{rule.label}</span>
-                  <span className="block text-xs">{describeRule(rule, currency)}</span>
+                  <span lang="en" className="block text-xs">
+                    {describeRule(rule, currency)}
+                  </span>
                 </span>
                 <button
                   type="button"
