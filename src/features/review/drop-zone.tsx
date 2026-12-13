@@ -105,6 +105,18 @@ export function DropZone({ reportCurrency }: DropZoneProps) {
         with Ctrl+V. Each image is sent to an AI model to be read; your receipts and report are
         stored only in this browser.
       </p>
+      <p className="text-muted mt-1 text-sm">
+        No receipts to hand?{" "}
+        <a
+          href="/samples/billproof-sample-receipts.zip"
+          download
+          className="font-medium text-blue-800 underline dark:text-blue-300"
+        >
+          Download the sample receipts
+        </a>{" "}
+        (11 photos in four languages, plus a blurry, a cropped and a duplicate one) and upload them
+        yourself.
+      </p>
       <p role="status" className="mt-2 text-sm font-medium">
         {message}
       </p>

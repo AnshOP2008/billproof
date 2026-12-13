@@ -41,3 +41,15 @@ test("the page loads without breaking its own Content-Security-Policy", async ({
   await page.getByRole("button", { name: "Load sample trip" }).waitFor();
   expect(violations).toEqual([]);
 });
+
+test("the sample receipts can be downloaded and uploaded by hand", async ({ page, request }) => {
+  await page.goto("/");
+  const link = page.getByRole("link", { name: "Download the sample receipts" });
+  const href = await link.getAttribute("href");
+  expect(href).toBe("/samples/billproof-sample-receipts.zip");
+  const zip = await request.get(href ?? "");
+  expect(zip.status()).toBe(200);
+  const bytes = await zip.body();
+  // Every zip starts with the "PK" signature.
+  expect(bytes.subarray(0, 2).toString("latin1")).toBe("PK");
+});

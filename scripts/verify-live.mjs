@@ -102,6 +102,8 @@ check("Telegram reply needs a paired code", unpaired.status === 404, String(unpa
 
 const sample = await request("/samples/manifest.json");
 check("sample trip is served", sample.status === 200);
+const sampleZip = await request("/samples/billproof-sample-receipts.zip");
+check("sample receipts download", sampleZip.status === 200, String(sampleZip.status));
 
 for (const result of results) {
   const detail = result.passed ? "" : " (" + result.detail + ")";
