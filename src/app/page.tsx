@@ -1,4 +1,5 @@
 import { Workspace } from "@/features/review/workspace";
+import { ThemeSwitch } from "@/features/theme/theme-switch";
 
 const PIPELINE_STEPS = [
   "Upload photos, PDFs and screenshots",
@@ -13,7 +14,10 @@ const PIPELINE_STEPS = [
 export default function HomePage() {
   return (
     <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 py-12 sm:px-6">
-      <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">BillProof</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">BillProof</h1>
+        <ThemeSwitch />
+      </div>
       <p className="mt-1 text-xl font-medium">
         A pile of receipts in, a checked expense report out.
       </p>

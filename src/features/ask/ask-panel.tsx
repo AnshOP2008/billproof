@@ -63,11 +63,7 @@ export function AskPanel({ rows, currency, paidBy, titles, fingerprint }: AskPan
   }
 
   return (
-    <section
-      data-tour="ask"
-      aria-labelledby={`${inputId}-heading`}
-      className="rounded-xl border border-neutral-300 p-4 dark:border-neutral-700"
-    >
+    <section data-tour="ask" aria-labelledby={`${inputId}-heading`} className="surface-card p-4">
       <h2 id={`${inputId}-heading`} className="text-lg font-semibold">
         Ask about your expenses
       </h2>

@@ -32,11 +32,7 @@ export function TelegramPanel({ reportCurrency }: { readonly reportCurrency: str
 
   const botName = bot === null ? "the bot" : `@${bot}`;
   return (
-    <section
-      data-tour="telegram"
-      aria-labelledby="telegram-heading"
-      className="rounded-xl border border-neutral-300 p-4 dark:border-neutral-700"
-    >
+    <section data-tour="telegram" aria-labelledby="telegram-heading" className="surface-card p-4">
       <h2 id="telegram-heading" className="text-lg font-semibold">
         Send from your phone
       </h2>

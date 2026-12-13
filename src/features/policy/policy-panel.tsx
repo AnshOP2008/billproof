@@ -49,11 +49,7 @@ export function PolicyPanel({ policy, currency, violationCount }: PolicyPanelPro
   }
 
   return (
-    <section
-      data-tour="policy"
-      aria-labelledby={`${id}-heading`}
-      className="rounded-xl border border-neutral-300 p-4 dark:border-neutral-700"
-    >
+    <section data-tour="policy" aria-labelledby={`${id}-heading`} className="surface-card p-4">
       <h2 id={`${id}-heading`} className="text-lg font-semibold">
         Spending policy
       </h2>

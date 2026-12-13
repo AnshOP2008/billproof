@@ -6,11 +6,7 @@ import type { Readiness } from "@/lib/report/readiness";
 
 export function ReadinessPanel({ readiness }: { readonly readiness: Readiness }) {
   return (
-    <section
-      data-tour="readiness"
-      aria-labelledby="readiness-heading"
-      className="rounded-xl border border-neutral-300 p-4 dark:border-neutral-700"
-    >
+    <section data-tour="readiness" aria-labelledby="readiness-heading" className="surface-card p-4">
       <h2 id="readiness-heading" className="text-lg font-semibold">
         Ready to file?
       </h2>

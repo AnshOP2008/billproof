@@ -47,7 +47,7 @@ export function DetailsPanel({ details, currency, ready }: DetailsPanelProps) {
       data-tour="details"
       aria-busy={!ready}
       aria-labelledby={`${id}-heading`}
-      className="rounded-xl border border-neutral-300 p-4 dark:border-neutral-700"
+      className="surface-card p-4"
     >
       <h2 id={`${id}-heading`} className="text-lg font-semibold">
         Report details

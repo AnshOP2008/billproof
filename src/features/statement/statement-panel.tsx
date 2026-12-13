@@ -62,10 +62,7 @@ export function StatementPanel({ rows, reportCurrency, titles }: StatementPanelP
 
   const validCurrency = isCurrencyCode(currency);
   return (
-    <details
-      data-tour="statement"
-      className="rounded-xl border border-neutral-300 p-4 text-sm dark:border-neutral-700"
-    >
+    <details data-tour="statement" className="surface-card p-4 text-sm">
       <summary className="cursor-pointer font-semibold">Check against your card statement</summary>
       <div className="mt-3 space-y-3">
         <p>

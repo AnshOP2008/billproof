@@ -51,7 +51,9 @@ export function DropZone({ reportCurrency }: DropZoneProps) {
       data-tour="intake"
       aria-labelledby={`${inputId}-label`}
       className={`rounded-xl border-2 border-dashed p-6 text-center transition-colors ${
-        dragging ? "border-blue-600 bg-blue-50 dark:bg-blue-950" : "border-neutral-400"
+        dragging
+          ? "border-blue-600 bg-blue-50 dark:bg-blue-950"
+          : "border-neutral-400 bg-(--surface)"
       }`}
     >
       <label

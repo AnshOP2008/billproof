@@ -23,6 +23,9 @@ Design choices that axe cannot check:
 - **Images have text alternatives** naming the receipt they show.
 - **Charts are lists of labelled amounts.** Each bar's category and amount are text; the bar
   itself is decorative and hidden from assistive technology.
-- Dark mode follows the system setting and was checked separately by axe.
+- Light and dark: a Theme switch (System, Light, Dark) is saved in the browser and applied
+  before the first paint, so the screen never flashes; System follows the computer and changes
+  with it. axe runs in both themes, and an e2e test checks the switch overrides the system
+  setting and survives a reload.
 
 Known gap: not yet tested with a physical screen reader.

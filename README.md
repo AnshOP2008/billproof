@@ -52,7 +52,7 @@ download. This README is updated in the same commit as the code and describes on
   receipt and press **Undo**; under Past reports press **Start a new report** and add receipts
   again to see each category **compared with** the last report; the Bengaluru cab card shows its
   **GSTIN with the check digit verified** (the Delhi dhaba shows GST but no GSTIN, so it gets a
-  note: a GST reclaim needs one).
+  note: a GST reclaim needs one); switch **Theme** (top right) between System, Light and Dark.
 - **Your receipts stay in your browser** (IndexedDB). Each image goes to an AI model only to be
   read; there is no account and no server database of receipts. (Photos sent through the
   optional Telegram bot pass through Telegram; the server only queues their file ids until the

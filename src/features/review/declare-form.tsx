@@ -45,10 +45,7 @@ export function DeclareForm({ reportCurrency }: { readonly reportCurrency: strin
   );
 
   return (
-    <details
-      data-tour="declare"
-      className="rounded-xl border border-neutral-300 p-4 dark:border-neutral-700"
-    >
+    <details data-tour="declare" className="surface-card p-4">
       <summary className="cursor-pointer font-semibold">
         Lost a receipt? Add the expense by hand
       </summary>

@@ -18,11 +18,7 @@ export function TotalsPanel({ totals, rows, titles, budget }: TotalsPanelProps) 
     (entry): entry is [Category, string] => entry[1] !== undefined,
   );
   return (
-    <section
-      data-tour="totals"
-      aria-labelledby="totals-heading"
-      className="rounded-xl border border-neutral-300 p-4 dark:border-neutral-700"
-    >
+    <section data-tour="totals" aria-labelledby="totals-heading" className="surface-card p-4">
       <h2 id="totals-heading" className="text-lg font-semibold">
         Report total
       </h2>

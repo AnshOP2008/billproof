@@ -35,11 +35,7 @@ export function BackupPanel() {
   }
 
   return (
-    <section
-      data-tour="backup"
-      aria-labelledby={`${id}-heading`}
-      className="rounded-xl border border-neutral-300 p-4 dark:border-neutral-700"
-    >
+    <section data-tour="backup" aria-labelledby={`${id}-heading`} className="surface-card p-4">
       <h2 id={`${id}-heading`} className="text-lg font-semibold">
         Backup
       </h2>

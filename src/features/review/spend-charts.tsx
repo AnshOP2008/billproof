@@ -23,11 +23,7 @@ export function SpendCharts({ totals }: { readonly totals: ReportTotals }) {
     return null;
   }
   return (
-    <section
-      data-tour="charts"
-      aria-labelledby="charts-heading"
-      className="rounded-xl border border-neutral-300 p-4 dark:border-neutral-700"
-    >
+    <section data-tour="charts" aria-labelledby="charts-heading" className="surface-card p-4">
       <h2 id="charts-heading" className="text-lg font-semibold">
         Where the money went ({totals.currency}, counted receipts)
       </h2>

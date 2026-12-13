@@ -55,10 +55,7 @@ export function MileageForm({ reportCurrency }: { readonly reportCurrency: strin
   }
 
   return (
-    <details
-      data-tour="mileage"
-      className="rounded-xl border border-neutral-300 p-4 dark:border-neutral-700"
-    >
+    <details data-tour="mileage" className="surface-card p-4">
       <summary className="cursor-pointer font-semibold">Drove for work? Add mileage</summary>
       <form onSubmit={(event) => void onSubmit(event)} className="mt-3 grid gap-2 sm:grid-cols-2">
         {FIELDS.map(([name, label]) => (

@@ -42,10 +42,7 @@ export function HistoryPanel({ current, receiptCount, busy }: HistoryPanelProps)
   }
 
   return (
-    <details
-      data-tour="history"
-      className="rounded-xl border border-neutral-300 p-4 text-sm dark:border-neutral-700"
-    >
+    <details data-tour="history" className="surface-card p-4 text-sm">
       <summary className="cursor-pointer font-semibold">
         Past reports{archives.length > 0 ? ` (${String(archives.length)})` : ""}
       </summary>

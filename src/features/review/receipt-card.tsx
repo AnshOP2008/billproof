@@ -50,7 +50,7 @@ export function ReceiptCard({
       id={headingId}
       data-tour="receipt"
       aria-labelledby={`${headingId}-title`}
-      className="rounded-xl border border-neutral-300 p-4 dark:border-neutral-700"
+      className="surface-card p-4"
     >
       <header className="flex flex-wrap items-start justify-between gap-2">
         <h3 id={`${headingId}-title`} className="font-semibold break-all">
