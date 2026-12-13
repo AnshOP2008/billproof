@@ -8,6 +8,7 @@ import { buildCsv, type Attendees } from "@/lib/report/csv";
 import { AI_SUMMARY_HEADING, summaryFor } from "@/lib/report/ai-summary";
 import { EMPTY_DETAILS } from "@/lib/report/details";
 import { buildSummary, type Sharing } from "@/lib/report/summary";
+import type { AgentSteps } from "@/lib/report/agent-log";
 import { localIsoDate } from "@/lib/shared/dates";
 import { errorMessage } from "@/lib/shared/guards";
 import { useT } from "@/features/i18n/language";
@@ -24,6 +25,8 @@ interface ExportButtonsProps {
   readonly fingerprint: string;
   /** Who attended each meal or event, by receipt id. */
   readonly attendees: Attendees;
+  /** The agent's stored steps for each receipt, for the PDF's appendix. */
+  readonly agentSteps: AgentSteps;
 }
 
 const BUTTON_CLASS =
@@ -36,9 +39,12 @@ export function ExportButtons({
   checks,
   fingerprint,
   attendees,
+  agentSteps,
 }: ExportButtonsProps) {
   const t = useT();
   const [status, setStatus] = useState("");
+  // The appendix is built from steps already stored in the browser: no request either way.
+  const [withAgentLog, setWithAgentLog] = useState(true);
   const aiSummary = summaryFor(useLiveQuery(readAiSummary) ?? null, fingerprint);
   const today = localIsoDate(new Date());
 
@@ -84,6 +90,7 @@ export function ExportButtons({
         details: checks.details ?? EMPTY_DETAILS,
         aiSummary,
         attendees,
+        agentSteps: withAgentLog ? agentSteps : new Map(),
       });
       downloadBlob(await renderReportPdf(summary), `expense-report-${today}.pdf`);
       setStatus(summary.balanced ? t("export.pdfSaved") : t("export.pdfUnbalanced"));
@@ -116,6 +123,16 @@ export function ExportButtons({
           {t("export.pdf")}
         </button>
       </div>
+      <label className="flex items-center gap-2 text-sm">
+        <input
+          type="checkbox"
+          checked={withAgentLog}
+          onChange={(event) => {
+            setWithAgentLog(event.target.checked);
+          }}
+        />
+        {t("export.agentLog")}
+      </label>
       {empty ? null : (
         <AccountingExport rows={report.rows} currency={report.totals.currency} titles={titles} />
       )}

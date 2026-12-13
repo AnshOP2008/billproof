@@ -120,5 +120,12 @@ export function pdfTables(summary: ReportSummary): PdfTable[] {
       body: summary.transfers.map((entry) => [entry.from, entry.to, entry.amount]),
     });
   }
+  if (summary.agentLog.length > 0) {
+    tables.push({
+      title: "How the agent handled each receipt",
+      head: ["Receipt", "Step", "Result", "What it found"],
+      body: summary.agentLog.map((line) => [line.title, line.step, line.result, line.detail]),
+    });
+  }
   return tables;
 }

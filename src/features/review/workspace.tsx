@@ -141,6 +141,7 @@ export function Workspace() {
                   sharing={sharing}
                   checks={checks}
                   fingerprint={fingerprint}
+                  agentSteps={new Map(records.map((record) => [record.id, record.steps]))}
                   attendees={attendees}
                 />
               </div>

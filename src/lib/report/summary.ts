@@ -4,6 +4,7 @@
  * export agrees. The reconciliation re-adds the counted rows independently of the totals.
  */
 import Decimal from "decimal.js";
+import { agentLogLines, type AgentLogLine, type AgentSteps } from "./agent-log";
 import type { Report } from "../pipeline/build-report";
 import { convertAmount, sumAmounts, toMoneyString } from "../money/money";
 import { CATEGORIES, CATEGORY_LABELS } from "../receipt/types";
@@ -70,6 +71,8 @@ export interface ReportSummary {
   readonly reconciliation: readonly string[];
   /** Declaration and signature lines that close the PDF. */
   readonly signOff: SignOff;
+  /** Every step the agent ran on each receipt, for the PDF's appendix. */
+  readonly agentLog: readonly AgentLogLine[];
   readonly balanced: boolean;
 }
 
@@ -97,6 +100,8 @@ export interface SummaryInput {
   readonly aiSummary?: string | null;
   /** Who attended each meal or event, by receipt id. */
   readonly attendees?: Attendees;
+  /** The agent's stored steps for each receipt, by receipt id. */
+  readonly agentSteps?: AgentSteps;
 }
 
 export function buildSummary({
@@ -109,6 +114,7 @@ export function buildSummary({
   details,
   aiSummary = null,
   attendees = new Map(),
+  agentSteps = new Map(),
 }: SummaryInput): ReportSummary {
   const { rows, totals } = report;
   const currency = totals.currency;
@@ -155,6 +161,7 @@ export function buildSummary({
     billable: billableByClient(rows, currency).map((total) => billableLine(total, currency)),
     transfers: transfersFor(report, sharing),
     signOff: signOff(details),
+    agentLog: agentLogLines(rows, agentSteps, titles),
     reconciliation: [
       `${rows.length} receipts in the report; ${counted.length} counted; ${totals.excludedRows.length} left out and listed with the reason.`,
       `Re-adding the ${counted.length} counted amounts gives ${resum} ${currency}: ${verdict}`,

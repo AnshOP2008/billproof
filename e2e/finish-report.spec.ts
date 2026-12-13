@@ -172,3 +172,34 @@ test("a receipt billed to a client is added up per client, in the CSV and the PD
   expect(csv).toContain(",Acme GmbH");
   expect(await downloadPdf(page)).toContain("Bill to Acme GmbH: 59.10 EUR");
 });
+
+test("the PDF carries the agent's step log unless the box is unticked, with no extra requests", async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  await mockReading(page, GASTHAUS);
+  await page.goto("/");
+  await page.getByLabel("Report currency").selectOption("EUR");
+  await page
+    .locator("input[type=file][multiple]")
+    .setInputFiles("public/samples/03-gasthaus-berlin-eur.jpg");
+  await expect(page.getByRole("region", { name: /Report total/ })).toContainText("59.10 EUR", {
+    timeout: 60_000,
+  });
+
+  const apiCalls: string[] = [];
+  page.on("request", (request) => {
+    if (request.url().includes("/api/")) {
+      apiCalls.push(request.url());
+    }
+  });
+  const withLog = await downloadPdf(page);
+  expect(withLog).toContain("How the agent handled each receipt");
+  expect(withLog).toContain("Read by Gemini 3.1 Flash-Lite");
+
+  await page.getByLabel(/Add the agent's step log to the PDF/).uncheck();
+  const withoutLog = await downloadPdf(page);
+  expect(withoutLog).not.toContain("How the agent handled each receipt");
+  expect(withoutLog).toContain("Reconciliation");
+  expect(apiCalls).toEqual([]);
+});

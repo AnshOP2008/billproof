@@ -43,6 +43,10 @@ export const report = {
   "export.csv": { en: "Download CSV", hi: "CSV डाउनलोड करें" },
   "export.excel": { en: "Download Excel", hi: "Excel डाउनलोड करें" },
   "export.pdf": { en: "Download PDF", hi: "PDF डाउनलोड करें" },
+  "export.agentLog": {
+    en: "Add the agent's step log to the PDF (which model read each receipt, what the checks found)",
+    hi: "PDF में एजेंट का कदम-दर-कदम ब्योरा जोड़ें (किस मॉडल ने रसीद पढ़ी, जाँच में क्या मिला)",
+  },
   "export.csvSaved": { en: "CSV saved.", hi: "CSV सहेजी गई।" },
   "export.excelBuilding": { en: "Building the Excel file…", hi: "Excel फ़ाइल बन रही है…" },
   "export.excelSaved": {
