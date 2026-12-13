@@ -16,7 +16,7 @@ async function receiptForm(extra: Record<string, string> = {}): Promise<FormData
   return form;
 }
 
-const reader = (name: ProviderName, answer: () => Promise<unknown>): ReceiptReader => ({
+const reader = (name: ProviderName, answer: ReceiptReader["read"]): ReceiptReader => ({
   name,
   read: answer,
 });
@@ -54,6 +54,27 @@ describe("POST /api/extract", () => {
     expect(second.body.ok && second.body.cached).toBe(true);
     expect(second.body.ok && second.body.extraction.total.text).toBe("23,80");
     expect(read).toHaveBeenCalledTimes(1);
+  });
+
+  it("sends the person's note with the image and caches that read apart", async () => {
+    const read = vi.fn<ReceiptReader["read"]>(() => Promise.resolve(germanReceipt()));
+    const deps = dependencies({ readers: [reader("gemini", read)] });
+    await handleExtract(await receiptForm(), "ip-1", deps);
+    const noted = await handleExtract(
+      await receiptForm({ pass: "second", hint: "  the total is in yen " }),
+      "ip-1",
+      deps,
+    );
+    expect(noted.body.ok && noted.body.cached).toBe(false);
+    expect(read).toHaveBeenCalledTimes(2);
+    expect(read.mock.calls[0]?.[3]).toBe("Read this receipt.");
+    expect(String(read.mock.calls[1]?.[3])).toContain('note: "the total is in yen"');
+    const again = await handleExtract(
+      await receiptForm({ pass: "second", hint: "the total is in yen" }),
+      "ip-1",
+      deps,
+    );
+    expect(again.body.ok && again.body.cached).toBe(true);
   });
 
   it("answers 429 when the caller is over the rate limit", async () => {

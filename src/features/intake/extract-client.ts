@@ -6,6 +6,8 @@ export interface ExtractCall {
   readonly sha256: string;
   readonly pass: "first" | "second";
   readonly avoidProvider?: ProviderName;
+  /** The person's note for this read, sent only when they wrote one. */
+  readonly hint?: string;
 }
 
 const CLIENT_TIMEOUT_MS = 70_000;
@@ -15,6 +17,9 @@ export async function requestExtraction(call: ExtractCall): Promise<ExtractRespo
   form.append("image", call.image);
   form.append("sha256", call.sha256);
   form.append("pass", call.pass);
+  if (call.hint !== undefined && call.hint.trim() !== "") {
+    form.append("hint", call.hint);
+  }
   if (call.avoidProvider !== undefined) {
     form.append("avoidProvider", call.avoidProvider);
   }

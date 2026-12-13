@@ -4,6 +4,7 @@
  * bytes rather than base64, which keeps it under the hosting platform's 4.5 MB body limit.
  */
 import { z } from "zod";
+import { cleanHint, MAX_HINT_LENGTH } from "./hint";
 import { failure, success, type Result } from "../shared/result";
 import { extractionSchema } from "./schema";
 
@@ -24,6 +25,10 @@ const fieldsSchema = z.object({
   sha256: z.string().regex(/^[0-9a-f]{64}$/, "sha256 must be 64 lowercase hex characters"),
   pass: z.enum(["first", "second"]).default("first"),
   avoidProvider: z.enum(PROVIDER_NAMES).optional(),
+  hint: z
+    .string()
+    .max(MAX_HINT_LENGTH * 2)
+    .optional(),
 });
 
 export interface ExtractRequest {
@@ -32,6 +37,8 @@ export interface ExtractRequest {
   readonly sha256: string;
   readonly pass: "first" | "second";
   readonly avoidProvider: ProviderName | undefined;
+  /** The person's note for this read, cleaned; null when there is none. */
+  readonly hint: string | null;
 }
 
 export function parseExtractRequest(form: FormData): Result<ExtractRequest> {
@@ -50,12 +57,13 @@ export function parseExtractRequest(form: FormData): Result<ExtractRequest> {
     sha256: form.get("sha256"),
     pass: form.get("pass") ?? undefined,
     avoidProvider: form.get("avoidProvider") ?? undefined,
+    hint: form.get("hint") ?? undefined,
   });
   if (!fields.success) {
     return failure(fields.error.issues.map((issue) => issue.message).join("; "));
   }
-  const { sha256, pass, avoidProvider } = fields.data;
-  return success({ image, mediaType, sha256, pass, avoidProvider });
+  const { sha256, pass, avoidProvider, hint } = fields.data;
+  return success({ image, mediaType, sha256, pass, avoidProvider, hint: cleanHint(hint) });
 }
 
 export const failureSchema = z.object({ provider: z.string(), reason: z.string() });

@@ -12,11 +12,18 @@ import {
   type ProviderName,
 } from "./api";
 import { runWithFallback, type ProviderAttempt } from "./fallback";
+import { readingRequest } from "./hint";
 import { extractionSchema, type Extraction } from "./schema";
 
 export interface ReceiptReader {
   readonly name: ProviderName;
-  readonly read: (image: Uint8Array, mediaType: string, signal: AbortSignal) => Promise<unknown>;
+  /** `request` is the text sent with the image: the plain ask, plus the person's note if any. */
+  readonly read: (
+    image: Uint8Array,
+    mediaType: string,
+    signal: AbortSignal,
+    request: string,
+  ) => Promise<unknown>;
 }
 
 export interface ExtractCache {
@@ -54,12 +61,15 @@ export async function handleExtract(
   if (!request.ok) {
     return refuse(400, request.error);
   }
-  const { image, mediaType, sha256, pass, avoidProvider } = request.value;
+  const { image, mediaType, sha256, pass, avoidProvider, hint } = request.value;
   const bytes = await image.arrayBuffer();
   if ((await sha256Hex(bytes)) !== sha256) {
     return refuse(400, "The sha256 field does not match the image bytes");
   }
-  const cacheKey = `extract:v4:${pass}:${avoidProvider ?? "any"}:${sha256}`;
+  // A read with a note is cached apart from one without, keyed by the note's own hash.
+  const noteKey =
+    hint === null ? "" : `:note:${await sha256Hex(new TextEncoder().encode(hint).buffer)}`;
+  const cacheKey = `extract:v4:${pass}:${avoidProvider ?? "any"}:${sha256}${noteKey}`;
   const cached = await readCache(dependencies.cache, cacheKey);
   if (cached !== null) {
     return cached;
@@ -68,7 +78,9 @@ export async function handleExtract(
   const attempts = readers.map((reader): ProviderAttempt<Extraction, ProviderName> => ({
     name: reader.name,
     run: async (signal) =>
-      extractionSchema.parse(await reader.read(new Uint8Array(bytes), mediaType, signal)),
+      extractionSchema.parse(
+        await reader.read(new Uint8Array(bytes), mediaType, signal, readingRequest(hint)),
+      ),
   }));
   const result = await runWithFallback(attempts, dependencies.timeoutMs);
   if (!result.ok) {

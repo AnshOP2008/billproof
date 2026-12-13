@@ -20,6 +20,7 @@ import { AttendeesEditor } from "./attendees-editor";
 import { BillableEditor } from "./billable-editor";
 import { ATTENDEE_CATEGORIES } from "@/lib/receipt/attendees";
 import { StepList } from "./step-list";
+import { SecondOpinion } from "./second-opinion";
 import { TaxIds } from "./tax-ids";
 
 interface ReceiptCardProps {
@@ -126,6 +127,9 @@ export function ReceiptCard({
           ) : null}
           <SplitEditor record={record} />
           <BillableEditor record={record} />
+          {record.read === null || record.declared === true ? null : (
+            <SecondOpinion record={record} />
+          )}
           <div data-tour="receipt-actions" className="flex flex-wrap gap-3 text-sm">
             {canRetry ? (
               <button

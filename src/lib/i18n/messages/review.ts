@@ -34,6 +34,35 @@ export const review = {
     en: "Not claimable: {amount} INR",
     hi: "दावा नहीं हो सकता: {amount} INR",
   },
+  "opinion.summary": { en: "Check with a second model", hi: "दूसरे मॉडल से जाँचें" },
+  "opinion.noteLabel": {
+    en: "Anything the AI should know? (optional)",
+    hi: "AI को कुछ बताना है? (वैकल्पिक)",
+  },
+  "opinion.notePlaceholder": {
+    en: "e.g. the total is the bottom line, in yen",
+    hi: "जैसे: कुल राशि सबसे नीचे की पंक्ति है, येन में",
+  },
+  "opinion.help": {
+    en: "A different model reads the photo again. Your note only tells it where to look; it still reports only what is printed, and nothing changes unless you pick a value.",
+    hi: "एक दूसरा मॉडल तस्वीर फिर से पढ़ता है। आपका नोट सिर्फ़ बताता है कि कहाँ देखें; वह वही बताता है जो छपा है, और जब तक आप कोई मान न चुनें, कुछ नहीं बदलता।",
+  },
+  "opinion.ask": { en: "Ask a second model", hi: "दूसरे मॉडल से पूछें" },
+  "opinion.asking": { en: "A second model is reading the photo…", hi: "दूसरा मॉडल तस्वीर पढ़ रहा है…" },
+  "opinion.noImage": {
+    en: "The photo is no longer stored, so it cannot be read again.",
+    hi: "तस्वीर अब सहेजी नहीं है, इसलिए फिर से पढ़ी नहीं जा सकती।",
+  },
+  "opinion.result": {
+    en: "The two models agree on {agree} of {compared} fields.",
+    hi: "दोनों मॉडल {compared} में से {agree} फ़ील्ड पर सहमत हैं।",
+  },
+  "opinion.caption": { en: "Both readings, field by field", hi: "दोनों रीडिंग, हर फ़ील्ड" },
+  "opinion.field": { en: "Field", hi: "फ़ील्ड" },
+  "opinion.now": { en: "In use now", hi: "अभी लागू" },
+  "opinion.action": { en: "Choose", hi: "चुनें" },
+  "opinion.agree": { en: "✓ Both agree", hi: "✓ दोनों सहमत" },
+  "opinion.use": { en: "Use {value}", hi: "{value} लागू करें" },
   "activity.heading": { en: "Agent activity", hi: "एजेंट की गतिविधि" },
   "activity.help": {
     en: "What the agent is doing right now, and every step it has finished, newest first.",

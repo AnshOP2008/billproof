@@ -84,7 +84,8 @@ function printedDateEvidence(read: ReadField, currency: string | null) {
   return check === "contradicts" || check === "ambiguous" ? { printedDate: check } : {};
 }
 
-function sameValue(field: ReviewedField, first: ReadField, second: ReadField): boolean {
+/** Whether two readings of a field agree: amounts as decimals, merchants by similarity. */
+export function sameValue(field: ReviewedField, first: ReadField, second: ReadField): boolean {
   if (first.value === null || second.value === null) {
     return false;
   }

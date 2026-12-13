@@ -57,6 +57,7 @@ async function readWith(
   image: Uint8Array,
   mediaType: string,
   signal: AbortSignal,
+  request: string,
 ): Promise<unknown> {
   const { output } = await generateText({
     model,
@@ -69,7 +70,7 @@ async function readWith(
       {
         role: "user",
         content: [
-          { type: "text", text: "Read this receipt." },
+          { type: "text", text: request },
           { type: "file", mediaType, data: image },
         ],
       },
@@ -81,6 +82,6 @@ async function readWith(
 export const receiptReaders: readonly ReceiptReader[] = configuredModels().map(
   ({ name, model }) => ({
     name,
-    read: (image, mediaType, signal) => readWith(model, image, mediaType, signal),
+    read: (image, mediaType, signal, request) => readWith(model, image, mediaType, signal, request),
   }),
 );
