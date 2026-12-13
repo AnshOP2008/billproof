@@ -229,6 +229,8 @@ plain words and turned into checked rules, and a Telegram bot for sending receip
   rate per day; the days (both ends counted) and the total are worked out in code and filed under
   Meals. A meal receipt dated on one of those days is flagged, since the allowance already pays
   for it.
+- **Ready to sign:** the PDF ends with a short declaration and lines for the claimant and the
+  approver to sign and date, as paper expense reports do.
 - **Got a cash advance?** Type it in Report details; the totals panel and the PDF say "The
   company owes you X" or "You return Y to the company", worked out in exact decimals.
 - **A summary for the approver:** ask "Summarise this report for my manager"; if every number in

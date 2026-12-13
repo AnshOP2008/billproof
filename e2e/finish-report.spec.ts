@@ -107,6 +107,9 @@ test("details, budget and checklist finish the report, and the PDF carries them 
   expect(pdf).toContain("Prepared by: Asha Rao");
   expect(pdf).toContain("59% of the 100.00 EUR budget used");
   expect(pdf).toContain("You return 20.90 EUR to the company.");
+  expect(pdf).toContain("Sign-off");
+  expect(pdf).toContain("Submitted by: Asha Rao");
+  expect(pdf).toContain("Approved by: ");
   expect(pdf).toContain("Tax shown on counted receipts");
   expect(pdf).toContain("Receipt images");
   expect(imageCount(pdf)).toBeGreaterThanOrEqual(1);

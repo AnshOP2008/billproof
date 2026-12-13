@@ -18,6 +18,7 @@ import {
   detailLines,
   type ReportDetails,
 } from "./details";
+import { signOff, type SignOff } from "./sign-off";
 import { isCountable, type ReportRow } from "./totals";
 
 export interface SummaryRow {
@@ -64,6 +65,8 @@ export interface ReportSummary {
     readonly amount: string;
   }[];
   readonly reconciliation: readonly string[];
+  /** Declaration and signature lines that close the PDF. */
+  readonly signOff: SignOff;
   readonly balanced: boolean;
 }
 
@@ -147,6 +150,7 @@ export function buildSummary({
     budgetLine: budgetLineFor(totals.grandTotal, details.budget, currency),
     advanceLine: advanceLineFor(totals.grandTotal, details.advance, currency),
     transfers: transfersFor(report, sharing),
+    signOff: signOff(details),
     reconciliation: [
       `${rows.length} receipts in the report; ${counted.length} counted; ${totals.excludedRows.length} left out and listed with the reason.`,
       `Re-adding the ${counted.length} counted amounts gives ${resum} ${currency}: ${verdict}`,

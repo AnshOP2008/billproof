@@ -1,6 +1,6 @@
 /**
  * Draws the report PDF from the shared summary: the details, every table, the reconciliation
- * line and, at the end, an image of every receipt. jsPDF is loaded only when someone exports,
+ * line, the sign-off block and, at the end, an image of every receipt. jsPDF is loaded only when someone exports,
  * so it costs nothing on first load.
  */
 import type { jsPDF as JsPdf } from "jspdf";
@@ -117,8 +117,28 @@ export async function renderReportPdf(summary: ReportSummary): Promise<Blob> {
     y += GAP * 0.8;
     writeLine(doc, line, MARGIN, y, 9);
   }
+  writeSignOff(doc, summary, y);
   await appendReceiptImages(doc, summary);
   return doc.output("blob");
+}
+
+/** The declaration and two lines to sign and date, moved to a new page if they do not fit. */
+function writeSignOff(doc: JsPdf, summary: ReportSummary, top: number): void {
+  const needed = GAP * (3 + summary.signOff.parties.length * 3);
+  let y = top + GAP * 1.5;
+  if (y + needed > doc.internal.pageSize.getHeight() - MARGIN) {
+    doc.addPage();
+    y = MARGIN;
+  }
+  writeLine(doc, "Sign-off", MARGIN, y, 12);
+  y += GAP;
+  writeLine(doc, summary.signOff.declaration, MARGIN, y, 9);
+  for (const party of summary.signOff.parties) {
+    y += GAP * 1.8;
+    writeLine(doc, party.who, MARGIN, y, 10);
+    y += GAP * 1.4;
+    writeLine(doc, party.sign, MARGIN, y, 10);
+  }
 }
 
 /** Two receipt images per page, each under its title and amount, in report order. */
