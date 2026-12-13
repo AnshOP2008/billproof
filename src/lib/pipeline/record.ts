@@ -3,6 +3,7 @@
  * a person's correction or confirmation always wins over what the model read.
  */
 import type { ProviderName } from "../extract/api";
+import type { OcrWord } from "@/lib/receipt/locate";
 import type { ReadReceipt } from "../extract/normalise";
 import { validAmount, validCategory, validCurrency, validDate } from "../extract/normalise";
 import type { QualityReport } from "../image/quality";
@@ -33,6 +34,8 @@ export interface ReceiptRecord {
   readonly read: ReadReceipt | null;
   readonly provider: ProviderName | null;
   readonly verification: Verification | null;
+  /** Word boxes from the OCR read, used only to show where each value is printed. */
+  readonly ocrWords?: readonly OcrWord[];
   readonly corrections: Readonly<Partial<Record<ReviewedField, string>>>;
   readonly confirmed: readonly ReviewedField[];
   readonly steps: readonly StepLog[];

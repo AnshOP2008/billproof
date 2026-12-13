@@ -6,7 +6,10 @@
 import { receiptTitle } from "@/lib/pipeline/continuation";
 import type { Issue } from "@/lib/pipeline/issues";
 import { effectiveField, type ReceiptRecord } from "@/lib/pipeline/record";
-import { REVIEWED_FIELDS } from "@/lib/receipt/types";
+import { useState } from "react";
+import { FIELD_LABELS } from "@/lib/pipeline/issues";
+import { locateField } from "@/lib/receipt/locate";
+import { REVIEWED_FIELDS, type ReviewedField } from "@/lib/receipt/types";
 import type { ReportRow } from "@/lib/report/totals";
 import { keepDespiteDuplicate, removeReceipt, retryReceipt } from "./actions";
 import { FieldRow } from "./field-row";
@@ -38,6 +41,9 @@ export function ReceiptCard({
 }: ReceiptCardProps) {
   const title = receiptTitle(record);
   const headingId = `receipt-${record.id}`;
+  const [shown, setShown] = useState<ReviewedField | null>(null);
+  const shownValue = shown === null ? null : effectiveField(record, shown).value;
+  const boxes = shown === null ? [] : locateField(shown, shownValue, record.ocrWords ?? []);
   return (
     <article
       id={headingId}
@@ -53,7 +59,13 @@ export function ReceiptCard({
       </header>
       <div className="mt-3 grid gap-4 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
         <div className="space-y-3">
-          <ReceiptImage id={record.id} label={title} />
+          <ReceiptImage id={record.id} label={title} boxes={boxes} />
+          <WhereNote
+            field={shown}
+            value={shownValue}
+            found={boxes.length}
+            hasOcr={record.ocrWords !== undefined}
+          />
           <div data-tour="agent">
             <StepList steps={record.steps} />
           </div>
@@ -91,6 +103,9 @@ export function ReceiptCard({
                 receiptId={record.id}
                 field={field}
                 effective={effectiveField(record, field)}
+                onShow={() => {
+                  setShown(field);
+                }}
               />
             ))}
           </div>
@@ -188,5 +203,27 @@ function IssueList({ issues, recordId }: IssueListProps) {
         </li>
       ))}
     </ul>
+  );
+}
+
+interface WhereNoteProps {
+  readonly field: ReviewedField | null;
+  readonly value: string | null;
+  readonly found: number;
+  readonly hasOcr: boolean;
+}
+
+/** Says what the outline on the photo shows, or that the OCR check could not find the value. */
+function WhereNote({ field, value, found, hasOcr }: WhereNoteProps) {
+  if (field === null || field === "category" || value === null || !hasOcr) {
+    return null;
+  }
+  const name = FIELD_LABELS[field].toLowerCase();
+  return (
+    <p role="status" className="text-muted text-xs">
+      {found > 0
+        ? `Outlined on the photo: where the ${name} is printed, found by the separate OCR check.`
+        : `The OCR check did not find this ${name} on the photo. Compare it by eye.`}
+    </p>
   );
 }

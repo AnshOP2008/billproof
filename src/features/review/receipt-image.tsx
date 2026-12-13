@@ -4,12 +4,21 @@
  * blob URL is set on the element directly and revoked when the image changes or unmounts.
  */
 import { useLiveQuery } from "dexie-react-hooks";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import type { OcrWord } from "@/lib/receipt/locate";
 import { db } from "@/features/intake/db";
 
-export function ReceiptImage({ id, label }: { readonly id: string; readonly label: string }) {
+interface ReceiptImageProps {
+  readonly id: string;
+  readonly label: string;
+  /** Boxes to outline, in the image's own pixels: where the chosen field is printed. */
+  readonly boxes?: readonly OcrWord[];
+}
+
+export function ReceiptImage({ id, label, boxes = [] }: ReceiptImageProps) {
   const image = useLiveQuery(() => db.images.get(id), [id]);
   const imageRef = useRef<HTMLImageElement>(null);
+  const [size, setSize] = useState<{ width: number; height: number } | null>(null);
 
   useEffect(() => {
     if (image === undefined || imageRef.current === null) {
@@ -30,14 +39,34 @@ export function ReceiptImage({ id, label }: { readonly id: string; readonly labe
     );
   }
   return (
-    <>
+    <div className="relative mx-auto w-fit">
       {/* A local blob URL: next/image cannot optimise it, and it never leaves the browser. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         ref={imageRef}
         alt={`Receipt: ${label}`}
-        className="max-h-[32rem] w-full rounded-lg border bg-white object-contain"
+        onLoad={(event) => {
+          const { naturalWidth, naturalHeight } = event.currentTarget;
+          setSize({ width: naturalWidth, height: naturalHeight });
+        }}
+        className="block max-h-[32rem] w-auto max-w-full rounded-lg border bg-white"
       />
-    </>
+      {size === null
+        ? null
+        : boxes.map((box) => (
+            <span
+              key={`${box.x0}-${box.y0}`}
+              data-testid="field-highlight"
+              aria-hidden="true"
+              className="pointer-events-none absolute rounded-sm bg-yellow-300/30 ring-2 ring-amber-500"
+              style={{
+                left: `${(box.x0 / size.width) * 100}%`,
+                top: `${(box.y0 / size.height) * 100}%`,
+                width: `${((box.x1 - box.x0) / size.width) * 100}%`,
+                height: `${((box.y1 - box.y0) / size.height) * 100}%`,
+              }}
+            />
+          ))}
+    </div>
   );
 }

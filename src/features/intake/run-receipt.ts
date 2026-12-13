@@ -29,6 +29,7 @@ async function save(record: ReceiptRecord, step: StepLog): Promise<ReceiptRecord
         read: record.read,
         provider: record.provider,
         verification: record.verification,
+        ...(record.ocrWords === undefined ? {} : { ocrWords: record.ocrWords }),
       },
       step,
     );
@@ -91,7 +92,8 @@ async function verifyStep(record: ReceiptRecord, read: ReadReceipt, image: Blob)
     status: "running",
     detail: "Cross-checking with OCR and arithmetic…",
   });
-  const ocrText = await readTextWithOcr(image).catch(() => null);
+  const ocr = await readTextWithOcr(image).catch(() => null);
+  const ocrText = ocr?.text ?? null;
   let verification = verifyReading({ read, ocrText, secondRead: null });
   let secondNote = "";
   if (needsSecondRead(verification)) {
@@ -109,7 +111,8 @@ async function verifyStep(record: ReceiptRecord, read: ReadReceipt, image: Blob)
   }
   const detail = `${summarise(verification, ocrText !== null)}${secondNote}`;
   const status = verification.totals.status === "mismatch" ? "warning" : "done";
-  return save({ ...running, verification }, { id: "verify", status, detail });
+  const located = ocr === null ? {} : { ocrWords: ocr.words };
+  return save({ ...running, verification, ...located }, { id: "verify", status, detail });
 }
 
 function summarise(verification: Verification, ocrRan: boolean): string {

@@ -72,3 +72,34 @@ test("judge tests 3, 4 and 6: duplicate held out, correction flows into totals a
   expect(csv).toContain("60.00");
   expect(csv).toContain("119.10");
 });
+
+test("pointing at a field outlines it on the photo; a correction and a removal can be undone", async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  await mockReading(page);
+  await page.goto("/");
+  await page.getByLabel("Report currency").selectOption("EUR");
+  await addReceipt(page, "03-gasthaus-berlin-eur.jpg");
+  await expect(reportTotal(page)).toContainText("59.10 EUR", { timeout: 60_000 });
+
+  const card = page.locator("article", { hasText: "03-gasthaus-berlin-eur.jpg" });
+  await card.getByLabel("Total", { exact: true }).hover();
+  await expect(card.getByTestId("field-highlight")).toHaveCount(1);
+  await expect(card.getByText(/Outlined on the photo: where the total is printed/)).toBeVisible();
+
+  await card.getByLabel("Total", { exact: true }).fill("70,00");
+  await card.getByLabel("Total", { exact: true }).press("Enter");
+  await expect(reportTotal(page)).toContainText("70.00 EUR");
+  await expect(page.getByText(/Total corrected on 03-gasthaus/)).toBeVisible();
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(reportTotal(page)).toContainText("59.10 EUR");
+  await expect(card.getByLabel("Total", { exact: true })).toHaveValue(/^59[.,]10?$/);
+
+  await card.getByRole("button", { name: "Remove receipt" }).click();
+  await expect(card).toHaveCount(0);
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(card).toBeVisible();
+  await expect(reportTotal(page)).toContainText("59.10 EUR");
+  await expect(page.getByRole("button", { name: "Undo" })).toHaveCount(0);
+});

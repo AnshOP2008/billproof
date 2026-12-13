@@ -14,9 +14,11 @@ interface FieldRowProps {
   readonly receiptId: string;
   readonly field: ReviewedField;
   readonly effective: EffectiveField;
+  /** Called when the person points at or tabs into the field, to outline it on the photo. */
+  readonly onShow?: () => void;
 }
 
-export function FieldRow({ receiptId, field, effective }: FieldRowProps) {
+export function FieldRow({ receiptId, field, effective, onShow }: FieldRowProps) {
   const id = useId();
   const [error, setError] = useState("");
   const style = LEVEL_STYLE[effective.level];
@@ -53,6 +55,7 @@ export function FieldRow({ receiptId, field, effective }: FieldRowProps) {
           value={effective.value}
           describedBy={error === "" ? whyId : `${whyId} ${errorId}`}
           invalid={error !== ""}
+          onShow={onShow}
         />
         <button
           type="submit"
@@ -88,17 +91,20 @@ interface FieldInputProps {
   readonly value: string | null;
   readonly describedBy: string;
   readonly invalid: boolean;
+  readonly onShow: (() => void) | undefined;
 }
 
 const INPUT_CLASS =
   "min-w-0 flex-1 rounded-md border border-neutral-500 bg-white px-2 py-1.5 text-neutral-950 dark:bg-neutral-900 dark:text-neutral-50";
 
-function FieldInput({ id, field, value, describedBy, invalid }: FieldInputProps) {
+function FieldInput({ id, field, value, describedBy, invalid, onShow }: FieldInputProps) {
   const shared = {
     id,
     name: "value",
     "aria-describedby": describedBy,
     "aria-invalid": invalid,
+    onFocus: onShow,
+    onMouseEnter: onShow,
     className: INPUT_CLASS,
   };
   if (field === "category") {

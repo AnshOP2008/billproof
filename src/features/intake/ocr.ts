@@ -4,6 +4,7 @@
  * site. English, German and Japanese cover the sample trip.
  */
 import type { Worker } from "tesseract.js";
+import { toOcrWords, type OcrWord } from "@/lib/receipt/locate";
 
 const OCR_LANGUAGES = ["eng", "deu", "jpn"];
 let workerPromise: Promise<Worker> | null = null;
@@ -19,12 +20,20 @@ async function startWorker(): Promise<Worker> {
   });
 }
 
-export async function readTextWithOcr(image: Blob): Promise<string> {
+export interface OcrRead {
+  readonly text: string;
+  readonly words: readonly OcrWord[];
+}
+
+export async function readTextWithOcr(image: Blob): Promise<OcrRead> {
   workerPromise ??= startWorker();
   const worker = await workerPromise.catch((error: unknown) => {
     workerPromise = null;
     throw error;
   });
-  const result = await worker.recognize(image);
-  return result.data.text;
+  const result = await worker.recognize(image, {}, { text: true, blocks: true });
+  const lines = (result.data.blocks ?? []).flatMap((block) =>
+    block.paragraphs.flatMap((paragraph) => paragraph.lines),
+  );
+  return { text: result.data.text, words: toOcrWords(lines.flatMap((line) => line.words)) };
 }
