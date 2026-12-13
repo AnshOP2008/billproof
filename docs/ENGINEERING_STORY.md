@@ -123,6 +123,8 @@ it comes back. Full detail: [`ENGINEERING_LOG.md`](ENGINEERING_LOG.md).
 | 21  | "This report is empty now." stayed after receipts arrived             | The same live pass                                   | The note shows only while the report is empty                                        |
 | 22  | A per-night hotel limit was checked per receipt                       | Typing a policy on the live site                     | Nights are read from the bill's own lines; limits per night and per day              |
 | 23  | "Travel in March" answered 0.00 on a trip of taxis and a hotel        | Asking the brief's own question live                 | The sum tool returns the other categories' totals and receipts                       |
+| 24  | The OCR word boxes for "see where it read this" were never stored     | The outline did not appear while building it         | The agent's save step carries the word boxes with its other fields                   |
+| 25  | A receipt duplicating two others was listed twice on the checklist    | A duplicate-key warning in the console               | Each problem is listed once per receipt                                              |
 
 The pattern: most bugs came from **real inputs** (real photos, a stress set of harder receipts,
 the live site), not from reading code. That is why the project has an eval with real models
@@ -132,11 +134,11 @@ the live site), not from reading code. That is why the project has an eval with 
 
 | Layer             | What                                                                                                                                                               | Where                                                       |
 | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------- |
-| Unit and property | 321 tests in 56 files; money, parsing, duplicates, settle-up, reports; fast-check properties such as "the shown rate turns the total back into the charged amount" | [`src/lib`](../src/lib), [`TEST_REPORT.md`](TEST_REPORT.md) |
-| Coverage          | Statements 99.3 %, branches 94.2 %, functions 99.8 % of `src/lib`; the build fails below 90 %                                                                      | [`vitest.config.mts`](../vitest.config.mts)                 |
-| End to end        | 28 tests run as 45, on the production build at phone and desktop widths, AI mocked, axe accessibility checks                                                       | [`e2e/`](../e2e)                                            |
+| Unit and property | 340 tests in 58 files; money, parsing, duplicates, settle-up, reports; fast-check properties such as "the shown rate turns the total back into the charged amount" | [`src/lib`](../src/lib), [`TEST_REPORT.md`](TEST_REPORT.md) |
+| Coverage          | Statements 99.2 %, branches 94.2 %, functions 99.8 % of `src/lib`; the build fails below 90 %                                                                      | [`vitest.config.mts`](../vitest.config.mts)                 |
+| End to end        | 30 tests run as 48, on the production build at phone and desktop widths, AI mocked, axe accessibility checks                                                       | [`e2e/`](../e2e)                                            |
 | Real models       | 50/50 fields on the rendered set, real public photos, stress set 49/50 on first read                                                                               | [`EVAL.md`](EVAL.md)                                        |
-| Live              | 23 checks against the deployed site after every deploy                                                                                                             | [`verify-live.mjs`](../scripts/verify-live.mjs)             |
+| Live              | 24 checks against the deployed site after every deploy                                                                                                             | [`verify-live.mjs`](../scripts/verify-live.mjs)             |
 | CI                | Lint, types, tests, build, audit, gitleaks, e2e; CodeQL; a pre-commit hook runs the same checks                                                                    | [`.github/workflows`](../.github/workflows)                 |
 
 ## 6. How the work was done

@@ -17,7 +17,7 @@ download. This README is updated in the same commit as the code and describes on
 >
 > - [`docs/FEATURES.md`](docs/FEATURES.md): every feature (must-haves, bonuses, report
 >   finishing, safety), each with the code that does it and the test that proves it.
-> - [`docs/ENGINEERING_LOG.md`](docs/ENGINEERING_LOG.md): 23 real bugs, how each was found, the
+> - [`docs/ENGINEERING_LOG.md`](docs/ENGINEERING_LOG.md): 25 real bugs, how each was found, the
 >   cause, the fix and the test that now guards it.
 > - [`docs/ENGINEERING_STORY.md`](docs/ENGINEERING_STORY.md): the decisions, the hard parts, how
 >   it is tested and how the work was done.
@@ -26,6 +26,25 @@ download. This README is updated in the same commit as the code and describes on
   No sign-up: press **Load sample trip** to load
   11 receipts from a trip to Bengaluru, Delhi, Berlin, Tokyo and New York, or press
   **Take the tour** for a guided walk through every part of the screen.
+- **Sample receipts to upload yourself:**
+  [download all 11 as one zip](https://bill-proof.vercel.app/samples/billproof-sample-receipts.zip)
+  (also linked under the upload button), or open them one by one in
+  [`public/samples`](public/samples). All are synthetic, made for testing.
+
+  | File                                                                              | What it tests                                       | Judge test |
+  | --------------------------------------------------------------------------------- | --------------------------------------------------- | ---------- |
+  | [`01-cab-bengaluru-inr.jpg`](public/samples/01-cab-bengaluru-inr.jpg)             | Indian rupees, GST, DD/MM date                      | 1          |
+  | [`02-dhaba-delhi-hindi.jpg`](public/samples/02-dhaba-delhi-hindi.jpg)             | Hindi, Devanagari script                            | 1          |
+  | [`03-gasthaus-berlin-eur.jpg`](public/samples/03-gasthaus-berlin-eur.jpg)         | German, euros with decimal commas, beer on the bill | 1          |
+  | [`04-hotel-berlin-eur.jpg`](public/samples/04-hotel-berlin-eur.jpg)               | German hotel invoice, two VAT rates                 | 1          |
+  | [`05-ramen-tokyo-jpy.jpg`](public/samples/05-ramen-tokyo-jpy.jpg)                 | Japanese, yen has no decimals                       | 1          |
+  | [`06-konbini-tokyo-jpy.jpg`](public/samples/06-konbini-tokyo-jpy.jpg)             | Japanese convenience store, reduced tax rate        | 1          |
+  | [`07-coffee-nyc-usd.jpg`](public/samples/07-coffee-nyc-usd.jpg)                   | US dollars, sales tax and a tip                     | 1          |
+  | [`08-taxi-nyc-total-mismatch.jpg`](public/samples/08-taxi-nyc-total-mismatch.jpg) | Printed total 5.00 more than its lines              | 2          |
+  | [`09-pharmacy-blurry.jpg`](public/samples/09-pharmacy-blurry.jpg)                 | Too blurry: flagged, never guessed                  | 2          |
+  | [`10-dinner-cropped.jpg`](public/samples/10-dinner-cropped.jpg)                   | Cut off above the total: "Total missing"            | 2          |
+  | [`11-gasthaus-photo-again.jpg`](public/samples/11-gasthaus-photo-again.jpg)       | A second, tilted photo of 03: "Possible duplicate"  | 3          |
+
 - **Your receipts stay in your browser** (IndexedDB). Each image goes to an AI model only to be
   read; there is no account and no server database of receipts. (Photos sent through the
   optional Telegram bot pass through Telegram; the server only queues their file ids until the
@@ -64,7 +83,7 @@ The full requirement → test table, with counts and coverage, is in
 | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | It works    | One click: **Load sample trip**. The six judge tests above, automated in [`e2e/`](e2e) on a production build; field accuracy 50/50 with real models in [`EVAL.md`](docs/EVAL.md); a provider outage falls through four models, then to typing by hand                                                                                                                                                                   |
 | Use of AI   | Schema-constrained vision reading with a [four-provider chain](src/lib/extract/fallback.ts); [confidence computed from evidence](src/lib/receipt/confidence.ts) with a second read by a different model; a [tool-calling Q&A agent](src/lib/ask/tools.ts); policies turned into [validated rules](src/lib/policy/rules.ts)                                                                                              |
-| Engineering | 321 unit and property tests at 99.3 % coverage, a settle-up oracle, 45 e2e runs with axe, a [live smoke script](scripts/verify-live.mjs), Lighthouse 100 in all four categories on desktop (mobile 98/100/100/100), [CI](.github/workflows/ci.yml) (lint, types, tests, build, audit, gitleaks, e2e), [CodeQL](.github/workflows/codeql.yml), Dependabot, [ADRs](docs/adr/), [engineering log](docs/ENGINEERING_LOG.md) |
+| Engineering | 340 unit and property tests at 99.2 % coverage, a settle-up oracle, 48 e2e runs with axe, a [live smoke script](scripts/verify-live.mjs), Lighthouse 100 in all four categories on desktop (mobile 98/100/100/100), [CI](.github/workflows/ci.yml) (lint, types, tests, build, audit, gitleaks, e2e), [CodeQL](.github/workflows/codeql.yml), Dependabot, [ADRs](docs/adr/), [engineering log](docs/ENGINEERING_LOG.md) |
 | Usefulness  | Any language and currency, rates for each receipt's own date, a ready-to-file checklist, report details and a budget, tax per currency for reclaims, split costs with fewest payments, spending policies in plain words, receipts from Telegram or the phone camera, a PDF with every receipt image; no sign-up, receipts stay in the browser and details and policy are remembered for next month                      |
 | Demo        | [`docs/DEMO.md`](docs/DEMO.md): three minutes, the six judge tests in order, all on the sample trip                                                                                                                                                                                                                                                                                                                     |
 

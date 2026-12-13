@@ -4,9 +4,9 @@ Numbers from the run on 12 Dec 2026 (`npm run check`, then `E2E_PORT=3107 npx pl
 
 | Suite                            | Count                                                                                        | Result                                                                         |
 | -------------------------------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| Unit and property (Vitest)       | 321 tests in 56 files                                                                        | all pass                                                                       |
-| Coverage of `src/lib`            | statements 99.3 %, branches 94.2 %, functions 99.8 %                                         | build fails below 90 %                                                         |
-| End to end (Playwright)          | 28 tests, run as 45 (phone 390 px and desktop 1280 px)                                       | all pass on the production build                                               |
+| Unit and property (Vitest)       | 340 tests in 58 files                                                                        | all pass                                                                       |
+| Coverage of `src/lib`            | statements 99.2 %, branches 94.2 %, functions 99.8 %                                         | build fails below 90 %                                                         |
+| End to end (Playwright)          | 30 tests, run as 48 (phone 390 px and desktop 1280 px)                                       | all pass on the production build                                               |
 | Accessibility (axe, WCAG 2.2 AA) | home and the populated review screen, light and dark, both widths                            | 0 violations                                                                   |
 | Field accuracy (real models)     | 10 rendered receipts (50 fields) and 10 real public photos; stress set of 10 harder receipts | 50 / 50; real: 8 counted right, 2 held; stress: 49 / 50 ([`EVAL.md`](EVAL.md)) |
 | Dependency audit                 | `npm audit`                                                                                  | 0 vulnerabilities                                                              |

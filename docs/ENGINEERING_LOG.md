@@ -175,6 +175,20 @@ them. The live answer now gives local transport 5269.63 and lodging 31476.64 INR
 chart, with the three receipts linked. _Test:_ "names what other categories come to when the one
 asked about is empty" in [`tools.test.ts`](../src/lib/ask/tools.test.ts); re-asked on the live site.
 
+**24. The OCR word boxes were read but never stored.**
+_Found:_ building "see where it read this": the outline never appeared, and the stored record
+had no word boxes. _Cause:_ the agent's `save` copies only the fields it owns (`read`,
+`provider`, `verification`) onto the latest record, so a person's correction made mid-run is
+kept; the new `ocrWords` field was not on that list and was dropped. _Fix:_ `save` carries
+`ocrWords` too. _Test:_ e2e "pointing at a field outlines it on the photo…" in
+[`journey.spec.ts`](../e2e/journey.spec.ts), which runs the real OCR in the browser.
+
+**25. A receipt that duplicated two others was listed twice on the ready-to-file checklist.**
+_Found:_ React's duplicate-key warning in the console after loading the sample trip twice.
+_Cause:_ each duplicate pair adds its own message, and both messages read the same. _Fix:_ the
+checklist lists each problem once per receipt. _Test:_ "names a problem once when the same
+receipt repeats two others" in [`readiness.test.ts`](../src/lib/report/readiness.test.ts).
+
 ## Tooling problems and their causes
 
 - **A stale production server was tested by mistake:** a `next start` left running on the e2e
