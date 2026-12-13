@@ -48,6 +48,16 @@ by text or voice, and read the whole screen in English or हिन्दी.
 The AI never has the last word on money: amounts are parsed, added up and converted in code
 with exact decimals, and nothing below "Sure" is counted until a person confirms it.
 
+## What it looks like
+
+Screenshots of the live app with the sample trip loaded (11 receipts, report currency INR).
+
+| Every field with how sure it is, the photo, the agent's steps and the totals                                                                                                     | A total that does not match its lines is flagged, not counted                                                                                                 |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ![Review screen: the Bengaluru cab receipt with each field marked Sure, its GSTIN check digit verified, and the report total of 43528.11 INR](docs/screenshots/review-light.png) | ![The New York taxi receipt flagged: items add up to 47.94 but the total says 52.94, so the total is Unsure and left out](docs/screenshots/flagged-light.png) |
+| **The same screen in Hindi, with the same numbers**                                                                                                                              | **On a phone, in dark mode: a blurry photo is never sent to the AI**                                                                                          |
+| ![The review screen in Hindi: headings, buttons and labels in Devanagari, amounts unchanged](docs/screenshots/review-hindi.png)                                                  | ![Phone view in dark mode: the blurry pharmacy receipt marked too blurry to read, nothing guessed](docs/screenshots/phone-dark.png)                           |
+
 ## For evaluators
 
 > **Judging the code? Three files show all the work without reading every line:**
