@@ -49,7 +49,10 @@ choice was made is in [`ENGINEERING_STORY.md`](ENGINEERING_STORY.md).
    counted, what is held and why ([`issues.ts`](../src/lib/pipeline/issues.ts)), duplicates
    ([`duplicates.ts`](../src/lib/receipt/duplicates.ts)).
 2. A person confirms or corrects a field ([`field-row.tsx`](../src/features/review/field-row.tsx),
-   [`actions.ts`](../src/features/review/actions.ts)); the report rebuilds at once.
+   [`actions.ts`](../src/features/review/actions.ts)); the report rebuilds at once. Expenses with
+   no photo (a lost receipt, mileage, per diem) are built in code by
+   [`declared.ts`](../src/lib/pipeline/declared.ts) and
+   [`per-diem.ts`](../src/lib/pipeline/per-diem.ts) and never go to a model.
 3. Policy flags ([`lib/policy`](../src/lib/policy)) and audit notes
    ([`audit.ts`](../src/lib/receipt/audit.ts)) are added on top; they never change totals.
 
@@ -60,6 +63,10 @@ choice was made is in [`ENGINEERING_STORY.md`](ENGINEERING_STORY.md).
    both use, and re-adds the counted rows to prove the total. The Excel file
    ([`xlsx.ts`](../src/lib/report/xlsx.ts) on [`xlsx-sheet.ts`](../src/lib/report/xlsx-sheet.ts))
    writes its totals as SUMIFS formulas over the same rows, stored with the computed value.
+   The same summary carries the cash advance balance
+   ([`details.ts`](../src/lib/report/details.ts)), the per-client amounts to bill
+   ([`billable.ts`](../src/lib/report/billable.ts)) and the PDF's sign-off block
+   ([`sign-off.ts`](../src/lib/report/sign-off.ts)), all worked out in exact decimals.
 2. Questions: [`/api/ask`](../src/app/api/ask) → [`ask-agents.ts`](../src/server/ai/ask-agents.ts)
    gives the model three code tools; [`answer.ts`](../src/lib/ask/answer.ts) flags any number no
    tool returned. A fully checked answer can become the PDF summary
