@@ -9,12 +9,18 @@
 | First read of a receipt  | Groq 1.3 s, Gemini 2.6 s, Cloudflare 15 s | One live call per provider, 12 Dec 2026                                                                    |
 | A re-uploaded receipt    | No model call                             | Served from the cache by SHA-256 ([`handle-extract.test.ts`](../src/lib/extract/handle-extract.test.ts))   |
 
-### Lighthouse on the live site (12 Dec 2026, final build, Lighthouse 12, headless Chromium)
+### Lighthouse on the live site (13 Dec 2026, after the Hindi screen and its font, Lighthouse 12, headless Chromium)
 
-| Profile                            | Performance | Accessibility | Best practices | SEO | FCP    | LCP    | TBT    | CLS |
-| ---------------------------------- | ----------- | ------------- | -------------- | --- | ------ | ------ | ------ | --- |
-| Desktop (two runs)                 | 100, 100    | 100           | 100            | 100 | 0.32 s | 0.57 s | 0 ms   | 0   |
-| Mobile (simulated slow 4G, 4× CPU) | 98          | 100           | 100            | 100 | 0.85 s | 1.29 s | 174 ms | 0   |
+| Profile                            | Performance | Accessibility | Best practices | SEO | FCP   | LCP   | TBT   | CLS |
+| ---------------------------------- | ----------- | ------------- | -------------- | --- | ----- | ----- | ----- | --- |
+| Desktop                            | 100         | 100           | 100            | 100 | 0.3 s | 0.4 s | 0 ms  | 0   |
+| Mobile (simulated slow 4G, 4× CPU) | 100         | 100           | 100            | 100 | 1.0 s | 1.7 s | 40 ms | 0   |
+
+The Devanagari web font for the Hindi screen is not preloaded and covers only the Devanagari
+unicode range. The language switch, the only Hindi on the English page, uses the system font
+(which has Devanagari on Windows, Android, macOS and iOS), so the English page downloads no
+Devanagari font; the measurement above was taken before that change, when it downloaded one
+118 KB file.
 
 Two problems Lighthouse found, both fixed and recorded in the
 [engineering log](ENGINEERING_LOG.md):

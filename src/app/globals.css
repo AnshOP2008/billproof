@@ -26,6 +26,15 @@
 }
 
 /* A section or receipt card. */
+/*
+ * The language switch shows two Hindi words even on the English page. The system font has
+ * Devanagari on every major platform, so using it here keeps English visitors from downloading
+ * the web font; the font loads only once the screen itself is in Hindi.
+ */
+@utility font-system {
+  font-family: system-ui, sans-serif;
+}
+
 @utility surface-card {
   border-radius: 0.75rem;
   border: 1px solid var(--line);

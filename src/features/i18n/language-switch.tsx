@@ -11,7 +11,7 @@ export function LanguageSwitch() {
   const id = useId();
   const language = useLanguage();
   return (
-    <label htmlFor={id} className="flex items-center gap-2 text-sm font-medium">
+    <label htmlFor={id} className="font-system flex items-center gap-2 text-sm font-medium">
       <span>
         <span lang="hi">भाषा</span> / <span lang="en">Language</span>
       </span>
