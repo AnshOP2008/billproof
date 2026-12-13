@@ -155,6 +155,8 @@ test("a mileage entry is worked out in code, counted and marked in the CSV", asy
   await form.getByRole("button", { name: "Add mileage" }).click();
   const card = page.locator("article", { hasText: "Mileage: Office → Client site" });
   await expect(card.getByText("Counted: 12.60 EUR")).toBeVisible();
+  await expect(card).toContainText("Not sent to the AI: there is no photo to read");
+  await expect(card).not.toContainText("Waiting");
   await expect(totals(page)).toContainText("12.60");
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "Download CSV" }).click();

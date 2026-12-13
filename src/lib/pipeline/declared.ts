@@ -51,6 +51,17 @@ export function declaredRecord(id: string, input: DeclaredInput, now: Date): Res
     confirmed: [],
     steps: [
       { id: "quality", status: "skipped", detail: DECLARED_NOTE },
+      { id: "read", status: "skipped", detail: "Not sent to the AI: there is no photo to read" },
+      {
+        id: "verify",
+        status: "done",
+        detail: "Checked by the same rules as a typed correction",
+      },
+      {
+        id: "convert",
+        status: "done",
+        detail: "Converted in the report at the rate for its own date",
+      },
       {
         id: "checks",
         status: "done",

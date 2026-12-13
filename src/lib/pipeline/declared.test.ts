@@ -59,4 +59,21 @@ describe("an expense without a receipt (the brief: a missed receipt is money nob
     expect(report.issues.get("lost")).toEqual([]);
     expect(receiptStage(result.value)).toBe("finished");
   });
+
+  it("shows every step as finished, none waiting, since nothing is left to run", () => {
+    const result = declaredRecord("lost", LOST_TAXI, NOW);
+    if (!result.ok) {
+      throw new Error(result.error);
+    }
+    const steps = result.value.steps;
+    expect(steps.map((step) => step.id)).toEqual([
+      "quality",
+      "read",
+      "verify",
+      "convert",
+      "checks",
+    ]);
+    expect(steps.every((step) => step.status === "done" || step.status === "skipped")).toBe(true);
+    expect(steps.find((step) => step.id === "read")?.detail).toContain("Not sent to the AI");
+  });
 });

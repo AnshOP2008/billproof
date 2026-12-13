@@ -11,6 +11,10 @@ function step(record: ReceiptRecord, id: StepId): StepLog | undefined {
 }
 
 export function receiptStage(record: ReceiptRecord): ReceiptStage {
+  if (record.declared === true) {
+    // Typed by hand: there is no photo to read, so the skipped AI read does not stop it.
+    return "finished";
+  }
   const quality = step(record, "quality");
   const read = step(record, "read");
   if (quality?.status === "failed" || read?.status === "failed" || read?.status === "skipped") {
