@@ -8,6 +8,7 @@ import { buildCsv, type Attendees } from "@/lib/report/csv";
 import { AI_SUMMARY_HEADING, summaryFor } from "@/lib/report/ai-summary";
 import { EMPTY_DETAILS } from "@/lib/report/details";
 import { buildSummary, type Sharing } from "@/lib/report/summary";
+import { workbookBlob } from "@/lib/report/xlsx";
 import { localIsoDate } from "@/lib/shared/dates";
 import { errorMessage } from "@/lib/shared/guards";
 import { AccountingExport } from "./accounting-export";
@@ -49,6 +50,19 @@ export function ExportButtons({
     setStatus("CSV saved.");
   }
 
+  function exportExcel() {
+    const blob = workbookBlob({
+      rows: report.rows,
+      totals: report.totals,
+      policyFlags: checks.policyFlags,
+      attendees,
+      readiness: checks.readiness,
+      titles,
+    });
+    downloadBlob(blob, `expense-report-${today}.xlsx`);
+    setStatus("Excel file saved: receipts, totals by category as formulas, and what to check.");
+  }
+
   async function exportPdf() {
     setStatus("Building the PDF…");
     try {
@@ -80,6 +94,9 @@ export function ExportButtons({
       <div className="flex flex-wrap gap-2">
         <button type="button" onClick={exportCsv} disabled={empty} className={BUTTON_CLASS}>
           Download CSV
+        </button>
+        <button type="button" onClick={exportExcel} disabled={empty} className={BUTTON_CLASS}>
+          Download Excel
         </button>
         <button
           type="button"

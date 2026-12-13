@@ -5,6 +5,7 @@
  */
 import { readFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
+import { strFromU8, unzipSync } from "fflate";
 import { germanReceipt } from "../src/lib/extract/fixtures";
 
 const GASTHAUS = germanReceipt({
@@ -71,6 +72,13 @@ test("judge tests 3, 4 and 6: duplicate held out, correction flows into totals a
   const csv = await readFile(await (await download).path(), "utf8");
   expect(csv).toContain("60.00");
   expect(csv).toContain("119.10");
+
+  const excelDownload = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download Excel" }).click();
+  const workbook = unzipSync(await readFile(await (await excelDownload).path()));
+  const receipts = strFromU8(workbook["xl/worksheets/sheet1.xml"] ?? new Uint8Array());
+  // The total is a live SUMIFS formula over the rows, stored with the value the screen shows.
+  expect(receipts).toMatch(/<f>SUMIFS\(Receipts!\$I\$2:\$I\$3,[^<]*<\/f><v>119\.10<\/v>/);
 });
 
 test("pointing at a field outlines it on the photo; a correction and a removal can be undone", async ({
