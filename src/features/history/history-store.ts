@@ -5,6 +5,7 @@
 import { DETAILS_KEY, readDetails } from "@/features/details/details-store";
 import { db } from "@/features/intake/db";
 import { archiveReport, type ArchivedReport } from "@/lib/history/archive";
+import { clearUndo } from "@/features/review/undo";
 import { setReportCurrency } from "@/features/review/actions";
 
 export interface CurrentReport {
@@ -27,6 +28,7 @@ async function archiveCurrent(current: CurrentReport): Promise<void> {
   if (archive !== null) {
     await db.archives.put(archive);
     await db.receipts.clear();
+    clearUndo();
     await db.settings.delete(DETAILS_KEY);
   }
 }

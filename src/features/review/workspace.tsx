@@ -24,6 +24,7 @@ import { ReceiptCard } from "./receipt-card";
 import { SettlePanel } from "./settle-panel";
 import { SpendCharts } from "./spend-charts";
 import { TotalsPanel } from "./totals-panel";
+import { UndoBar } from "./undo-bar";
 import { useChecks } from "./use-checks";
 import { useLiveReport } from "./use-report";
 
@@ -80,6 +81,7 @@ export function Workspace() {
           {progress.busy ? `Agent working: ${progress.done} of ${progress.total} done` : ""}
         </p>
       </div>
+      <UndoBar />
       <DropZone reportCurrency={currency} />
       <DeclareForm reportCurrency={currency} />
       <MileageForm reportCurrency={currency} />

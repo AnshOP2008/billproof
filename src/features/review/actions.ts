@@ -20,6 +20,9 @@ import type { Result } from "@/lib/shared/result";
 import { db } from "@/features/intake/db";
 import { rememberCategory } from "@/features/intake/category-memory";
 import { enqueueReceipts } from "@/features/intake/queue";
+import { FIELD_LABELS } from "@/lib/pipeline/issues";
+import { receiptTitle } from "@/lib/pipeline/continuation";
+import { rememberForUndo } from "./undo";
 
 const CURRENCY_KEY = "reportCurrency";
 
@@ -39,7 +42,13 @@ export async function correctField(
 ): Promise<Result<string>> {
   const checked = validateCorrection(field, text, localIsoDate(new Date()));
   if (checked.ok) {
+    const before = await db.receipts.get(id);
     await updateRecord(id, (record) => withCorrection(record, field, checked.value));
+    if (before !== undefined) {
+      rememberForUndo(`${FIELD_LABELS[field]} corrected on ${receiptTitle(before)}`, {
+        record: before,
+      });
+    }
     const record = field === "category" ? await db.receipts.get(id) : undefined;
     if (record !== undefined) {
       await rememberCategory(record, checked.value);
@@ -92,10 +101,16 @@ export async function keepDespiteDuplicate(id: string): Promise<void> {
 }
 
 export async function removeReceipt(id: string): Promise<void> {
-  await db.transaction("rw", db.receipts, db.images, async () => {
+  const [record, image] = await db.transaction("rw", db.receipts, db.images, async () => {
+    const removed = await Promise.all([db.receipts.get(id), db.images.get(id)]);
     await db.receipts.delete(id);
     await db.images.delete(id);
+    return removed;
   });
+  if (record !== undefined) {
+    const label = `Removed ${receiptTitle(record)}`;
+    rememberForUndo(label, image === undefined ? { record } : { record, image });
+  }
 }
 
 /** Clears the agent's steps after the quality check and runs the receipt again. */
