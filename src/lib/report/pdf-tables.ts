@@ -120,6 +120,22 @@ export function pdfTables(summary: ReportSummary): PdfTable[] {
       body: summary.transfers.map((entry) => [entry.from, entry.to, entry.amount]),
     });
   }
+  if (summary.gst !== null) {
+    tables.push({
+      title: "GST input credit (Indian bills)",
+      head: ["Seller GSTIN or receipt", "GST (INR)", "Can it be claimed?"],
+      body: [
+        ...summary.gst.claims.map((claim) => [
+          claim.gstin,
+          claim.gst,
+          claim.receipts === 1 ? "Yes (1 receipt)" : `Yes (${String(claim.receipts)} receipts)`,
+        ]),
+        ...summary.gst.blocked.map((entry) => [entry.title, entry.gst, `No: ${entry.reason}`]),
+        ["Total you can claim", summary.gst.claimable, ""],
+        ["Total you cannot claim", summary.gst.notClaimable, ""],
+      ],
+    });
+  }
   if (summary.agentLog.length > 0) {
     tables.push({
       title: "How the agent handled each receipt",

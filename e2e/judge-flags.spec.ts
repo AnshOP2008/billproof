@@ -148,4 +148,14 @@ test("the GSTIN printed on a receipt is found by OCR and its check digit is chec
   await expect(taxNumbers).toContainText("GSTIN 29ABCDE1234F1ZW", { timeout: 60_000 });
   await expect(taxNumbers).toContainText("check digit correct");
   await expect(card.getByText(/no GSTIN was found|fails its check digit/)).toHaveCount(0);
+
+  // The GST on it can be claimed: shown in the totals and as a table in the PDF.
+  const totals = page.getByRole("region", { name: /Report total/ });
+  await expect(totals).toContainText("You can claim 40.25 INR, from 1 seller with a valid GSTIN");
+  await expect(totals).toContainText("29ABCDE1234F1ZW: 40.25");
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download PDF" }).click();
+  const pdf = await readFile(await (await download).path(), "latin1");
+  expect(pdf).toContain("GST input credit");
+  expect(pdf).toContain("Total you can claim");
 });

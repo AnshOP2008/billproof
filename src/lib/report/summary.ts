@@ -5,6 +5,7 @@
  */
 import Decimal from "decimal.js";
 import { agentLogLines, type AgentLogLine, type AgentSteps } from "./agent-log";
+import { gstCredit, type GstCredit } from "./gst-credit";
 import type { Report } from "../pipeline/build-report";
 import { convertAmount, sumAmounts, toMoneyString } from "../money/money";
 import { CATEGORIES, CATEGORY_LABELS } from "../receipt/types";
@@ -71,9 +72,38 @@ export interface ReportSummary {
   readonly reconciliation: readonly string[];
   /** Declaration and signature lines that close the PDF. */
   readonly signOff: SignOff;
+  /** GST that can and cannot be claimed on counted Indian bills, or null when none show GST. */
+  readonly gst: GstSummary | null;
   /** Every step the agent ran on each receipt, for the PDF's appendix. */
   readonly agentLog: readonly AgentLogLine[];
   readonly balanced: boolean;
+}
+
+/** GST input credit with each blocked receipt named by its title. */
+export interface GstSummary {
+  readonly claims: GstCredit["claims"];
+  readonly blocked: readonly {
+    readonly title: string;
+    readonly gst: string;
+    readonly reason: string;
+  }[];
+  readonly claimable: string;
+  readonly notClaimable: string;
+}
+
+function gstSummary(rows: Report["rows"], titles: ReadonlyMap<string, string>): GstSummary | null {
+  const credit = gstCredit(rows);
+  if (credit === null) {
+    return null;
+  }
+  return {
+    ...credit,
+    blocked: credit.blocked.map((entry) => ({
+      title: titles.get(entry.id) ?? entry.id,
+      gst: entry.gst,
+      reason: entry.reason,
+    })),
+  };
 }
 
 export interface TaxLine {
@@ -162,6 +192,7 @@ export function buildSummary({
     transfers: transfersFor(report, sharing),
     signOff: signOff(details),
     agentLog: agentLogLines(rows, agentSteps, titles),
+    gst: gstSummary(rows, titles),
     reconciliation: [
       `${rows.length} receipts in the report; ${counted.length} counted; ${totals.excludedRows.length} left out and listed with the reason.`,
       `Re-adding the ${counted.length} counted amounts gives ${resum} ${currency}: ${verdict}`,

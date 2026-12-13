@@ -6,6 +6,7 @@ import { useT } from "@/features/i18n/language";
 import type { Category } from "@/lib/receipt/types";
 import type { AdvanceSettlement, BudgetStatus } from "@/lib/report/details";
 import { billableByClient } from "@/lib/report/billable";
+import { GstCreditBlock } from "./gst-credit-block";
 import { AdvanceLine } from "./advance-line";
 import type { ReportRow, ReportTotals } from "@/lib/report/totals";
 
@@ -76,6 +77,7 @@ export function TotalsPanel({ totals, rows, titles, budget, advance }: TotalsPan
           </ul>
         </div>
       ) : null}
+      <GstCreditBlock rows={rows} titles={titles} />
       {totals.excludedRows.length > 0 ? (
         <div className="mt-4">
           <h3 className="font-semibold">

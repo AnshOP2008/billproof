@@ -19,6 +19,21 @@ export const review = {
   "step.convert": { en: "Currency", hi: "मुद्रा" },
   "step.checks": { en: "Report checks", hi: "रिपोर्ट जाँच" },
   "step.list": { en: "What the agent did", hi: "एजेंट ने क्या किया" },
+  "gst.heading": { en: "GST input credit (Indian bills)", hi: "GST इनपुट क्रेडिट (भारतीय बिल)" },
+  "gst.claimable": {
+    en: {
+      one: "You can claim {amount} INR, from {count} seller with a valid GSTIN",
+      other: "You can claim {amount} INR, from {count} sellers with a valid GSTIN",
+    },
+    hi: {
+      one: "आप {amount} INR का दावा कर सकते हैं, सही GSTIN वाले {count} विक्रेता से",
+      other: "आप {amount} INR का दावा कर सकते हैं, सही GSTIN वाले {count} विक्रेताओं से",
+    },
+  },
+  "gst.notClaimable": {
+    en: "Not claimable: {amount} INR",
+    hi: "दावा नहीं हो सकता: {amount} INR",
+  },
   "activity.heading": { en: "Agent activity", hi: "एजेंट की गतिविधि" },
   "activity.help": {
     en: "What the agent is doing right now, and every step it has finished, newest first.",
