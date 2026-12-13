@@ -142,4 +142,8 @@ export const intake = {
   "field.total": { en: "Total", hi: "कुल" },
   "field.tax": { en: "Tax", hi: "टैक्स" },
   "field.category": { en: "Category", hi: "श्रेणी" },
+  "offline.notice": {
+    en: "You are offline. Saved receipts, corrections and reports still work; new receipts are read when you are back online.",
+    hi: "आप ऑफ़लाइन हैं। सहेजी रसीदें, सुधार और रिपोर्ट अब भी चलती हैं; नई रसीदें ऑनलाइन होने पर पढ़ी जाएँगी।",
+  },
 } as const satisfies Record<string, Entry>;

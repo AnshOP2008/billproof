@@ -3,6 +3,7 @@ import { Geist, Geist_Mono, Noto_Sans_Devanagari } from "next/font/google";
 import { LANGUAGE_SCRIPT } from "@/lib/i18n/translate";
 import { THEME_SCRIPT } from "@/lib/theme/theme";
 import { SkipLink } from "@/features/i18n/skip-link";
+import { OfflineSupport } from "@/features/offline/offline-support";
 import "./globals.css";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
@@ -44,6 +45,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body className="flex min-h-full flex-col">
         <SkipLink />
+        <OfflineSupport />
         {children}
       </body>
     </html>
