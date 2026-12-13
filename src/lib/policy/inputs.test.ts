@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { buildReport, rateKey } from "../pipeline/build-report";
 import { readRecord } from "../pipeline/fixtures";
+import { perDiemRecord } from "../pipeline/per-diem";
 import { evaluatePolicies } from "./evaluate";
 import { policyReceiptsFrom } from "./inputs";
 
@@ -65,5 +66,18 @@ describe("policy inputs from the report", () => {
     );
     expect(violations.map((violation) => violation.receiptId)).toEqual(["a"]);
     expect(policyReceiptsFrom([], report.rows)[0]).toMatchObject({ headcount: 1, lineItems: [] });
+  });
+
+  it("leaves a per diem out, so a daily meal limit does not read it as one day's meals", () => {
+    const perDiem = perDiemRecord(
+      "pd",
+      { place: "Pune", first: "2026-03-02", last: "2026-03-04", rate: "1500", currency: "INR" },
+      new Date("2026-12-12T10:00:00Z"),
+    );
+    expect(perDiem.ok).toBe(true);
+    if (!perDiem.ok) return;
+    const report = buildReport([perDiem.value], RATES, "INR");
+    expect(report.rows).toHaveLength(1);
+    expect(policyReceiptsFrom([perDiem.value], report.rows)).toEqual([]);
   });
 });
