@@ -82,6 +82,25 @@ describe("ready to file", () => {
     expect(kept).toEqual({ ready: true, receipts: [], general: [], count: 0 });
   });
 
+  it("names a problem once when the same receipt repeats two others", () => {
+    const message = "Possible duplicate. Left out.";
+    const result = readiness({
+      ...base,
+      rows: [row("c", false)],
+      issues: new Map([
+        [
+          "c",
+          [
+            { kind: "duplicate", message, heldOut: true, relatedId: "a" },
+            { kind: "duplicate", message, heldOut: true, relatedId: "b" },
+          ],
+        ],
+      ]),
+    });
+    expect(result.receipts).toEqual([{ receiptId: "c", title: "c", problems: [message] }]);
+    expect(result.count).toBe(1);
+  });
+
   it("chases a receipt left out of the total even with no named problem", () => {
     const result = readiness({ ...base, rows: [row("a", false)] });
     expect(result.receipts[0]?.problems).toEqual(["Not in the total yet: confirm the amount"]);

@@ -39,11 +39,11 @@ function stillToChase(issue: Issue): boolean {
 export function readiness(input: ReadinessInput): Readiness {
   const receipts: ChaseItem[] = [];
   for (const row of input.rows) {
-    const problems = [
+    const problems = unique([
       ...(input.issues.get(row.id) ?? []).filter(stillToChase).map((issue) => issue.message),
       ...(input.policyFlags.get(row.id) ?? []).map((flag) => `Policy: ${flag}`),
       ...(input.auditNotes.get(row.id) ?? []).map((note) => `Audit: ${note}`),
-    ];
+    ]);
     if (problems.length === 0 && !row.counted) {
       problems.push("Not in the total yet: confirm the amount");
     }
@@ -63,4 +63,9 @@ export function readiness(input: ReadinessInput): Readiness {
   }
   const count = receipts.reduce((sum, item) => sum + item.problems.length, 0) + general.length;
   return { ready: count === 0, receipts, general, count };
+}
+
+/** A receipt that duplicates two others gets the same message twice; it is listed once. */
+function unique(items: readonly string[]): string[] {
+  return [...new Set(items)];
 }
