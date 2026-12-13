@@ -86,10 +86,17 @@ const plain = (text: string) => text.toLowerCase().replace(/[\s.,:;'"!?()&-]/g, 
 function findMerchant(words: readonly OcrWord[], merchant: string): readonly OcrWord[] {
   const name = plain(merchant);
   const top = words.slice(0, 40);
-  return top.filter((word) => {
+  const matches = top.filter((word) => {
     const text = plain(word.text);
     return text.length >= 3 && name.includes(text);
   });
+  // The name is the first line that matches; the same word later ("412 Hudson St") is not it.
+  const first = matches[0];
+  if (first === undefined) {
+    return [];
+  }
+  const middle = (word: OcrWord) => (word.y0 + word.y1) / 2;
+  return matches.filter((word) => middle(word) >= first.y0 && middle(word) <= first.y1);
 }
 
 function findCurrency(words: readonly OcrWord[], code: string): readonly OcrWord[] {

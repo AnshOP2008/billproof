@@ -72,6 +72,22 @@ describe("locateField", () => {
     expect(texts(locateField("currency", "INR", [word("₹845.25")]))).toEqual(["₹845.25"]);
   });
 
+  it("outlines only the line with the name, not the same word in the address below", () => {
+    const words: OcrWord[] = [
+      { text: "HUDSON", x0: 10, y0: 10, x1: 60, y1: 24 },
+      { text: "STREET", x0: 70, y0: 11, x1: 120, y1: 25 },
+      { text: "COFFEE", x0: 130, y0: 10, x1: 180, y1: 24 },
+      { text: "412", x0: 10, y0: 40, x1: 30, y1: 52 },
+      { text: "Hudson", x0: 40, y0: 40, x1: 80, y1: 52 },
+    ];
+    expect(texts(locateField("merchant", "Hudson Street Coffee", words))).toEqual([
+      "HUDSON",
+      "STREET",
+      "COFFEE",
+    ]);
+    expect(locateField("merchant", "Blue Bottle", words)).toEqual([]);
+  });
+
   it("draws no box for a value the OCR never saw, an empty value or a category", () => {
     expect(locateField("total", "61.00", GASTHAUS)).toEqual([]);
     expect(locateField("total", null, GASTHAUS)).toEqual([]);
