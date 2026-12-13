@@ -159,6 +159,10 @@ export const TOUR_STEPS: readonly TourStep[] = [
       ],
       ["Download PDF", "To send to an approver, with an image of every receipt."],
       [
+        "Download Excel",
+        "A workbook with every receipt, totals by category as live SUMIFS formulas, and a sheet of what still needs a look.",
+      ],
+      [
         "For accounting software",
         "Opens a QuickBooks or Xero import file of the counted expenses, in the date order you pick.",
       ],
@@ -171,6 +175,10 @@ export const TOUR_STEPS: readonly TourStep[] = [
     buttons: [
       ["Ask", "Sends your question; the suggestion chips below ask common ones in one click."],
       [
+        "Ask by voice",
+        "Your browser turns speech into text, in English or Hindi; a Hindi question gets a Hindi answer.",
+      ],
+      [
         "Add this answer to the PDF",
         "Shown only when every number was checked: it becomes the PDF's summary.",
       ],
@@ -180,6 +188,11 @@ export const TOUR_STEPS: readonly TourStep[] = [
     anchor: "charts",
     title: "Spending at a glance",
     body: "Totals by category and by week, as charts with the numbers written out.",
+  },
+  {
+    anchor: "compare",
+    title: "Compared with last month",
+    body: "Once a report has been set aside under Past reports, the next one shows how each category moved against it, with the amounts before and now.",
   },
   {
     anchor: "settle",

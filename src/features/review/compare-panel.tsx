@@ -43,6 +43,7 @@ export function ComparePanel({ totals }: ComparePanelProps) {
   const changes = compareCategories(totals.byCategory, previous.byCategory);
   return (
     <section
+      data-tour="compare"
       aria-labelledby="compare-heading"
       className="rounded-xl border border-neutral-300 p-4 dark:border-neutral-700"
     >
