@@ -23,6 +23,7 @@ import { ReadinessPanel } from "./readiness-panel";
 import { ReceiptCard } from "./receipt-card";
 import { SettlePanel } from "./settle-panel";
 import { SpendCharts } from "./spend-charts";
+import { ComparePanel } from "./compare-panel";
 import { TotalsPanel } from "./totals-panel";
 import { UndoBar } from "./undo-bar";
 import { useChecks } from "./use-checks";
@@ -141,6 +142,7 @@ export function Workspace() {
                 fingerprint={fingerprint}
               />
               <SpendCharts totals={report.totals} />
+              <ComparePanel totals={report.totals} />
               <SettlePanel report={report} sharing={sharing} />
             </>
           ) : null}

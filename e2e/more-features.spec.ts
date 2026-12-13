@@ -201,6 +201,26 @@ test("a report can be set aside, reopened, and a past report deleted", async ({ 
   await expect(page.getByText("Deleted “Receipts of 2026-03-05”.")).toBeVisible();
 });
 
+test("a new report shows each category against the last past report", async ({ page }) => {
+  await page.goto("/");
+  await page.getByLabel("Report currency").selectOption("EUR");
+  await addLostTaxi(page);
+  await page.getByText("Past reports").click();
+  await page.getByRole("button", { name: "Start a new report" }).click();
+  await expect(page.locator("article")).toHaveCount(0);
+
+  await page.getByLabel("Where").fill("Taxi to the airport");
+  await page.getByLabel("Date", { exact: true }).fill("2026-04-02");
+  await page.getByLabel("Amount").fill("39,00");
+  await page.getByLabel("Currency", { exact: true }).fill("EUR");
+  await page.getByLabel("Category", { exact: true }).selectOption("local_transport");
+  await page.getByRole("button", { name: "Add expense without a receipt" }).click();
+
+  const compared = page.getByRole("region", { name: "Compared with Receipts of 2026-03-05" });
+  await expect(compared).toContainText("Local transport up 20%");
+  await expect(compared).toContainText("32.50 → 39.00");
+});
+
 test("a card statement shows which charges have no receipt, and one click adds them", async ({
   page,
 }) => {
