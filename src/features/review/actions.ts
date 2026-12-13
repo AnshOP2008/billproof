@@ -14,6 +14,7 @@ import { validateCharged } from "@/lib/pipeline/charged";
 import { declaredRecord, type DeclaredInput } from "@/lib/pipeline/declared";
 import { parseAttendees } from "@/lib/receipt/attendees";
 import { mileageRecord, type MileageInput } from "@/lib/pipeline/mileage";
+import { perDiemRecord, type PerDiemInput } from "@/lib/pipeline/per-diem";
 import { validateSplit } from "@/lib/settle/people";
 import { localIsoDate } from "@/lib/shared/dates";
 import type { Result } from "@/lib/shared/result";
@@ -157,6 +158,16 @@ export async function addDeclaredExpense(input: DeclaredInput): Promise<Result<s
 /** Adds a mileage entry; its total is distance × rate, worked out in code. */
 export async function addMileage(input: MileageInput): Promise<Result<string>> {
   const result = mileageRecord(crypto.randomUUID(), input, new Date());
+  if (!result.ok) {
+    return result;
+  }
+  await db.receipts.put(result.value);
+  return { ok: true, value: result.value.id };
+}
+
+/** Adds a per diem; its total is days × daily rate, worked out in code. */
+export async function addPerDiem(input: PerDiemInput): Promise<Result<string>> {
+  const result = perDiemRecord(crypto.randomUUID(), input, new Date());
   if (!result.ok) {
     return result;
   }

@@ -19,6 +19,7 @@ import { EMPTY_DETAILS } from "@/lib/report/details";
 import { CurrencyPicker } from "./currency-picker";
 import { DeclareForm } from "./declare-form";
 import { MileageForm } from "./mileage-form";
+import { PerDiemForm } from "./per-diem-form";
 import { DropZone } from "./drop-zone";
 import { ReadinessPanel } from "./readiness-panel";
 import { ReceiptCard } from "./receipt-card";
@@ -90,6 +91,7 @@ export function Workspace() {
       <DropZone reportCurrency={currency} />
       <DeclareForm reportCurrency={currency} />
       <MileageForm reportCurrency={currency} />
+      <PerDiemForm reportCurrency={currency} />
       {/* One tree for both layouts, so the panels keep their state when the first receipt arrives. */}
       <div
         className={

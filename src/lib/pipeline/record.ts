@@ -64,6 +64,13 @@ export interface ReceiptRecord {
     readonly unit: "km" | "mi";
     readonly rate: string;
   };
+  /** Set on a per diem entry: its total is days × daily rate, worked out in code. */
+  readonly perDiem?: {
+    readonly first: string;
+    readonly last: string;
+    readonly days: number;
+    readonly rate: string;
+  };
 }
 
 export type ValueSource = "corrected" | "confirmed" | "read" | "missing";

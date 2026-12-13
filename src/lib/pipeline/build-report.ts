@@ -12,6 +12,7 @@ import { buildTotals, type ReportRow, type ReportTotals } from "../report/totals
 import { chargedIn, convertRow } from "./charged";
 import { DECLARED_NOTE } from "./declared";
 import { mileageNote } from "./mileage";
+import { perDiemNote } from "./per-diem";
 import { describeIssues, type Issue } from "./issues";
 import { findTaxIds } from "../receipt/tax-id";
 import { checkedValue, effectiveField, type ReceiptRecord } from "./record";
@@ -106,6 +107,7 @@ function toRow(
     flags: [
       ...(record.declared === true ? [DECLARED_NOTE] : []),
       ...(record.mileage === undefined ? [] : [mileageNote(record.mileage, currency ?? "")]),
+      ...(record.perDiem === undefined ? [] : [perDiemNote(record.perDiem, currency ?? "")]),
       ...(conversion.note === null ? [] : [conversion.note]),
       ...issues.map((issue) => issue.message),
     ],

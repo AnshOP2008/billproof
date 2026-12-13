@@ -10,6 +10,7 @@
  *  - unusual tax: the tax read is far from every standard rate for the currency (tax-rates.ts);
  *  - tax number: a GSTIN or VAT number printed with a wrong check digit, or GST with no GSTIN
  *    (tax-id.ts);
+ *  - per diem day: a meal receipt dated on a day a per diem entry already pays for meals;
  *  - image provenance: the file's metadata says it was made or edited by AI, or saved by an
  *    image editor (image/provenance.ts).
  */
@@ -24,6 +25,8 @@ export interface AuditInput {
   readonly merchant: string | null;
   readonly date: string | null;
   readonly declared: boolean;
+  /** A meal receipt dated on a day that a per diem entry already covers. */
+  readonly mealOnPerDiemDay?: boolean;
   /** The receipt's own total, tax and currency, for the tax-rate check. */
   readonly tax?: { readonly total: string; readonly amount: string; readonly currency: string };
   /** Hints from the image file's metadata about AI generation or editing. */
@@ -37,6 +40,8 @@ export interface AuditInput {
 }
 
 export const NO_RECEIPT_NOTE = "No receipt: entered by hand, so an approver may ask why";
+export const PER_DIEM_DAY_NOTE =
+  "A per diem already pays for meals on this day: claiming both is usually not allowed";
 
 export interface TripDates {
   readonly start: string;
@@ -64,6 +69,9 @@ export function auditNotes(
   receipts.forEach((receipt, index) => {
     if (receipt.declared) {
       add(receipt.id, NO_RECEIPT_NOTE);
+    }
+    if (receipt.mealOnPerDiemDay === true) {
+      add(receipt.id, PER_DIEM_DAY_NOTE);
     }
     (receipt.provenance ?? []).forEach((hint) => add(receipt.id, hint));
     const taxNote =

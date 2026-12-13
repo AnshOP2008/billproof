@@ -10,6 +10,7 @@ import type { Report } from "@/lib/pipeline/build-report";
 import type { ReceiptRecord } from "@/lib/pipeline/record";
 import { evaluatePolicies, messagesByReceipt } from "@/lib/policy/evaluate";
 import { policyReceiptsFrom } from "@/lib/policy/inputs";
+import { perDiemOverlap, type PerDiemDays } from "@/lib/pipeline/per-diem";
 import { auditNotes, reportLastDay } from "@/lib/receipt/audit";
 import { budgetStatus, type ReportDetails } from "@/lib/report/details";
 import { readiness, type Readiness } from "@/lib/report/readiness";
@@ -46,9 +47,17 @@ export function useChecks(
   const declared = new Set(
     records.filter((record) => record.declared === true).map((record) => record.id),
   );
+  const perDiems: PerDiemDays[] = records.flatMap((record) =>
+    record.perDiem === undefined ? [] : [record.perDiem],
+  );
   const audit = auditNotes(
     report.rows.map((row) => ({
       declared: declared.has(row.id),
+      mealOnPerDiemDay:
+        row.category === "meals" &&
+        row.date !== null &&
+        !row.flags.some((flag) => flag.startsWith("Per diem:")) &&
+        perDiemOverlap(row.date, perDiems),
       id: row.id,
       title: titles.get(row.id) ?? row.id,
       merchant: row.merchant,

@@ -114,6 +114,20 @@ export const intake = {
   "mileage.miles": { en: "miles", hi: "मील" },
   "mileage.submit": { en: "Add mileage", hi: "माइलेज जोड़ें" },
 
+  "perDiem.summary": {
+    en: "Paid a daily allowance? Add per diem",
+    hi: "दैनिक भत्ता मिलता है? पर डिएम जोड़ें",
+  },
+  "perDiem.added": {
+    en: "Added. The total is days × rate per day, worked out in code.",
+    hi: "जोड़ दिया। कुल = दिन × प्रति दिन दर, कोड से निकाला गया।",
+  },
+  "perDiem.place": { en: "City or trip", hi: "शहर या यात्रा" },
+  "perDiem.first": { en: "First day", hi: "पहला दिन" },
+  "perDiem.last": { en: "Last day", hi: "आख़िरी दिन" },
+  "perDiem.rate": { en: "Rate per day", hi: "प्रति दिन दर" },
+  "perDiem.submit": { en: "Add per diem", hi: "पर डिएम जोड़ें" },
+
   "category.travel": { en: "Travel (flights, trains)", hi: "यात्रा (उड़ान, ट्रेन)" },
   "category.local_transport": { en: "Local transport", hi: "स्थानीय परिवहन" },
   "category.lodging": { en: "Lodging", hi: "ठहराव (होटल)" },
