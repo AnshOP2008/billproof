@@ -5,10 +5,11 @@
  * have no speech recognition (Firefox), where typing still works.
  */
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
+import { useT } from "@/features/i18n/language";
 import {
   heardQuestion,
   isSpeechLanguage,
-  speechErrorMessage,
+  speechErrorKey,
   SPEECH_LANGUAGES,
   type SpeechLanguage,
   type SpeechResults,
@@ -47,6 +48,7 @@ interface VoiceButtonProps {
 }
 
 export function VoiceButton({ disabled, onQuestion }: VoiceButtonProps) {
+  const t = useT();
   const languageId = useId();
   // Known only in the browser; the server renders nothing, so the first render matches it.
   const supported = useSyncExternalStore(neverChanges, hasRecognizer, () => false);
@@ -73,19 +75,19 @@ export function VoiceButton({ disabled, onQuestion }: VoiceButtonProps) {
     session.maxAlternatives = 1;
     session.onresult = (event) => {
       const question = heardQuestion(event.results);
-      setMessage(question === "" ? speechErrorMessage("no-speech") : `Heard: "${question}"`);
+      setMessage(question === "" ? t(speechErrorKey("no-speech")) : t("voice.heard", { question }));
       if (question !== "") {
         onQuestion(question);
       }
     };
     session.onerror = (event) => {
-      setMessage(speechErrorMessage(event.error));
+      setMessage(t(speechErrorKey(event.error)));
     };
     session.onend = () => {
       setListening(false);
     };
     recognizer.current = session;
-    setMessage("Listening… ask your question.");
+    setMessage(t("voice.listening"));
     setListening(true);
     session.start();
   }
@@ -109,9 +111,9 @@ export function VoiceButton({ disabled, onQuestion }: VoiceButtonProps) {
         className="rounded-full border border-blue-700 px-3 py-1 font-semibold text-blue-800 disabled:opacity-60 dark:border-blue-400 dark:text-blue-300"
       >
         <span aria-hidden="true">🎤 </span>
-        {listening ? "Stop listening" : "Ask by voice"}
+        {listening ? t("voice.stop") : t("voice.ask")}
       </button>
-      <label htmlFor={languageId}>Speak in</label>
+      <label htmlFor={languageId}>{t("voice.speakIn")}</label>
       <select
         id={languageId}
         value={language}
@@ -132,10 +134,7 @@ export function VoiceButton({ disabled, onQuestion }: VoiceButtonProps) {
       <span role="status" className="font-medium">
         {message}
       </span>
-      <p className="text-muted w-full">
-        Your browser turns the speech into text (Chrome uses Google&apos;s speech service); the text
-        is then asked like a typed question.
-      </p>
+      <p className="text-muted w-full">{t("voice.note")}</p>
     </div>
   );
 }

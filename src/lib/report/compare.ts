@@ -48,16 +48,22 @@ export function compareCategories(now: ByCategory, before: ByCategory): Category
   });
 }
 
-/** "up 20%", "down 5%", "new", "gone", "unchanged". */
-export function describeChange(change: CategoryChange): string {
+export type ChangeKey =
+  "compare.same" | "compare.new" | "compare.none" | "compare.up" | "compare.down";
+
+/** Which message (lib/i18n, compare.*) describes the change; up and down take {percent}. */
+export function changeKey(change: CategoryChange): ChangeKey {
   if (change.direction === "same") {
-    return "unchanged";
+    return "compare.same";
   }
   if (change.percent === null) {
-    return "new this time";
+    return "compare.new";
   }
   if (change.now === "0") {
-    return "none this time";
+    return "compare.none";
   }
-  return `${change.direction} ${String(Math.abs(change.percent))}%`;
+  return change.direction === "up" ? "compare.up" : "compare.down";
 }
+
+/** The size of the change in whole percent, without its sign (the key says the direction). */
+export const changePercent = (change: CategoryChange): number => Math.abs(change.percent ?? 0);

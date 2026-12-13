@@ -1,12 +1,14 @@
 "use client";
 /** The currency the whole report is totalled in. Each receipt keeps its own currency too. */
 import { REPORT_CURRENCIES } from "@/lib/money/currencies";
+import { useT } from "@/features/i18n/language";
 import { setReportCurrency } from "./actions";
 
 export function CurrencyPicker({ value }: { readonly value: string }) {
+  const t = useT();
   return (
     <label data-tour="currency" className="flex items-center gap-2 text-sm font-semibold">
-      Report currency
+      {t("currency.label")}
       <select
         value={value}
         onChange={(event) => void setReportCurrency(event.currentTarget.value)}

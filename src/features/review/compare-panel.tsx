@@ -9,8 +9,8 @@ import { useMemo } from "react";
 import { db } from "@/features/intake/db";
 import { newestFirst } from "@/lib/history/archive";
 import { buildReport } from "@/lib/pipeline/build-report";
-import { CATEGORY_LABELS } from "@/lib/receipt/types";
-import { compareCategories, describeChange } from "@/lib/report/compare";
+import { useT } from "@/features/i18n/language";
+import { changeKey, changePercent, compareCategories } from "@/lib/report/compare";
 import type { ReportTotals } from "@/lib/report/totals";
 
 interface ComparePanelProps {
@@ -24,6 +24,7 @@ const DIRECTION_CLASS = {
 } as const;
 
 export function ComparePanel({ totals }: ComparePanelProps) {
+  const t = useT();
   const archives = useLiveQuery(() => db.archives.toArray());
   const storedRates = useLiveQuery(() => db.rates.toArray());
 
@@ -44,18 +45,16 @@ export function ComparePanel({ totals }: ComparePanelProps) {
   return (
     <section data-tour="compare" aria-labelledby="compare-heading" className="surface-card p-4">
       <h2 id="compare-heading" className="text-lg font-semibold">
-        Compared with {previous.name}
+        {t("compare.heading", { name: previous.name })}
       </h2>
-      <p className="text-muted text-sm">
-        Each category of this report against your last past report in {totals.currency}.
-      </p>
+      <p className="text-muted text-sm">{t("compare.help", { currency: totals.currency })}</p>
       <ul className="mt-2 space-y-1 text-sm">
         {changes.map((change) => (
           <li key={change.category} className="flex justify-between gap-4">
             <span>
-              {CATEGORY_LABELS[change.category]}{" "}
+              {t(`category.${change.category}`)}{" "}
               <span className={`font-semibold ${DIRECTION_CLASS[change.direction]}`}>
-                {describeChange(change)}
+                {t(changeKey(change), { percent: changePercent(change) })}
               </span>
             </span>
             <span className="text-muted tabular-nums">

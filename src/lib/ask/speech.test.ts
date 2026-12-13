@@ -1,7 +1,7 @@
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { MAX_QUESTION_LENGTH } from "./api";
-import { heardQuestion, isSpeechLanguage, speechErrorMessage, type SpeechResults } from "./speech";
+import { heardQuestion, isSpeechLanguage, speechErrorKey, type SpeechResults } from "./speech";
 
 const results = (...phrases: string[][]): SpeechResults =>
   phrases.map((alternatives) => alternatives.map((transcript) => ({ transcript })));
@@ -36,11 +36,11 @@ describe("spoken questions", () => {
   it("knows the languages it offers and says what went wrong in plain words", () => {
     expect(isSpeechLanguage("hi-IN")).toBe(true);
     expect(isSpeechLanguage("fr-FR")).toBe(false);
-    expect(speechErrorMessage("not-allowed")).toMatch(/microphone is blocked/);
-    expect(speechErrorMessage("service-not-allowed")).toMatch(/microphone is blocked/);
-    expect(speechErrorMessage("no-speech")).toMatch(/Nothing was heard/);
-    expect(speechErrorMessage("audio-capture")).toMatch(/No microphone/);
-    expect(speechErrorMessage("network")).toMatch(/could not be reached/);
-    expect(speechErrorMessage("aborted")).toMatch(/Type the question/);
+    expect(speechErrorKey("not-allowed")).toBe("voice.error.notAllowed");
+    expect(speechErrorKey("service-not-allowed")).toBe("voice.error.notAllowed");
+    expect(speechErrorKey("no-speech")).toBe("voice.error.noSpeech");
+    expect(speechErrorKey("audio-capture")).toBe("voice.error.noMicrophone");
+    expect(speechErrorKey("network")).toBe("voice.error.network");
+    expect(speechErrorKey("aborted")).toBe("voice.error.other");
   });
 });

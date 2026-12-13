@@ -27,5 +27,9 @@ Design choices that axe cannot check:
   before the first paint, so the screen never flashes; System follows the computer and changes
   with it. axe runs in both themes, and an e2e test checks the switch overrides the system
   setting and survives a reload.
+- English or Hindi: the language switch is labelled in both languages (भाषा / Language), so a
+  person who reads only one can still find it. Choosing हिन्दी sets `<html lang="hi">` before
+  the first paint, so screen readers switch voice, and loads a Devanagari font. axe runs on the
+  Hindi screen too ([`e2e/hindi.spec.ts`](../e2e/hindi.spec.ts)).
 
 Known gap: not yet tested with a physical screen reader.

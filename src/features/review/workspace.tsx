@@ -10,6 +10,7 @@ import { ExportButtons } from "@/features/export/export-buttons";
 import { PolicyPanel } from "@/features/policy/policy-panel";
 import { TelegramPanel } from "@/features/telegram/telegram-panel";
 import { useTelegramReplies } from "@/features/telegram/use-telegram-replies";
+import { useT } from "@/features/i18n/language";
 import { GuidedTour } from "@/features/tour/guided-tour";
 import { receiptTitle } from "@/lib/pipeline/continuation";
 import { receiptStage } from "@/lib/pipeline/progress";
@@ -30,6 +31,7 @@ import { useChecks } from "./use-checks";
 import { useLiveReport } from "./use-report";
 
 export function Workspace() {
+  const t = useT();
   const { loaded, records, currency, report, progress } = useLiveReport();
   const rows = new Map(report.rows.map((row) => [row.id, row]));
   const titles = new Map(records.map((record) => [record.id, receiptTitle(record)]));
@@ -79,7 +81,9 @@ export function Workspace() {
           <GuidedTour reportCurrency={currency} hasReceipts={records.length > 0} />
         </div>
         <p role="status" className="text-sm font-medium">
-          {progress.busy ? `Agent working: ${progress.done} of ${progress.total} done` : ""}
+          {progress.busy
+            ? t("workspace.working", { done: progress.done, total: progress.total })
+            : ""}
         </p>
       </div>
       <UndoBar />
@@ -97,7 +101,7 @@ export function Workspace() {
         {hasReceipts ? (
           <section aria-labelledby="receipts-heading" className="space-y-4">
             <h2 id="receipts-heading" className="text-lg font-semibold">
-              Receipts ({records.length})
+              {t("workspace.receipts", { count: records.length })}
             </h2>
             {records.map((record) => (
               <ReceiptCard

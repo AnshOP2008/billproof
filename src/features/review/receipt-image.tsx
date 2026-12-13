@@ -7,6 +7,7 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { useEffect, useRef, useState } from "react";
 import type { OcrWord } from "@/lib/receipt/locate";
 import { db } from "@/features/intake/db";
+import { useT } from "@/features/i18n/language";
 
 interface ReceiptImageProps {
   readonly id: string;
@@ -16,6 +17,7 @@ interface ReceiptImageProps {
 }
 
 export function ReceiptImage({ id, label, boxes = [] }: ReceiptImageProps) {
+  const t = useT();
   const image = useLiveQuery(() => db.images.get(id), [id]);
   const imageRef = useRef<HTMLImageElement>(null);
   const [size, setSize] = useState<{ width: number; height: number } | null>(null);
@@ -34,7 +36,7 @@ export function ReceiptImage({ id, label, boxes = [] }: ReceiptImageProps) {
   if (image === undefined) {
     return (
       <div className="text-muted flex h-48 items-center justify-center rounded-lg border text-sm">
-        No image
+        {t("card.noImage")}
       </div>
     );
   }
@@ -44,7 +46,7 @@ export function ReceiptImage({ id, label, boxes = [] }: ReceiptImageProps) {
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         ref={imageRef}
-        alt={`Receipt: ${label}`}
+        alt={t("card.imageAlt", { title: label })}
         onLoad={(event) => {
           const { naturalWidth, naturalHeight } = event.currentTarget;
           setSize({ width: naturalWidth, height: naturalHeight });

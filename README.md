@@ -11,6 +11,43 @@ paid in rupees, euros, yen and dollars. By hand that is an evening of typing, lo
 exchange rates and arguing over who owes whom; here it is one drop, a few confirmations and a
 download. This README is updated in the same commit as the code and describes only what exists.
 
+## The problem, and who it is for
+
+**The problem.** After a work trip, someone has to turn a bag of crumpled bills, PDF invoices and
+payment screenshots into an expense report. Each receipt is typed by hand, in whatever language
+it was printed in; each foreign amount needs the exchange rate _for that day_; blurry, cut-off,
+wrong and duplicate receipts slip through; and the finance team then sends the report back.
+It takes an evening, and the mistakes cost real money in both directions.
+
+**Who it is for.**
+
+- **People who travel for work** (sales, consultants, field staff) and file the claim.
+- **Small teams, clubs and student groups** who share a trip and must split it fairly.
+- **Freelancers** who bill clients for expenses and need a clean PDF, CSV or Excel file.
+- **Finance and approvers** on the other side, who get a report where every number is checked,
+  every problem is named, and policy breaks are already flagged.
+
+**What it does.** Drop in photos, PDFs or screenshots, in any language and currency. An AI model
+reads each one into fields; code then checks the arithmetic against the printed total,
+cross-checks the photo with OCR, converts each amount at the ECB rate for its own date, and flags
+blurry, missing, mismatched and duplicate receipts instead of guessing. Every field shows how sure
+the app is; you confirm or correct it, and the totals, charts and downloads (CSV, Excel, PDF,
+QuickBooks/Xero) update at once. You can ask questions about your spending in English or Hindi,
+by text or voice, and read the whole screen in English or हिन्दी.
+
+**How it uses AI** (details in [How the AI is used](#how-the-ai-is-used-and-what-happens-when-it-is-wrong)):
+
+1. **Reading receipts:** a vision model fills a strict schema (merchant, date, total, tax,
+   currency, line items, category), with a chain of four providers so one outage does not stop
+   the app. A second model re-reads when the first is unsure.
+2. **Answering questions:** a tool-calling agent answers "how much on meals in March?" by calling
+   code tools over your rows; any number it did not get from a tool is flagged.
+3. **Turning a written policy into rules:** "Meals up to 1500 per person, no alcohol" becomes
+   validated rules that code checks on every receipt.
+
+The AI never has the last word on money: amounts are parsed, added up and converted in code
+with exact decimals, and nothing below "Sure" is counted until a person confirms it.
+
 ## For evaluators
 
 > **Judging the code? Three files show all the work without reading every line:**
@@ -52,7 +89,9 @@ download. This README is updated in the same commit as the code and describes on
   receipt and press **Undo**; under Past reports press **Start a new report** and add receipts
   again to see each category **compared with** the last report; the Bengaluru cab card shows its
   **GSTIN with the check digit verified** (the Delhi dhaba shows GST but no GSTIN, so it gets a
-  note: a GST reclaim needs one); switch **Theme** (top right) between System, Light and Dark.
+  note: a GST reclaim needs one); switch **Theme** (top right) between System, Light and Dark; choose **भाषा / Language → हिन्दी**
+  (top right) and the whole screen, receipt cards, totals, downloads and panels, reads in Hindi,
+  with the same amounts, and stays in Hindi after a reload.
 - **Your receipts stay in your browser** (IndexedDB). Each image goes to an AI model only to be
   read; there is no account and no server database of receipts. (Photos sent through the
   optional Telegram bot pass through Telegram; the server only queues their file ids until the
@@ -87,13 +126,13 @@ The full requirement → test table, with counts and coverage, is in
 
 ### Evidence per judging criterion
 
-| Criterion   | Where to look                                                                                                                                                                                                                                                                                                                                                                                                           |
-| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| It works    | One click: **Load sample trip**. The six judge tests above, automated in [`e2e/`](e2e) on a production build; field accuracy 50/50 with real models in [`EVAL.md`](docs/EVAL.md); a provider outage falls through four models, then to typing by hand                                                                                                                                                                   |
-| Use of AI   | Schema-constrained vision reading with a [four-provider chain](src/lib/extract/fallback.ts); [confidence computed from evidence](src/lib/receipt/confidence.ts) with a second read by a different model; a [tool-calling Q&A agent](src/lib/ask/tools.ts); policies turned into [validated rules](src/lib/policy/rules.ts)                                                                                              |
-| Engineering | 356 unit and property tests at 99.2 % coverage, a settle-up oracle, 53 e2e runs with axe, a [live smoke script](scripts/verify-live.mjs), Lighthouse 100 in all four categories on desktop (mobile 98/100/100/100), [CI](.github/workflows/ci.yml) (lint, types, tests, build, audit, gitleaks, e2e), [CodeQL](.github/workflows/codeql.yml), Dependabot, [ADRs](docs/adr/), [engineering log](docs/ENGINEERING_LOG.md) |
-| Usefulness  | Any language and currency, rates for each receipt's own date, a ready-to-file checklist, report details and a budget, tax per currency for reclaims, split costs with fewest payments, spending policies in plain words, receipts from Telegram or the phone camera, a PDF with every receipt image; no sign-up, receipts stay in the browser and details and policy are remembered for next month                      |
-| Demo        | [`docs/DEMO.md`](docs/DEMO.md): three minutes, the six judge tests in order, all on the sample trip                                                                                                                                                                                                                                                                                                                     |
+| Criterion   | Where to look                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| It works    | One click: **Load sample trip**. The six judge tests above, automated in [`e2e/`](e2e) on a production build; field accuracy 50/50 with real models in [`EVAL.md`](docs/EVAL.md); a provider outage falls through four models, then to typing by hand                                                                                                                                                                                           |
+| Use of AI   | Schema-constrained vision reading with a [four-provider chain](src/lib/extract/fallback.ts); [confidence computed from evidence](src/lib/receipt/confidence.ts) with a second read by a different model; a [tool-calling Q&A agent](src/lib/ask/tools.ts); policies turned into [validated rules](src/lib/policy/rules.ts)                                                                                                                      |
+| Engineering | 382 unit and property tests at 99.1 % coverage, a settle-up oracle, 59 e2e runs with axe (light, dark and Hindi), a [live smoke script](scripts/verify-live.mjs), Lighthouse 100 in all four categories on desktop (mobile 98/100/100/100), [CI](.github/workflows/ci.yml) (lint, types, tests, build, audit, gitleaks, e2e), [CodeQL](.github/workflows/codeql.yml), Dependabot, [ADRs](docs/adr/), [engineering log](docs/ENGINEERING_LOG.md) |
+| Usefulness  | Any language and currency, rates for each receipt's own date, a ready-to-file checklist, report details and a budget, tax per currency for reclaims, split costs with fewest payments, spending policies in plain words, receipts from Telegram or the phone camera, a PDF with every receipt image; no sign-up, receipts stay in the browser and details and policy are remembered for next month                                              |
+| Demo        | [`docs/DEMO.md`](docs/DEMO.md): three minutes, the six judge tests in order, all on the sample trip                                                                                                                                                                                                                                                                                                                                             |
 
 ### Why someone comes back next month
 
@@ -241,7 +280,10 @@ can be typed by hand; the rest of the report keeps working.
 - Free model tiers have small rate limits; a busy minute falls through the chain to slower models.
 - Voice questions need a browser with speech recognition (Chrome, Edge, Safari); Firefox has none,
   so the button is hidden there. Chrome sends the audio to Google's speech service to do it.
-- Hindi is supported for questions and answers, not for the rest of the screen, which is in English.
+- In Hindi, the screen's own words are translated, but text made by the checks (problem
+  descriptions, audit notes, readiness items, policy rule descriptions), the guided tour, the AI's
+  readings, and the PDF, CSV and Excel files stay in English. Amounts, dates and currency codes are
+  shown the same in both languages.
 - The Excel file stores each total with its formula; Excel recalculates on opening, and a cell
   edited there changes the totals in that file only, not in the app.
 
@@ -266,11 +308,18 @@ can be typed by hand; the rest of the report keeps working.
 
 ## Run locally
 
+Needs Node.js 22 or newer.
+
 ```bash
 npm ci
 cp .env.example .env.local   # fill in the keys
-npm run dev
+npm run dev                  # http://localhost:3000
 ```
+
+One AI key is enough to read receipts: `GOOGLE_GENERATIVE_AI_API_KEY` (free from Google AI
+Studio) or `GROQ_API_KEY`; the others add fallbacks. Upstash keys add rate limits and the
+Telegram hand-off, and are optional locally. Without any key the app still opens, and fields can
+be typed by hand.
 
 `npm run check` runs everything CI runs: lint, format check, type check, unit tests with
 coverage, and the production build. `npm run e2e` runs the Playwright suite against a

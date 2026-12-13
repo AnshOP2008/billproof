@@ -1,6 +1,10 @@
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { compareCategories, describeChange } from "./compare";
+import { translate } from "@/lib/i18n/catalogue";
+import { changeKey, changePercent, compareCategories, type CategoryChange } from "./compare";
+
+const describeChange = (change: CategoryChange) =>
+  translate("en", changeKey(change), { percent: changePercent(change) });
 
 describe("comparing with the last report", () => {
   it("says how each category moved, in exact percentages", () => {

@@ -62,7 +62,7 @@ test("a per-night hotel limit divides the bill by the nights printed on it", asy
   const flag = "Hotels up to 120 a night: 148.00 EUR per night, 28.00 over the limit";
   await expect(card).toContainText(flag);
   await expect(page.locator('[data-tour="readiness"]')).toContainText(flag);
-  await expect(page.getByText("1 policy flag(s) on receipts below.")).toBeVisible();
+  await expect(page.getByText("1 policy flag on receipts below.")).toBeVisible();
 
   await page.getByRole("button", { name: "Remove rule: Hotels up to 120 a night" }).click();
   await expect(card).not.toContainText("over the limit");

@@ -36,19 +36,26 @@ export function heardQuestion(results: SpeechResults): string {
   return parts.join(" ").slice(0, MAX_QUESTION_LENGTH);
 }
 
-/** Plain words for the browser's error codes. */
-export function speechErrorMessage(code: string): string {
+export type SpeechErrorKey =
+  | "voice.error.notAllowed"
+  | "voice.error.noSpeech"
+  | "voice.error.noMicrophone"
+  | "voice.error.network"
+  | "voice.error.other";
+
+/** Which plain-words message (lib/i18n, voice.error.*) fits each of the browser's error codes. */
+export function speechErrorKey(code: string): SpeechErrorKey {
   switch (code) {
     case "not-allowed":
     case "service-not-allowed":
-      return "The microphone is blocked. Allow it from the icon in the address bar, or type the question.";
+      return "voice.error.notAllowed";
     case "no-speech":
-      return "Nothing was heard. Press the microphone and ask again.";
+      return "voice.error.noSpeech";
     case "audio-capture":
-      return "No microphone was found. Type the question instead.";
+      return "voice.error.noMicrophone";
     case "network":
-      return "The browser's speech service could not be reached. Type the question instead.";
+      return "voice.error.network";
     default:
-      return "Speech could not be turned into text. Type the question instead.";
+      return "voice.error.other";
   }
 }

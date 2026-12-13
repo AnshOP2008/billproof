@@ -4,6 +4,7 @@
  * currency, replaces the converted amount for this receipt. Code still does every sum.
  */
 import { useId, useState, type FormEvent } from "react";
+import { useT } from "@/features/i18n/language";
 import { chargedIn } from "@/lib/pipeline/charged";
 import type { ReceiptRecord } from "@/lib/pipeline/record";
 import { clearCharged, setCharged } from "./actions";
@@ -17,6 +18,7 @@ interface ChargedEditorProps {
 }
 
 export function ChargedEditor({ record, reportCurrency }: ChargedEditorProps) {
+  const t = useT();
   const id = useId();
   const [message, setMessage] = useState("");
   const charged = chargedIn(record, reportCurrency);
@@ -29,12 +31,12 @@ export function ChargedEditor({ record, reportCurrency }: ChargedEditorProps) {
       typeof amount === "string" ? amount : "",
       reportCurrency,
     );
-    setMessage(result.ok ? "Statement amount saved." : result.error);
+    setMessage(result.ok ? t("charged.saved") : result.error);
   }
 
   async function clear() {
     await clearCharged(record.id);
-    setMessage("Back to the ECB rate.");
+    setMessage(t("charged.cleared"));
   }
 
   return (
@@ -44,17 +46,14 @@ export function ChargedEditor({ record, reportCurrency }: ChargedEditorProps) {
     >
       <summary className="cursor-pointer font-semibold">
         {charged === null
-          ? "Bank charged a different amount?"
-          : `Charged on your statement: ${charged} ${reportCurrency}`}
+          ? t("charged.summary")
+          : t("charged.summarySet", { amount: charged, currency: reportCurrency })}
       </summary>
       <form onSubmit={(event) => void save(event)} className="mt-2 grid gap-2">
-        <p>
-          Banks add a margin to the exchange rate. Type what your statement shows and the report
-          uses it for this receipt, next to what the ECB rate would give.
-        </p>
+        <p>{t("charged.help")}</p>
         <div>
           <label htmlFor={`${id}-charged`} className="font-medium">
-            Amount charged ({reportCurrency})
+            {t("charged.amount", { currency: reportCurrency })}
           </label>
           <input
             id={`${id}-charged`}
@@ -67,7 +66,7 @@ export function ChargedEditor({ record, reportCurrency }: ChargedEditorProps) {
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <button type="submit" className="rounded-md border border-current px-3 py-1 font-medium">
-            Use this amount
+            {t("charged.use")}
           </button>
           {charged === null ? null : (
             <button
@@ -75,7 +74,7 @@ export function ChargedEditor({ record, reportCurrency }: ChargedEditorProps) {
               onClick={() => void clear()}
               className="rounded-md border border-current px-3 py-1 font-medium"
             >
-              Use the ECB rate
+              {t("charged.useEcb")}
             </button>
           )}
           <p role="status">{message}</p>

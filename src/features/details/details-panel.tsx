@@ -1,6 +1,7 @@
 "use client";
 /** Who the report is from and for, why, when, and the budget it is filed against. */
 import { useId, useState } from "react";
+import { useT } from "@/features/i18n/language";
 import { validAmount } from "@/lib/extract/normalise";
 import type { ReportDetails } from "@/lib/report/details";
 import { saveDetails } from "./details-store";
@@ -18,6 +19,7 @@ const INPUT_CLASS =
   "mt-1 w-full rounded-md border border-neutral-500 bg-white px-2 py-1.5 text-sm text-neutral-950 dark:bg-neutral-900 dark:text-neutral-50";
 
 export function DetailsPanel({ details, currency, ready }: DetailsPanelProps) {
+  const t = useT();
   const id = useId();
   const [draft, setDraft] = useState<ReportDetails>(details);
   const budgetInvalid = draft.budget.trim() !== "" && validAmount(draft.budget) === null;
@@ -50,21 +52,21 @@ export function DetailsPanel({ details, currency, ready }: DetailsPanelProps) {
       className="surface-card p-4"
     >
       <h2 id={`${id}-heading`} className="text-lg font-semibold">
-        Report details
+        {t("details.heading")}
       </h2>
-      <p className="text-muted text-sm">Printed at the top of the PDF. Saved in this browser.</p>
+      <p className="text-muted text-sm">{t("details.help")}</p>
       <div className="mt-2 grid gap-2">
-        {field("preparedBy", "Your name")}
-        {field("reportFor", "Report for", "text", "Client, club or team")}
-        {field("purpose", "Purpose", "text", "Sales visit to Berlin and Tokyo")}
+        {field("preparedBy", t("details.name"))}
+        {field("reportFor", t("details.reportFor"), "text", t("details.reportForHint"))}
+        {field("purpose", t("details.purpose"), "text", t("details.purposeHint"))}
         <div className="grid grid-cols-2 gap-2">
-          {field("tripStart", "From", "date")}
-          {field("tripEnd", "To", "date")}
+          {field("tripStart", t("details.from"), "date")}
+          {field("tripEnd", t("details.to"), "date")}
         </div>
-        {field("budget", `Budget (${currency}, optional)`, "text", "50000")}
+        {field("budget", t("details.budget", { currency }), "text", "50000")}
         {budgetInvalid ? (
           <p className="text-sm font-medium text-red-800 dark:text-red-300">
-            Enter the budget as an amount, such as 50000 or 1,250.00
+            {t("details.budgetInvalid")}
           </p>
         ) : null}
       </div>

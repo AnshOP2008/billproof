@@ -2,22 +2,25 @@
  * "Ready to file?": what is still to chase before the report goes out. Each receipt line jumps
  * to the card where it is fixed.
  */
+import { useT } from "@/features/i18n/language";
 import type { Readiness } from "@/lib/report/readiness";
 
 export function ReadinessPanel({ readiness }: { readonly readiness: Readiness }) {
+  const t = useT();
   return (
     <section data-tour="readiness" aria-labelledby="readiness-heading" className="surface-card p-4">
       <h2 id="readiness-heading" className="text-lg font-semibold">
-        Ready to file?
+        {t("readiness.heading")}
       </h2>
       {readiness.ready ? (
         <p className="mt-1 text-sm font-semibold text-green-800 dark:text-green-300">
-          <span aria-hidden="true">✓ </span>Ready: every receipt is checked and counted.
+          <span aria-hidden="true">✓ </span>
+          {t("readiness.ready")}
         </p>
       ) : (
         <>
           <p className="mt-1 text-sm font-semibold text-amber-800 dark:text-amber-300">
-            {readiness.count} thing{readiness.count === 1 ? "" : "s"} to chase before you file
+            {t("readiness.count", { count: readiness.count })}
           </p>
           <ul className="mt-2 space-y-2 text-sm">
             {readiness.general.map((item) => (

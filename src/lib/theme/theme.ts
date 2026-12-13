@@ -12,12 +12,6 @@ export type Theme = "light" | "dark";
 export const THEME_STORAGE_KEY = "billproof-theme";
 const DARK_QUERY = "(prefers-color-scheme: dark)";
 
-export const THEME_LABELS: Record<ThemeChoice, string> = {
-  system: "System",
-  light: "Light",
-  dark: "Dark",
-};
-
 export function isThemeChoice(value: unknown): value is ThemeChoice {
   return THEME_CHOICES.some((choice) => choice === value);
 }

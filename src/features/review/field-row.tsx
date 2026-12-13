@@ -5,8 +5,8 @@
  */
 import { useId, useState, type FormEvent } from "react";
 import type { EffectiveField } from "@/lib/pipeline/record";
-import { CATEGORIES, CATEGORY_LABELS, type ReviewedField } from "@/lib/receipt/types";
-import { FIELD_LABELS } from "@/lib/pipeline/issues";
+import { CATEGORIES, type ReviewedField } from "@/lib/receipt/types";
+import { useT } from "@/features/i18n/language";
 import { confirmField, correctField } from "./actions";
 import { LEVEL_STYLE } from "./confidence-style";
 
@@ -19,6 +19,7 @@ interface FieldRowProps {
 }
 
 export function FieldRow({ receiptId, field, effective, onShow }: FieldRowProps) {
+  const t = useT();
   const id = useId();
   const [error, setError] = useState("");
   const style = LEVEL_STYLE[effective.level];
@@ -44,9 +45,11 @@ export function FieldRow({ receiptId, field, effective, onShow }: FieldRowProps)
     >
       <div className="flex items-center justify-between gap-2">
         <label htmlFor={id} className="text-sm font-semibold">
-          {FIELD_LABELS[field]}
+          {t(`field.${field}`)}
         </label>
-        <span className="text-xs font-semibold tracking-wide uppercase">{style.label}</span>
+        <span className="text-xs font-semibold tracking-wide uppercase">
+          {t(`level.${effective.level}`)}
+        </span>
       </div>
       <div className="mt-1 flex gap-2">
         <FieldInput
@@ -61,7 +64,7 @@ export function FieldRow({ receiptId, field, effective, onShow }: FieldRowProps)
           type="submit"
           className="rounded-md border border-current px-3 text-sm font-medium hover:bg-black/5 dark:hover:bg-white/10"
         >
-          Save
+          {t("field.save")}
         </button>
       </div>
       <p id={whyId} className="mt-1 text-xs">
@@ -78,7 +81,7 @@ export function FieldRow({ receiptId, field, effective, onShow }: FieldRowProps)
           onClick={() => void confirmField(receiptId, field)}
           className="mt-2 text-sm font-medium underline underline-offset-2"
         >
-          This is right: confirm {FIELD_LABELS[field].toLowerCase()}
+          {t("field.confirm", { field: t(`field.${field}`).toLowerCase() })}
         </button>
       ) : null}
     </form>
@@ -98,6 +101,7 @@ const INPUT_CLASS =
   "min-w-0 flex-1 rounded-md border border-neutral-500 bg-white px-2 py-1.5 text-neutral-950 dark:bg-neutral-900 dark:text-neutral-50";
 
 function FieldInput({ id, field, value, describedBy, invalid, onShow }: FieldInputProps) {
+  const t = useT();
   const shared = {
     id,
     name: "value",
@@ -111,11 +115,11 @@ function FieldInput({ id, field, value, describedBy, invalid, onShow }: FieldInp
     return (
       <select key={value ?? "none"} defaultValue={value ?? ""} {...shared}>
         <option value="" disabled>
-          Choose a category
+          {t("field.chooseCategory")}
         </option>
         {CATEGORIES.map((category) => (
           <option key={category} value={category}>
-            {CATEGORY_LABELS[category]}
+            {t(`category.${category}`)}
           </option>
         ))}
       </select>
@@ -125,7 +129,7 @@ function FieldInput({ id, field, value, describedBy, invalid, onShow }: FieldInp
     <input
       key={value ?? "none"}
       defaultValue={value ?? ""}
-      placeholder={value === null ? "Not found on the receipt" : undefined}
+      placeholder={value === null ? t("field.notOnReceipt") : undefined}
       inputMode={field === "total" || field === "tax" ? "decimal" : undefined}
       autoComplete="off"
       {...shared}

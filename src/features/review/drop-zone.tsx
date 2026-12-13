@@ -6,6 +6,7 @@
 import { useEffect, useId, useState } from "react";
 import { ACCEPTED_FILES, addFiles, MAX_FILES_PER_DROP } from "@/features/intake/add-files";
 import { enqueueReceipts } from "@/features/intake/queue";
+import { useT } from "@/features/i18n/language";
 import { loadSampleTrip } from "@/features/samples/load-sample";
 import { errorMessage } from "@/lib/shared/guards";
 
@@ -14,6 +15,7 @@ interface DropZoneProps {
 }
 
 export function DropZone({ reportCurrency }: DropZoneProps) {
+  const t = useT();
   const inputId = useId();
   const [dragging, setDragging] = useState(false);
   const [message, setMessage] = useState("");
@@ -22,25 +24,23 @@ export function DropZone({ reportCurrency }: DropZoneProps) {
     if (files.length === 0) {
       return;
     }
-    setMessage(`Adding ${files.length} file${files.length === 1 ? "" : "s"}…`);
+    setMessage(t("drop.adding", { count: files.length }));
     try {
       const ids = await addFiles(files);
       enqueueReceipts(ids, reportCurrency);
-      setMessage(`Added ${ids.length} receipt${ids.length === 1 ? "" : "s"}. Reading now.`);
+      setMessage(t("drop.added", { count: ids.length }));
     } catch (error) {
-      setMessage(`Could not add the files: ${errorMessage(error)}`);
+      setMessage(t("drop.addFailed", { error: errorMessage(error) }));
     }
   }
 
   async function loadSamples() {
-    setMessage("Loading the sample trip…");
+    setMessage(t("drop.loadingSamples"));
     try {
       const count = await loadSampleTrip(reportCurrency);
-      setMessage(
-        `Added ${count} sample receipts from a trip to Bengaluru, Delhi, Berlin, Tokyo and New York.`,
-      );
+      setMessage(t("drop.samplesAdded", { count }));
     } catch (error) {
-      setMessage(`Could not load the samples: ${errorMessage(error)}`);
+      setMessage(t("drop.samplesFailed", { error: errorMessage(error) }));
     }
   }
 
@@ -61,21 +61,21 @@ export function DropZone({ reportCurrency }: DropZoneProps) {
         htmlFor={inputId}
         className="inline-block cursor-pointer rounded-lg bg-blue-700 px-5 py-3 font-semibold text-white hover:bg-blue-800"
       >
-        Add receipts
+        {t("drop.add")}
       </label>
       <button
         type="button"
         onClick={() => void loadSamples()}
         className="ml-3 rounded-lg border-2 border-blue-700 px-5 py-2.5 font-semibold text-blue-800 hover:bg-blue-50 dark:border-blue-400 dark:text-blue-300 dark:hover:bg-blue-950"
       >
-        Load sample trip
+        {t("drop.sample")}
       </button>
       <span className="hidden pointer-coarse:inline">
         <label
           htmlFor={`${inputId}-camera`}
           className="ml-3 inline-block cursor-pointer rounded-lg border-2 border-blue-700 px-5 py-2.5 font-semibold text-blue-800 dark:border-blue-400 dark:text-blue-300"
         >
-          Take a photo
+          {t("drop.photo")}
         </label>
         <input
           id={`${inputId}-camera`}
@@ -102,22 +102,17 @@ export function DropZone({ reportCurrency }: DropZoneProps) {
           void accept(files);
         }}
       />
-      <p className="text-muted mt-3 text-sm">
-        Photos, screenshots or PDFs, up to {MAX_FILES_PER_DROP} at a time. Drop them here or paste
-        with Ctrl+V. Each image is sent to an AI model to be read; your receipts and report are
-        stored only in this browser.
-      </p>
+      <p className="text-muted mt-3 text-sm">{t("drop.help", { max: MAX_FILES_PER_DROP })}</p>
       <p className="text-muted mt-1 text-sm">
-        No receipts to hand?{" "}
+        {t("drop.noReceipts")}{" "}
         <a
           href="/samples/billproof-sample-receipts.zip"
           download
           className="font-medium text-blue-800 underline dark:text-blue-300"
         >
-          Download the sample receipts
+          {t("drop.downloadSamples")}
         </a>{" "}
-        (11 photos in four languages, plus a blurry, a cropped and a duplicate one) and upload them
-        yourself.
+        {t("drop.samplesNote")}
       </p>
       <p role="status" className="mt-2 text-sm font-medium">
         {message}

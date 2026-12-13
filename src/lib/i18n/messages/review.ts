@@ -1,0 +1,97 @@
+/** One receipt card: its fields, confidence, the agent's steps and the editors under it. */
+import type { Entry } from "../translate";
+
+export const review = {
+  "level.high": { en: "Sure", hi: "पक्का" },
+  "level.medium": { en: "Check", hi: "जाँचें" },
+  "level.low": { en: "Unsure", hi: "संदेह" },
+
+  "status.pending": { en: "Waiting", hi: "प्रतीक्षा में" },
+  "status.running": { en: "Running", hi: "चल रहा है" },
+  "status.done": { en: "Done", hi: "पूरा" },
+  "status.warning": { en: "Needs a look", hi: "देखना ज़रूरी" },
+  "status.failed": { en: "Failed", hi: "विफल" },
+  "status.skipped": { en: "Skipped", hi: "छोड़ा गया" },
+
+  "step.quality": { en: "Image quality", hi: "तस्वीर की गुणवत्ता" },
+  "step.read": { en: "AI read", hi: "AI ने पढ़ा" },
+  "step.verify": { en: "Verify", hi: "जाँच" },
+  "step.convert": { en: "Currency", hi: "मुद्रा" },
+  "step.checks": { en: "Report checks", hi: "रिपोर्ट जाँच" },
+  "step.list": { en: "What the agent did", hi: "एजेंट ने क्या किया" },
+
+  "card.policyFlags": { en: "Policy flags", hi: "नीति चेतावनियाँ" },
+  "card.policy": { en: "Policy: {flag}", hi: "नीति: {flag}" },
+  "card.auditNotes": { en: "Audit notes", hi: "ऑडिट नोट" },
+  "card.audit": { en: "Audit: {note}", hi: "ऑडिट: {note}" },
+  "card.readAgain": { en: "Read again", hi: "फिर से पढ़ें" },
+  "card.remove": { en: "Remove receipt", hi: "रसीद हटाएँ" },
+  "card.counted": { en: "Counted: {amount} {currency}", hi: "गिना गया: {amount} {currency}" },
+  "card.notCounted": { en: "Not in the total yet", hi: "अभी कुल में नहीं" },
+  "card.noProblems": { en: "No problems found.", hi: "कोई समस्या नहीं मिली।" },
+  "card.problems": { en: "Problems found", hi: "मिली समस्याएँ" },
+  "card.seeOther": { en: "See the other receipt", hi: "दूसरी रसीद देखें" },
+  "card.keepBoth": { en: "Not a duplicate: keep both", hi: "दोहराव नहीं है: दोनों रखें" },
+  "card.outlined": {
+    en: "Outlined on the photo: where the {field} is printed, found by the separate OCR check.",
+    hi: "फ़ोटो पर घेरा: जहाँ {field} छपा है, अलग OCR जाँच से मिला।",
+  },
+  "card.notFoundByOcr": {
+    en: "The OCR check did not find this {field} on the photo. Compare it by eye.",
+    hi: "OCR जाँच को फ़ोटो पर यह {field} नहीं मिला। आँख से मिलान करें।",
+  },
+  "card.noImage": { en: "No image", hi: "कोई तस्वीर नहीं" },
+  "card.imageAlt": { en: "Receipt: {title}", hi: "रसीद: {title}" },
+
+  "field.save": { en: "Save", hi: "सहेजें" },
+  "field.confirm": { en: "This is right: confirm {field}", hi: "यह सही है: {field} पक्का करें" },
+  "field.chooseCategory": { en: "Choose a category", hi: "श्रेणी चुनें" },
+  "field.notOnReceipt": { en: "Not found on the receipt", hi: "रसीद पर नहीं मिला" },
+
+  "taxId.list": { en: "Tax numbers on this receipt", hi: "इस रसीद पर टैक्स नंबर" },
+  "taxId.vat": { en: "VAT number", hi: "VAT नंबर" },
+  "taxId.correct": { en: "✓ check digit correct", hi: "✓ जाँच अंक सही" },
+  "taxId.wrong": {
+    en: "✗ check digit wrong: compare with the photo",
+    hi: "✗ जाँच अंक ग़लत: फ़ोटो से मिलान करें",
+  },
+
+  "charged.summary": { en: "Bank charged a different amount?", hi: "बैंक ने अलग राशि काटी?" },
+  "charged.summarySet": {
+    en: "Charged on your statement: {amount} {currency}",
+    hi: "आपके स्टेटमेंट पर कटा: {amount} {currency}",
+  },
+  "charged.help": {
+    en: "Banks add a margin to the exchange rate. Type what your statement shows and the report uses it for this receipt, next to what the ECB rate would give.",
+    hi: "बैंक विनिमय दर पर अपना मार्जिन जोड़ते हैं। आपके स्टेटमेंट पर जो राशि है वह लिखें; रिपोर्ट इस रसीद के लिए वही लेगी, और साथ में ECB दर वाली राशि भी दिखाएगी।",
+  },
+  "charged.amount": { en: "Amount charged ({currency})", hi: "कटी राशि ({currency})" },
+  "charged.use": { en: "Use this amount", hi: "यही राशि लें" },
+  "charged.useEcb": { en: "Use the ECB rate", hi: "ECB दर लें" },
+  "charged.saved": { en: "Statement amount saved.", hi: "स्टेटमेंट की राशि सहेजी गई।" },
+  "charged.cleared": { en: "Back to the ECB rate.", hi: "फिर से ECB दर पर।" },
+
+  "attendees.summary": { en: "Who was there?", hi: "कौन-कौन था?" },
+  "attendees.people": { en: "{people} people", hi: "{people} लोग" },
+  "attendees.peopleEach": {
+    en: "{people} people: {each} {currency} each",
+    hi: "{people} लोग: हर एक {each} {currency}",
+  },
+  "attendees.label": {
+    en: "Attendees, with company for guests (comma-separated)",
+    hi: "मौजूद लोग, मेहमानों के साथ उनकी कंपनी (अल्पविराम से अलग)",
+  },
+  "attendees.help": {
+    en: "Approvers ask who was at a business meal; a per-person policy limit divides the bill by this count.",
+    hi: "मंज़ूरी देने वाले पूछते हैं कि बिज़नेस भोजन पर कौन था; प्रति व्यक्ति नीति सीमा बिल को इसी गिनती से बाँटती है।",
+  },
+  "attendees.saveButton": { en: "Save attendees", hi: "लोग सहेजें" },
+  "attendees.saved": { en: "Attendees saved.", hi: "लोग सहेजे गए।" },
+
+  "split.summary": { en: "Split this cost", hi: "यह खर्च बाँटें" },
+  "split.summaryPaid": { en: "Split this cost: paid by {name}", hi: "यह खर्च बाँटें: {name} ने भरा" },
+  "split.paidBy": { en: "Paid by", hi: "किसने भरा" },
+  "split.sharedBy": { en: "Shared by (comma-separated)", hi: "किन-किन में बँटा (अल्पविराम से अलग)" },
+  "split.saveButton": { en: "Save split", hi: "बँटवारा सहेजें" },
+  "split.saved": { en: "Split saved.", hi: "बँटवारा सहेजा गया।" },
+} as const satisfies Record<string, Entry>;

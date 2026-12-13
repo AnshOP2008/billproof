@@ -4,6 +4,7 @@
  * so a person can see exactly what will be enforced, and remove any they disagree with.
  */
 import { useId, useState, type FormEvent } from "react";
+import { useT } from "@/features/i18n/language";
 import { describeRule, MAX_POLICY_TEXT } from "@/lib/policy/draft";
 import type { PolicyRule } from "@/lib/policy/rules";
 import { requestRules, savePolicy, type StoredPolicy } from "./policy-store";
@@ -14,9 +15,8 @@ interface PolicyPanelProps {
   readonly violationCount: number;
 }
 
-const EXAMPLE = "Meals up to 1500 per person. No alcohol. Entertainment is not reimbursed.";
-
 export function PolicyPanel({ policy, currency, violationCount }: PolicyPanelProps) {
+  const t = useT();
   const id = useId();
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
@@ -28,7 +28,7 @@ export function PolicyPanel({ policy, currency, violationCount }: PolicyPanelPro
       return;
     }
     setBusy(true);
-    setStatus("Reading the policy…");
+    setStatus(t("policy.reading"));
     const reply = await requestRules(text, currency);
     setBusy(false);
     if (!reply.ok) {
@@ -37,8 +37,8 @@ export function PolicyPanel({ policy, currency, violationCount }: PolicyPanelPro
     }
     await savePolicy(text, reply.rules);
     const skipped =
-      reply.rejected.length > 0 ? ` Could not use: ${reply.rejected.join(", ")}.` : "";
-    setStatus(`${reply.rules.length} rule(s) saved.${skipped}`);
+      reply.rejected.length > 0 ? t("policy.rejected", { list: reply.rejected.join(", ") }) : "";
+    setStatus(t("policy.saved", { count: reply.rules.length }) + skipped);
   }
 
   async function remove(rule: PolicyRule) {
@@ -51,11 +51,11 @@ export function PolicyPanel({ policy, currency, violationCount }: PolicyPanelPro
   return (
     <section data-tour="policy" aria-labelledby={`${id}-heading`} className="surface-card p-4">
       <h2 id={`${id}-heading`} className="text-lg font-semibold">
-        Spending policy
+        {t("policy.heading")}
       </h2>
       <form onSubmit={(event) => void submit(event)} className="mt-2 space-y-2">
         <label htmlFor={id} className="text-sm">
-          Write the rules in plain words ({currency})
+          {t("policy.label", { currency })}
         </label>
         <textarea
           id={id}
@@ -64,7 +64,7 @@ export function PolicyPanel({ policy, currency, violationCount }: PolicyPanelPro
           rows={3}
           maxLength={MAX_POLICY_TEXT}
           defaultValue={policy.text}
-          placeholder={EXAMPLE}
+          placeholder={t("policy.example")}
           className="w-full rounded-md border border-neutral-500 bg-white px-2 py-1.5 text-sm text-neutral-950 dark:bg-neutral-900 dark:text-neutral-50"
         />
         <button
@@ -72,7 +72,7 @@ export function PolicyPanel({ policy, currency, violationCount }: PolicyPanelPro
           disabled={busy}
           className="rounded-md bg-blue-700 px-3 py-1.5 text-sm font-semibold text-white disabled:opacity-60"
         >
-          Turn into rules
+          {t("policy.submit")}
         </button>
       </form>
       <p role="status" className="mt-2 text-xs">
@@ -80,7 +80,7 @@ export function PolicyPanel({ policy, currency, violationCount }: PolicyPanelPro
       </p>
       {policy.rules.length > 0 ? (
         <>
-          <ul className="mt-2 space-y-1 text-sm" aria-label="Rules being checked">
+          <ul className="mt-2 space-y-1 text-sm" aria-label={t("policy.rules")}>
             {policy.rules.map((rule) => (
               <li key={rule.id} className="flex items-start justify-between gap-2">
                 <span>
@@ -92,15 +92,14 @@ export function PolicyPanel({ policy, currency, violationCount }: PolicyPanelPro
                   onClick={() => void remove(rule)}
                   className="shrink-0 text-xs underline underline-offset-2"
                 >
-                  Remove<span className="sr-only"> rule: {rule.label}</span>
+                  {t("policy.remove")}
+                  <span className="sr-only">{t("policy.removeRule", { label: rule.label })}</span>
                 </button>
               </li>
             ))}
           </ul>
           <p className="mt-2 text-sm font-medium">
-            {violationCount === 0
-              ? "No receipt breaks these rules."
-              : `${violationCount} policy flag(s) on receipts below.`}
+            {violationCount === 0 ? t("policy.none") : t("policy.flags", { count: violationCount })}
           </p>
         </>
       ) : null}

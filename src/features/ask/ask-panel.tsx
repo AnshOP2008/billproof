@@ -13,14 +13,15 @@ import { localIsoDate } from "@/lib/shared/dates";
 import { askQuestion } from "./ask-client";
 import { saveAiSummary } from "./summary-store";
 import { VoiceButton } from "./voice-button";
+import { useT } from "@/features/i18n/language";
 
 const SUGGESTIONS = [
-  "How much did we spend on local transport in March?",
-  "How much did I spend on meals?",
-  "What was my biggest expense?",
-  "How much did I spend each week?",
-  "Which receipts are not counted yet?",
-  "Summarise this report for my manager",
+  "ask.suggest1",
+  "ask.suggest2",
+  "ask.suggest3",
+  "ask.suggest4",
+  "ask.suggest5",
+  "ask.suggest6",
 ] as const;
 
 interface AskPanelProps {
@@ -33,6 +34,7 @@ interface AskPanelProps {
 }
 
 export function AskPanel({ rows, currency, paidBy, titles, fingerprint }: AskPanelProps) {
+  const t = useT();
   const inputId = useId();
   const [question, setQuestion] = useState("");
   const [busy, setBusy] = useState(false);
@@ -65,11 +67,11 @@ export function AskPanel({ rows, currency, paidBy, titles, fingerprint }: AskPan
   return (
     <section data-tour="ask" aria-labelledby={`${inputId}-heading`} className="surface-card p-4">
       <h2 id={`${inputId}-heading`} className="text-lg font-semibold">
-        Ask about your expenses
+        {t("ask.heading")}
       </h2>
       <form onSubmit={onSubmit} className="mt-2 flex gap-2">
         <label htmlFor={inputId} className="sr-only">
-          Your question
+          {t("ask.question")}
         </label>
         <input
           id={inputId}
@@ -78,7 +80,7 @@ export function AskPanel({ rows, currency, paidBy, titles, fingerprint }: AskPan
           onChange={(event) => {
             setQuestion(event.currentTarget.value);
           }}
-          placeholder="e.g. How much on taxis in March?"
+          placeholder={t("ask.placeholder")}
           className="min-w-0 flex-1 rounded-md border border-neutral-500 bg-white px-2 py-1.5 text-neutral-950 dark:bg-neutral-900 dark:text-neutral-50"
         />
         <button
@@ -86,12 +88,12 @@ export function AskPanel({ rows, currency, paidBy, titles, fingerprint }: AskPan
           disabled={busy}
           className="rounded-md bg-blue-700 px-3 font-semibold text-white disabled:opacity-60"
         >
-          Ask
+          {t("ask.submit")}
         </button>
       </form>
       <VoiceButton disabled={busy} onQuestion={(heard) => void ask(heard)} />
       <div className="mt-2 flex flex-wrap gap-2">
-        {SUGGESTIONS.map((suggestion) => (
+        {SUGGESTIONS.map((key) => t(key)).map((suggestion) => (
           <button
             key={suggestion}
             type="button"
@@ -104,15 +106,12 @@ export function AskPanel({ rows, currency, paidBy, titles, fingerprint }: AskPan
         ))}
       </div>
       <div role="status" aria-live="polite" className="mt-3 text-sm">
-        {busy ? "Working it out with the report's numbers…" : null}
+        {busy ? t("ask.working") : null}
         {reply === null ? null : (
           <Reply reply={readReply(reply)} titles={titles} askedFor={askedFor} />
         )}
       </div>
-      <p className="text-muted mt-2 text-xs">
-        Your question and the report rows (merchant, date, category, amounts) are sent to an AI
-        model. The maths is done in code, not by the model.
-      </p>
+      <p className="text-muted mt-2 text-xs">{t("ask.privacy")}</p>
     </section>
   );
 }
@@ -124,6 +123,7 @@ interface ReplyProps {
 }
 
 function Reply({ reply, titles, askedFor }: ReplyProps) {
+  const t = useT();
   const [added, setAdded] = useState(false);
   if (!reply.ok) {
     return <p className="font-medium text-red-800 dark:text-red-300">{reply.error}</p>;
@@ -134,19 +134,18 @@ function Reply({ reply, titles, askedFor }: ReplyProps) {
       <p className="text-base">{answer.text}</p>
       {answer.unverifiedNumbers.length > 0 ? (
         <p className="font-medium text-amber-800 dark:text-amber-300">
-          Not from the report&apos;s numbers, check before using:{" "}
-          {answer.unverifiedNumbers.join(", ")}
+          {t("ask.unverified", { numbers: answer.unverifiedNumbers.join(", ") })}
         </p>
       ) : null}
       {answer.receiptIds.length > 0 ? (
-        <ul className="flex flex-wrap gap-2" aria-label="Receipts this answer is based on">
+        <ul className="flex flex-wrap gap-2" aria-label={t("ask.basedOn")}>
           {answer.receiptIds.map((id) => (
             <li key={id}>
               <a
                 href={`#receipt-${id}`}
                 className="inline-block rounded-full bg-blue-100 px-3 py-1 text-xs font-medium text-blue-900 dark:bg-blue-900 dark:text-blue-50"
               >
-                {titles.get(id) ?? "Receipt"}
+                {titles.get(id) ?? t("totals.receipt")}
               </a>
             </li>
           ))}
@@ -164,7 +163,7 @@ function Reply({ reply, titles, askedFor }: ReplyProps) {
           }
           className="rounded-md border border-current px-3 py-1 text-xs font-medium disabled:opacity-60"
         >
-          {added ? "Added to the PDF" : "Add this answer to the PDF as its summary"}
+          {added ? t("ask.added") : t("ask.addToPdf")}
         </button>
       ) : null}
     </div>

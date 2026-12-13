@@ -5,17 +5,19 @@
  */
 import { useLiveQuery } from "dexie-react-hooks";
 import { useState } from "react";
+import { useT } from "@/features/i18n/language";
 import { forgetPairing, readPairing, requestPairing } from "./telegram-client";
 import { useTelegramInbox, type InboxState } from "./use-telegram-inbox";
 
-const STATE_TEXT: Record<InboxState, string> = {
-  waiting_for_pairing: "Waiting for the code in Telegram…",
-  paired: "Paired. Photos sent to the bot appear here.",
-  expired: "The pairing expired. Connect again.",
-  error: "Could not check Telegram just now; retrying.",
-};
+const STATE_TEXT = {
+  waiting_for_pairing: "telegram.waiting",
+  paired: "telegram.paired",
+  expired: "telegram.expired",
+  error: "telegram.error",
+} as const satisfies Record<InboxState, string>;
 
 export function TelegramPanel({ reportCurrency }: { readonly reportCurrency: string }) {
+  const t = useT();
   const pairing = useLiveQuery(readPairing) ?? null;
   const code = pairing?.code ?? null;
   const bot = pairing?.bot ?? null;
@@ -30,32 +32,32 @@ export function TelegramPanel({ reportCurrency }: { readonly reportCurrency: str
     }
   }
 
-  const botName = bot === null ? "the bot" : `@${bot}`;
+  const botName = bot === null ? t("telegram.theBot") : `@${bot}`;
   return (
     <section data-tour="telegram" aria-labelledby="telegram-heading" className="surface-card p-4">
       <h2 id="telegram-heading" className="text-lg font-semibold">
-        Send from your phone
+        {t("telegram.heading")}
       </h2>
       {code === null ? (
         <>
-          <p className="mt-1 text-sm">Forward receipt photos to a Telegram bot.</p>
+          <p className="mt-1 text-sm">{t("telegram.help")}</p>
           <button
             type="button"
             onClick={() => void connect()}
             className="mt-2 rounded-md border border-current px-3 py-1.5 text-sm font-medium"
           >
-            Connect Telegram
+            {t("telegram.connect")}
           </button>
         </>
       ) : (
         <div className="mt-1 space-y-2 text-sm">
           {state === "paired" ? null : (
             <p>
-              Send{" "}
+              {t("telegram.send")}{" "}
               <code className="rounded bg-neutral-200 px-1.5 py-0.5 font-semibold dark:bg-neutral-800">
                 /start {code}
               </code>{" "}
-              to{" "}
+              {t("telegram.to")}{" "}
               {bot === null ? (
                 botName
               ) : (
@@ -72,24 +74,22 @@ export function TelegramPanel({ reportCurrency }: { readonly reportCurrency: str
             </p>
           )}
           <p role="status">
-            {STATE_TEXT[state]}
-            {received > 0 ? ` ${received} received this visit.` : ""}
+            {t(STATE_TEXT[state])}
+            {received > 0 ? t("telegram.received", { count: received }) : ""}
           </p>
           <button
             type="button"
             onClick={() => void forgetPairing()}
             className="text-xs underline underline-offset-2"
           >
-            Disconnect
+            {t("telegram.disconnect")}
           </button>
         </div>
       )}
       <p role="alert" className="text-xs">
         {error}
       </p>
-      <p className="text-muted mt-2 text-xs">
-        Telegram holds the photo; this server keeps only its file id until your browser collects it.
-      </p>
+      <p className="text-muted mt-2 text-xs">{t("telegram.privacy")}</p>
     </section>
   );
 }

@@ -5,6 +5,7 @@
  * paid on this card. The statement stays in this tab: it is not saved or sent anywhere.
  */
 import { useState } from "react";
+import { useT, type Translate } from "@/features/i18n/language";
 import { addDeclaredExpense } from "@/features/review/actions";
 import { isCurrencyCode, toMoneyString } from "@/lib/money/money";
 import type { ReportRow } from "@/lib/report/totals";
@@ -23,6 +24,7 @@ const BUTTON = "rounded-md border border-current px-3 py-1 font-medium disabled:
 const FIELD = "mt-1 block w-full rounded-md border border-neutral-400 bg-transparent px-2 py-1";
 
 export function StatementPanel({ rows, reportCurrency, titles }: StatementPanelProps) {
+  const t = useT();
   const [statement, setStatement] = useState<{ name: string; value: Statement } | null>(null);
   const [currency, setCurrency] = useState(reportCurrency);
   const [message, setMessage] = useState("");
@@ -42,7 +44,7 @@ export function StatementPanel({ rows, reportCurrency, titles }: StatementPanelP
   async function loadSample() {
     const response = await fetch(SAMPLE_STATEMENT);
     setCurrency("INR");
-    read("Sample card statement", await response.text());
+    read(t("statement.sampleName"), await response.text());
   }
 
   async function addMissing(line: StatementLine) {
@@ -55,7 +57,11 @@ export function StatementPanel({ rows, reportCurrency, titles }: StatementPanelP
     });
     setMessage(
       added.ok
-        ? `Added the ${toMoneyString(line.amount, currency)} ${currency} charge from ${line.date}. Set its category on the card.`
+        ? t("statement.added", {
+            amount: toMoneyString(line.amount, currency),
+            currency,
+            date: line.date,
+          })
         : added.error,
     );
   }
@@ -63,15 +69,11 @@ export function StatementPanel({ rows, reportCurrency, titles }: StatementPanelP
   const validCurrency = isCurrencyCode(currency);
   return (
     <details data-tour="statement" className="surface-card p-4 text-sm">
-      <summary className="cursor-pointer font-semibold">Check against your card statement</summary>
+      <summary className="cursor-pointer font-semibold">{t("statement.summary")}</summary>
       <div className="mt-3 space-y-3">
-        <p>
-          Load the CSV your bank or card lets you download. Each charge is matched to a receipt with
-          the same amount, dated up to a week earlier. The file stays in this tab: it is not saved
-          or uploaded.
-        </p>
+        <p>{t("statement.help")}</p>
         <label className="block">
-          Statement currency
+          {t("statement.currency")}
           <input
             value={currency}
             onChange={(event) => setCurrency(event.target.value.trim().toUpperCase())}
@@ -80,7 +82,7 @@ export function StatementPanel({ rows, reportCurrency, titles }: StatementPanelP
           />
         </label>
         <label className="block">
-          Card statement (CSV)
+          {t("statement.file")}
           <input
             type="file"
             accept=".csv,text/csv"
@@ -89,7 +91,7 @@ export function StatementPanel({ rows, reportCurrency, titles }: StatementPanelP
           />
         </label>
         <button type="button" onClick={() => void loadSample()} className={BUTTON}>
-          Try the sample statement
+          {t("statement.trySample")}
         </button>
         {message === "" ? null : <p role="status">{message}</p>}
         {statement !== null && validCurrency ? (
@@ -109,14 +111,10 @@ export function StatementPanel({ rows, reportCurrency, titles }: StatementPanelP
   );
 }
 
-function plural(count: number, one: string, many: string): string {
-  return `${String(count)} ${count === 1 ? one : many}`;
-}
-
-function notMatchedText(credits: number, skipped: number): string | null {
+function notMatchedText(t: Translate, credits: number, skipped: number): string | null {
   const parts = [
-    credits === 0 ? null : plural(credits, "refund or payment", "refunds or payments"),
-    skipped === 0 ? null : plural(skipped, "unreadable row", "unreadable rows"),
+    credits === 0 ? null : t("statement.refunds", { count: credits }),
+    skipped === 0 ? null : t("statement.unreadable", { count: skipped }),
   ].filter((part) => part !== null);
   return parts.length === 0 ? null : parts.join(", ");
 }
@@ -133,33 +131,34 @@ interface StatementResultsProps {
 
 function StatementResults(props: StatementResultsProps) {
   const { name, statement, result, currency, titles, onAdd, onForget } = props;
+  const t = useT();
   const title = (id: string) => titles.get(id) ?? id;
   const money = (amount: string) => `${toMoneyString(amount, currency)} ${currency}`;
   const charges = statement.charges.length;
-  const notMatched = notMatchedText(statement.credits.length, statement.skipped.length);
+  const notMatched = notMatchedText(t, statement.credits.length, statement.skipped.length);
   return (
     <div className="space-y-3">
       <p className="font-medium">
-        {name}: {result.matches.length} of {charges} {charges === 1 ? "charge has" : "charges have"}{" "}
-        a receipt.
+        {t("statement.matched", { name, matched: result.matches.length, count: charges })}
       </p>
-      {notMatched === null ? null : <p>Not matched: {notMatched}.</p>}
+      {notMatched === null ? null : <p>{t("statement.notMatched", { list: notMatched })}</p>}
       {result.chargesWithoutReceipt.length > 0 ? (
-        <ul aria-label="Charges with no receipt" className="space-y-2">
+        <ul aria-label={t("statement.noReceipt")} className="space-y-2">
           {result.chargesWithoutReceipt.map((line) => (
             <li key={line.line} className="rounded-lg border border-amber-600 p-2">
               <p>
-                {line.date} · {line.description || "No description"} · {money(line.amount)}
+                {line.date} · {line.description || t("statement.noDescription")} ·{" "}
+                {money(line.amount)}
               </p>
               <button type="button" onClick={() => onAdd(line)} className={`${BUTTON} mt-1`}>
-                Add without a receipt
+                {t("statement.addWithout")}
               </button>
             </li>
           ))}
         </ul>
       ) : null}
       {result.receiptsNotOnStatement.length > 0 ? (
-        <ul aria-label="Receipts not on this statement" className="list-disc space-y-1 pl-5">
+        <ul aria-label={t("statement.notOnStatement")} className="list-disc space-y-1 pl-5">
           {result.receiptsNotOnStatement.map((item) => (
             <li key={item.id}>
               {title(item.id)}: {item.reason}
@@ -168,17 +167,17 @@ function StatementResults(props: StatementResultsProps) {
         </ul>
       ) : null}
       {result.matches.length > 0 ? (
-        <ul aria-label="Matched charges" className="list-disc space-y-1 pl-5">
+        <ul aria-label={t("statement.matchedList")} className="list-disc space-y-1 pl-5">
           {result.matches.map((match) => (
             <li key={match.line.line}>
               {match.line.date} · {money(match.line.amount)} ↔ {title(match.receiptId)}
-              {match.exact ? "" : ` (converted ${match.receiptAmount}; bank margin allowed)`}
+              {match.exact ? "" : t("statement.converted", { amount: match.receiptAmount })}
             </li>
           ))}
         </ul>
       ) : null}
       <button type="button" onClick={onForget} className={BUTTON}>
-        Forget this statement
+        {t("statement.forget")}
       </button>
     </div>
   );

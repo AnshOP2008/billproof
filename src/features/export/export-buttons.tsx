@@ -10,6 +10,7 @@ import { EMPTY_DETAILS } from "@/lib/report/details";
 import { buildSummary, type Sharing } from "@/lib/report/summary";
 import { localIsoDate } from "@/lib/shared/dates";
 import { errorMessage } from "@/lib/shared/guards";
+import { useT } from "@/features/i18n/language";
 import { AccountingExport } from "./accounting-export";
 import { downloadBlob } from "./download";
 import type { Checks } from "@/features/review/use-checks";
@@ -36,6 +37,7 @@ export function ExportButtons({
   fingerprint,
   attendees,
 }: ExportButtonsProps) {
+  const t = useT();
   const [status, setStatus] = useState("");
   const aiSummary = summaryFor(useLiveQuery(readAiSummary) ?? null, fingerprint);
   const today = localIsoDate(new Date());
@@ -46,11 +48,11 @@ export function ExportButtons({
       new Blob([csv], { type: "text/csv;charset=utf-8" }),
       `expense-report-${today}.csv`,
     );
-    setStatus("CSV saved.");
+    setStatus(t("export.csvSaved"));
   }
 
   async function exportExcel() {
-    setStatus("Building the Excel file…");
+    setStatus(t("export.excelBuilding"));
     try {
       // Loaded on first use, like the PDF code, so the page itself stays small.
       const { workbookBlob } = await import("@/lib/report/xlsx");
@@ -63,14 +65,14 @@ export function ExportButtons({
         titles,
       });
       downloadBlob(blob, `expense-report-${today}.xlsx`);
-      setStatus("Excel file saved: receipts, totals by category as formulas, and what to check.");
+      setStatus(t("export.excelSaved"));
     } catch (error) {
-      setStatus(`Could not build the Excel file: ${errorMessage(error)}`);
+      setStatus(t("export.excelFailed", { error: errorMessage(error) }));
     }
   }
 
   async function exportPdf() {
-    setStatus("Building the PDF…");
+    setStatus(t("export.pdfBuilding"));
     try {
       const summary = buildSummary({
         report,
@@ -84,13 +86,9 @@ export function ExportButtons({
         attendees,
       });
       downloadBlob(await renderReportPdf(summary), `expense-report-${today}.pdf`);
-      setStatus(
-        summary.balanced
-          ? "PDF saved. Totals reconcile."
-          : "PDF saved, but totals do not reconcile.",
-      );
+      setStatus(summary.balanced ? t("export.pdfSaved") : t("export.pdfUnbalanced"));
     } catch (error) {
-      setStatus(`Could not build the PDF: ${errorMessage(error)}`);
+      setStatus(t("export.pdfFailed", { error: errorMessage(error) }));
     }
   }
 
@@ -99,7 +97,7 @@ export function ExportButtons({
     <div data-tour="export" className="mt-4 space-y-2">
       <div className="flex flex-wrap gap-2">
         <button type="button" onClick={exportCsv} disabled={empty} className={BUTTON_CLASS}>
-          Download CSV
+          {t("export.csv")}
         </button>
         <button
           type="button"
@@ -107,7 +105,7 @@ export function ExportButtons({
           disabled={empty}
           className={BUTTON_CLASS}
         >
-          Download Excel
+          {t("export.excel")}
         </button>
         <button
           type="button"
@@ -115,7 +113,7 @@ export function ExportButtons({
           disabled={empty}
           className={BUTTON_CLASS}
         >
-          Download PDF
+          {t("export.pdf")}
         </button>
       </div>
       {empty ? null : (
@@ -130,7 +128,7 @@ export function ExportButtons({
             onClick={() => void clearAiSummary()}
             className="mt-1 underline underline-offset-2"
           >
-            Leave it out of the PDF
+            {t("export.leaveOut")}
           </button>
         </div>
       )}

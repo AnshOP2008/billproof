@@ -7,7 +7,7 @@ import { receiptTitle } from "@/lib/pipeline/continuation";
 import type { Issue } from "@/lib/pipeline/issues";
 import { effectiveField, type ReceiptRecord } from "@/lib/pipeline/record";
 import { useState } from "react";
-import { FIELD_LABELS } from "@/lib/pipeline/issues";
+import { useT } from "@/features/i18n/language";
 import { locateField } from "@/lib/receipt/locate";
 import { REVIEWED_FIELDS, type ReviewedField } from "@/lib/receipt/types";
 import type { ReportRow } from "@/lib/report/totals";
@@ -40,6 +40,7 @@ export function ReceiptCard({
   policyFlags,
   auditNotes,
 }: ReceiptCardProps) {
+  const t = useT();
   const title = receiptTitle(record);
   const headingId = `receipt-${record.id}`;
   const [shown, setShown] = useState<ReviewedField | null>(null);
@@ -76,11 +77,12 @@ export function ReceiptCard({
           {policyFlags.length > 0 ? (
             <ul
               className="space-y-1 text-sm font-medium text-amber-800 dark:text-amber-300"
-              aria-label="Policy flags"
+              aria-label={t("card.policyFlags")}
             >
               {policyFlags.map((flag) => (
                 <li key={flag}>
-                  <span aria-hidden="true">⚑ </span>Policy: {flag}
+                  <span aria-hidden="true">⚑ </span>
+                  {t("card.policy", { flag })}
                 </li>
               ))}
             </ul>
@@ -88,11 +90,12 @@ export function ReceiptCard({
           {auditNotes.length > 0 ? (
             <ul
               className="space-y-1 text-sm font-medium text-amber-800 dark:text-amber-300"
-              aria-label="Audit notes"
+              aria-label={t("card.auditNotes")}
             >
               {auditNotes.map((note) => (
                 <li key={note}>
-                  <span aria-hidden="true">◆ </span>Audit: {note}
+                  <span aria-hidden="true">◆ </span>
+                  {t("card.audit", { note })}
                 </li>
               ))}
             </ul>
@@ -128,7 +131,7 @@ export function ReceiptCard({
                 onClick={() => void retryReceipt(record.id, reportCurrency)}
                 className="rounded-md border border-neutral-500 px-3 py-1.5 font-medium"
               >
-                Read again
+                {t("card.readAgain")}
               </button>
             ) : null}
             <button
@@ -136,7 +139,7 @@ export function ReceiptCard({
               onClick={() => void removeReceipt(record.id)}
               className="rounded-md border border-neutral-500 px-3 py-1.5 font-medium"
             >
-              Remove receipt
+              {t("card.remove")}
             </button>
           </div>
         </div>
@@ -152,16 +155,17 @@ function CountedBadge({
   row: ReportRow | undefined;
   reportCurrency: string;
 }) {
+  const t = useT();
   if (row?.counted === true && row.convertedTotal !== null) {
     return (
       <p className="rounded-full bg-green-100 px-3 py-1 text-sm font-semibold text-green-900 dark:bg-green-900 dark:text-green-50">
-        Counted: {row.convertedTotal} {reportCurrency}
+        {t("card.counted", { amount: row.convertedTotal, currency: reportCurrency })}
       </p>
     );
   }
   return (
     <p className="rounded-full bg-amber-100 px-3 py-1 text-sm font-semibold text-amber-900 dark:bg-amber-900 dark:text-amber-50">
-      Not in the total yet
+      {t("card.notCounted")}
     </p>
   );
 }
@@ -172,13 +176,16 @@ interface IssueListProps {
 }
 
 function IssueList({ issues, recordId }: IssueListProps) {
+  const t = useT();
   if (issues.length === 0) {
     return (
-      <p className="text-sm font-medium text-green-800 dark:text-green-300">No problems found.</p>
+      <p className="text-sm font-medium text-green-800 dark:text-green-300">
+        {t("card.noProblems")}
+      </p>
     );
   }
   return (
-    <ul data-tour="issues" className="space-y-1 text-sm" aria-label="Problems found">
+    <ul data-tour="issues" className="space-y-1 text-sm" aria-label={t("card.problems")}>
       {issues.map((issue) => (
         <li
           key={`${issue.kind}-${issue.field ?? issue.relatedId ?? ""}`}
@@ -190,7 +197,7 @@ function IssueList({ issues, recordId }: IssueListProps) {
           </span>
           {issue.kind === "duplicate" && issue.relatedId !== undefined ? (
             <a href={`#receipt-${issue.relatedId}`} className="underline underline-offset-2">
-              See the other receipt
+              {t("card.seeOther")}
             </a>
           ) : null}
           {issue.heldOut === true ? (
@@ -199,7 +206,7 @@ function IssueList({ issues, recordId }: IssueListProps) {
               onClick={() => void keepDespiteDuplicate(recordId)}
               className="font-medium underline underline-offset-2"
             >
-              Not a duplicate: keep both
+              {t("card.keepBoth")}
             </button>
           ) : null}
         </li>
@@ -217,15 +224,14 @@ interface WhereNoteProps {
 
 /** Says what the outline on the photo shows, or that the OCR check could not find the value. */
 function WhereNote({ field, value, found, hasOcr }: WhereNoteProps) {
+  const t = useT();
   if (field === null || field === "category" || value === null || !hasOcr) {
     return null;
   }
-  const name = FIELD_LABELS[field].toLowerCase();
+  const name = t(`field.${field}`).toLowerCase();
   return (
     <p role="status" className="text-muted text-xs">
-      {found > 0
-        ? `Outlined on the photo: where the ${name} is printed, found by the separate OCR check.`
-        : `The OCR check did not find this ${name} on the photo. Compare it by eye.`}
+      {found > 0 ? t("card.outlined", { field: name }) : t("card.notFoundByOcr", { field: name })}
     </p>
   );
 }

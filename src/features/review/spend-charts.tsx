@@ -3,19 +3,21 @@
  * legend; every bar carries its value as text, and the totals panel is the table view.
  */
 import { toBars, type Bar } from "@/lib/report/bars";
-import { CATEGORIES, CATEGORY_LABELS } from "@/lib/receipt/types";
+import { useT } from "@/features/i18n/language";
+import { CATEGORIES } from "@/lib/receipt/types";
 import type { ReportTotals } from "@/lib/report/totals";
 
 export function SpendCharts({ totals }: { readonly totals: ReportTotals }) {
+  const t = useT();
   const byCategory = toBars(
     CATEGORIES.flatMap((category) => {
       const amount = totals.byCategory[category];
-      return amount === undefined ? [] : [{ label: CATEGORY_LABELS[category], amount }];
+      return amount === undefined ? [] : [{ label: t(`category.${category}`), amount }];
     }),
   );
   const byWeek = toBars(
     Object.entries(totals.byWeek).map(([week, amount]) => ({
-      label: week === "undated" ? "Undated" : `Week of ${week}`,
+      label: week === "undated" ? t("charts.undated") : t("charts.weekOf", { week }),
       amount,
     })),
   );
@@ -25,10 +27,10 @@ export function SpendCharts({ totals }: { readonly totals: ReportTotals }) {
   return (
     <section data-tour="charts" aria-labelledby="charts-heading" className="surface-card p-4">
       <h2 id="charts-heading" className="text-lg font-semibold">
-        Where the money went ({totals.currency}, counted receipts)
+        {t("charts.heading", { currency: totals.currency })}
       </h2>
-      <BarList title="By category" bars={byCategory} currency={totals.currency} />
-      <BarList title="By week" bars={byWeek} currency={totals.currency} />
+      <BarList title={t("charts.byCategory")} bars={byCategory} currency={totals.currency} />
+      <BarList title={t("charts.byWeek")} bars={byWeek} currency={totals.currency} />
     </section>
   );
 }

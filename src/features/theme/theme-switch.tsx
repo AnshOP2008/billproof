@@ -4,12 +4,12 @@
  * browser; the head script (lib/theme) applies it before paint on the next visit.
  */
 import { useId, useState, useSyncExternalStore } from "react";
+import { useT } from "@/features/i18n/language";
 import {
   chooseTheme,
   isThemeChoice,
   storedChoice,
   THEME_CHOICES,
-  THEME_LABELS,
   type ThemeChoice,
 } from "@/lib/theme/theme";
 
@@ -17,11 +17,12 @@ const neverChanges = () => () => undefined;
 
 export function ThemeSwitch() {
   const id = useId();
+  const t = useT();
   const saved = useSyncExternalStore<ThemeChoice>(neverChanges, storedChoice, () => "system");
   const [picked, setPicked] = useState<ThemeChoice | null>(null);
   return (
     <label htmlFor={id} className="flex items-center gap-2 text-sm font-medium">
-      Theme
+      {t("header.theme")}
       <select
         id={id}
         value={picked ?? saved}
@@ -36,7 +37,7 @@ export function ThemeSwitch() {
       >
         {THEME_CHOICES.map((choice) => (
           <option key={choice} value={choice}>
-            {THEME_LABELS[choice]}
+            {t(`theme.${choice}`)}
           </option>
         ))}
       </select>

@@ -5,6 +5,7 @@
  */
 import { useId, useState, type FormEvent } from "react";
 import type { DistanceUnit, MileageInput } from "@/lib/pipeline/mileage";
+import { useT } from "@/features/i18n/language";
 import { localIsoDate } from "@/lib/shared/dates";
 import { addMileage } from "./actions";
 
@@ -12,11 +13,11 @@ const INPUT_CLASS =
   "mt-1 w-full rounded-md border border-neutral-500 bg-white px-2 py-1.5 text-sm text-neutral-950 dark:bg-neutral-900 dark:text-neutral-50";
 
 const FIELDS = [
-  ["from", "Drove from"],
-  ["to", "Drove to"],
-  ["date", "Date (today if empty)"],
-  ["distance", "Distance"],
-  ["rate", "Rate per km or mile"],
+  ["from", "mileage.from"],
+  ["to", "mileage.to"],
+  ["date", "mileage.date"],
+  ["distance", "mileage.distance"],
+  ["rate", "mileage.rate"],
 ] as const;
 
 function text(data: FormData, name: string): string {
@@ -39,6 +40,7 @@ function formValues(form: HTMLFormElement, currency: string): MileageInput {
 }
 
 export function MileageForm({ reportCurrency }: { readonly reportCurrency: string }) {
+  const t = useT();
   const id = useId();
   const [message, setMessage] = useState("");
 
@@ -48,20 +50,20 @@ export function MileageForm({ reportCurrency }: { readonly reportCurrency: strin
     const result = await addMileage(formValues(form, reportCurrency));
     if (result.ok) {
       form.reset();
-      setMessage("Added. The total is distance × rate, worked out in code.");
+      setMessage(t("mileage.added"));
     } else {
-      setMessage(`Not added: ${result.error}.`);
+      setMessage(t("form.notAdded", { error: result.error }));
     }
   }
 
   return (
     <details data-tour="mileage" className="surface-card p-4">
-      <summary className="cursor-pointer font-semibold">Drove for work? Add mileage</summary>
+      <summary className="cursor-pointer font-semibold">{t("mileage.summary")}</summary>
       <form onSubmit={(event) => void onSubmit(event)} className="mt-3 grid gap-2 sm:grid-cols-2">
         {FIELDS.map(([name, label]) => (
           <div key={name} className="text-sm font-medium">
             <label htmlFor={`${id}-${name}`}>
-              {name === "rate" ? `${label} (${reportCurrency})` : label}
+              {name === "rate" ? `${t(label)} (${reportCurrency})` : t(label)}
             </label>
             <input
               id={`${id}-${name}`}
@@ -74,15 +76,15 @@ export function MileageForm({ reportCurrency }: { readonly reportCurrency: strin
           </div>
         ))}
         <div className="text-sm font-medium">
-          <label htmlFor={`${id}-unit`}>Unit</label>
+          <label htmlFor={`${id}-unit`}>{t("mileage.unit")}</label>
           <select id={`${id}-unit`} name="unit" className={INPUT_CLASS}>
-            <option value="km">km</option>
-            <option value="mi">miles</option>
+            <option value="km">{t("mileage.km")}</option>
+            <option value="mi">{t("mileage.miles")}</option>
           </select>
         </div>
         <div className="flex flex-wrap items-center gap-3 sm:col-span-2">
           <button type="submit" className="rounded-md border border-current px-3 py-1 font-medium">
-            Add mileage
+            {t("mileage.submit")}
           </button>
           <p role="status" className="text-sm">
             {message}

@@ -4,7 +4,8 @@
  * always marked as having no receipt on the card, in the checklist and in both exports.
  */
 import { useId, useState, type FormEvent, type ReactNode } from "react";
-import { CATEGORIES, CATEGORY_LABELS, REVIEWED_FIELDS } from "@/lib/receipt/types";
+import { useT } from "@/features/i18n/language";
+import { CATEGORIES, REVIEWED_FIELDS } from "@/lib/receipt/types";
 import type { DeclaredInput } from "@/lib/pipeline/declared";
 import { addDeclaredExpense } from "./actions";
 
@@ -22,6 +23,7 @@ function formValues(form: HTMLFormElement): DeclaredInput {
 }
 
 export function DeclareForm({ reportCurrency }: { readonly reportCurrency: string }) {
+  const t = useT();
   const id = useId();
   const [message, setMessage] = useState("");
 
@@ -31,9 +33,9 @@ export function DeclareForm({ reportCurrency }: { readonly reportCurrency: strin
     const result = await addDeclaredExpense(formValues(form));
     if (result.ok) {
       form.reset();
-      setMessage("Added. It is counted and marked as having no receipt.");
+      setMessage(t("declare.added"));
     } else {
-      setMessage(`Not added: ${result.error}.`);
+      setMessage(t("form.notAdded", { error: result.error }));
     }
   }
 
@@ -46,28 +48,26 @@ export function DeclareForm({ reportCurrency }: { readonly reportCurrency: strin
 
   return (
     <details data-tour="declare" className="surface-card p-4">
-      <summary className="cursor-pointer font-semibold">
-        Lost a receipt? Add the expense by hand
-      </summary>
+      <summary className="cursor-pointer font-semibold">{t("declare.summary")}</summary>
       <form onSubmit={(event) => void onSubmit(event)} className="mt-3 grid gap-2 sm:grid-cols-2">
         {label(
           "merchant",
-          "Where",
+          t("declare.where"),
           <input id={`${id}-merchant`} name="merchant" className={INPUT_CLASS} />,
         )}
         {label(
           "date",
-          "Date",
+          t("field.date"),
           <input id={`${id}-date`} name="date" type="date" className={INPUT_CLASS} />,
         )}
         {label(
           "total",
-          "Amount",
+          t("declare.amount"),
           <input id={`${id}-total`} name="total" inputMode="decimal" className={INPUT_CLASS} />,
         )}
         {label(
           "currency",
-          "Currency",
+          t("field.currency"),
           <input
             id={`${id}-currency`}
             name="currency"
@@ -77,7 +77,7 @@ export function DeclareForm({ reportCurrency }: { readonly reportCurrency: strin
         )}
         {label(
           "category",
-          "Category",
+          t("field.category"),
           <select
             id={`${id}-category`}
             name="category"
@@ -86,14 +86,14 @@ export function DeclareForm({ reportCurrency }: { readonly reportCurrency: strin
           >
             {CATEGORIES.map((category) => (
               <option key={category} value={category}>
-                {CATEGORY_LABELS[category]}
+                {t(`category.${category}`)}
               </option>
             ))}
           </select>,
         )}
         {label(
           "tax",
-          "Tax (optional)",
+          t("declare.taxOptional"),
           <input id={`${id}-tax`} name="tax" inputMode="decimal" className={INPUT_CLASS} />,
         )}
         <div className="sm:col-span-2">
@@ -101,7 +101,7 @@ export function DeclareForm({ reportCurrency }: { readonly reportCurrency: strin
             type="submit"
             className="rounded-md border border-neutral-500 px-3 py-2 text-sm font-semibold"
           >
-            Add expense without a receipt
+            {t("declare.submit")}
           </button>
           <p role="status" className="mt-2 text-sm font-medium">
             {message}

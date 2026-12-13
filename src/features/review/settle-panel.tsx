@@ -1,4 +1,5 @@
 /** The fewest payments that settle a shared trip, from each receipt's payer and sharers. */
+import { useT } from "@/features/i18n/language";
 import type { Report } from "@/lib/pipeline/build-report";
 import { transfersFor, type Sharing } from "@/lib/report/summary";
 
@@ -8,6 +9,7 @@ interface SettlePanelProps {
 }
 
 export function SettlePanel({ report, sharing }: SettlePanelProps) {
+  const t = useT();
   const shared = [...sharing.values()].some((entry) => entry.sharedBy.length > 0);
   if (!shared) {
     return null;
@@ -16,26 +18,25 @@ export function SettlePanel({ report, sharing }: SettlePanelProps) {
   return (
     <section data-tour="settle" aria-labelledby="settle-heading" className="surface-card p-4">
       <h2 id="settle-heading" className="text-lg font-semibold">
-        Settle up
+        {t("settle.heading")}
       </h2>
       {transfers.length === 0 ? (
-        <p className="mt-1 text-sm">Everyone is even.</p>
+        <p className="mt-1 text-sm">{t("settle.even")}</p>
       ) : (
         <ul className="mt-1 space-y-1 text-sm">
           {transfers.map((transfer) => (
             <li key={`${transfer.from}-${transfer.to}`}>
-              <span className="font-semibold">{transfer.from}</span> pays{" "}
-              <span className="font-semibold">{transfer.to}</span>{" "}
-              <span className="tabular-nums">
-                {transfer.amount} {report.totals.currency}
-              </span>
+              {t("settle.pays", {
+                from: transfer.from,
+                to: transfer.to,
+                amount: transfer.amount,
+                currency: report.totals.currency,
+              })}
             </li>
           ))}
         </ul>
       )}
-      <p className="text-muted mt-2 text-xs">
-        Equal shares of counted receipts, in the fewest payments.
-      </p>
+      <p className="text-muted mt-2 text-xs">{t("settle.note")}</p>
     </section>
   );
 }

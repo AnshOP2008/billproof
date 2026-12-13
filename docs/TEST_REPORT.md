@@ -1,13 +1,13 @@
 # Test report
 
-Numbers from the run on 12 Dec 2026 (`npm run check`, then `E2E_PORT=3107 npx playwright test`).
+Numbers from the run on 13 Dec 2026 (`npm run ci:local`: lint, format, types, unit tests with coverage, build, audit, then Playwright).
 
 | Suite                            | Count                                                                                        | Result                                                                         |
 | -------------------------------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| Unit and property (Vitest)       | 356 tests in 61 files                                                                        | all pass                                                                       |
-| Coverage of `src/lib`            | statements 99.2 %, branches 93.7 %, functions 99.6 %                                         | build fails below 90 %                                                         |
-| End to end (Playwright)          | 33 tests, run as 53 (phone 390 px and desktop 1280 px)                                       | all pass on the production build                                               |
-| Accessibility (axe, WCAG 2.2 AA) | home and the populated review screen, light and dark, both widths                            | 0 violations                                                                   |
+| Unit and property (Vitest)       | 382 tests in 65 files                                                                        | all pass                                                                       |
+| Coverage of `src/lib`            | statements 99.1 %, branches 93.8 %, functions 99.5 %                                         | build fails below 90 %                                                         |
+| End to end (Playwright)          | 36 tests, run as 59 (phone 390 px and desktop 1280 px)                                       | all pass on the production build                                               |
+| Accessibility (axe, WCAG 2.2 AA) | home and the populated review screen, light and dark, the Hindi screen, both widths          | 0 violations                                                                   |
 | Field accuracy (real models)     | 10 rendered receipts (50 fields) and 10 real public photos; stress set of 10 harder receipts | 50 / 50; real: 8 counted right, 2 held; stress: 49 / 50 ([`EVAL.md`](EVAL.md)) |
 | Dependency audit                 | `npm audit`                                                                                  | 0 vulnerabilities                                                              |
 | No CSP violations on load        | e2e listens for `securitypolicyviolation`                                                    | none                                                                           |

@@ -4,22 +4,24 @@
  * Undo button. Ctrl+Z (Cmd+Z) does the same when the cursor is not in a text box, where it
  * keeps undoing typing as usual.
  */
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { useT } from "@/features/i18n/language";
 import { errorMessage } from "@/lib/shared/guards";
 import { clearUndo, undoLast, useLatestUndo } from "./undo";
 
 export function UndoBar() {
+  const t = useT();
   const latest = useLatestUndo();
   const [message, setMessage] = useState("");
 
-  async function undo() {
+  const undo = useCallback(async () => {
     try {
       const undone = await undoLast();
-      setMessage(undone === null ? "" : `Undone: ${undone}.`);
+      setMessage(undone === null ? "" : t("undo.done", { what: undone }));
     } catch (error) {
-      setMessage(`Could not undo: ${errorMessage(error)}`);
+      setMessage(t("undo.failed", { error: errorMessage(error) }));
     }
-  }
+  }, [t]);
 
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
@@ -36,7 +38,7 @@ export function UndoBar() {
     return () => {
       window.removeEventListener("keydown", onKey);
     };
-  }, []);
+  }, [undo]);
 
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-4 z-40 flex justify-center px-4">
@@ -51,7 +53,7 @@ export function UndoBar() {
             onClick={() => void undo()}
             className="rounded-md bg-white px-3 py-1 font-semibold text-neutral-950 dark:bg-neutral-900 dark:text-white"
           >
-            Undo
+            {t("undo.button")}
           </button>
           <button
             type="button"
@@ -61,7 +63,7 @@ export function UndoBar() {
             }}
             className="underline underline-offset-2"
           >
-            Dismiss
+            {t("undo.dismiss")}
           </button>
         </div>
       )}
