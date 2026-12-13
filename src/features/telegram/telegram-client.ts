@@ -6,9 +6,15 @@ import { db } from "@/features/intake/db";
 
 const CODE_KEY = "telegramCode";
 const BOT_KEY = "telegramBot";
+const EMAIL_KEY = "receiptEmail";
 
 const pairResponseSchema = z.discriminatedUnion("ok", [
-  z.object({ ok: z.literal(true), code: z.string(), bot: z.string().nullable() }),
+  z.object({
+    ok: z.literal(true),
+    code: z.string(),
+    bot: z.string().nullable(),
+    email: z.string().nullable().optional(),
+  }),
   z.object({ ok: z.literal(false), error: z.string() }),
 ]);
 export type PairResponse = z.infer<typeof pairResponseSchema>;
@@ -30,6 +36,7 @@ export async function requestPairing(): Promise<PairResponse> {
       await db.settings.bulkPut([
         { key: CODE_KEY, value: parsed.data.code },
         { key: BOT_KEY, value: parsed.data.bot ?? "" },
+        { key: EMAIL_KEY, value: parsed.data.email ?? "" },
       ]);
     }
     return parsed.success ? parsed.data : { ok: false, error: "The reply came back malformed" };
@@ -38,16 +45,26 @@ export async function requestPairing(): Promise<PairResponse> {
   }
 }
 
-export async function readPairing(): Promise<{ code: string; bot: string | null } | null> {
-  const [code, bot] = await db.settings.bulkGet([CODE_KEY, BOT_KEY]);
+export interface Pairing {
+  readonly code: string;
+  readonly bot: string | null;
+  /** The address that sends receipts to this browser by email, when email is set up. */
+  readonly email: string | null;
+}
+
+const present = (entry: { value: string } | undefined) =>
+  entry === undefined || entry.value === "" ? null : entry.value;
+
+export async function readPairing(): Promise<Pairing | null> {
+  const [code, bot, email] = await db.settings.bulkGet([CODE_KEY, BOT_KEY, EMAIL_KEY]);
   if (code === undefined) {
     return null;
   }
-  return { code: code.value, bot: bot === undefined || bot.value === "" ? null : bot.value };
+  return { code: code.value, bot: present(bot), email: present(email) };
 }
 
 export async function forgetPairing(): Promise<void> {
-  await db.settings.bulkDelete([CODE_KEY, BOT_KEY]);
+  await db.settings.bulkDelete([CODE_KEY, BOT_KEY, EMAIL_KEY]);
 }
 
 export async function checkInbox(code: string): Promise<InboxResponse> {

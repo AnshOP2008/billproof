@@ -16,6 +16,7 @@ function redisStore(client: NonNullable<typeof redis>): PairingStore {
   const codeKey = (code: string) => `tg:code:${code}`;
   const chatKey = (chatId: number) => `tg:chat:${chatId}`;
   const filesKey = (code: string) => `tg:files:${code}`;
+  const mailKey = (id: string) => `mail:file:${id}`;
   return {
     createCode: async (code) => {
       await client.set(codeKey(code), "pending", { ex: PENDING_TTL_SECONDS });
@@ -25,7 +26,8 @@ function redisStore(client: NonNullable<typeof redis>): PairingStore {
       if (value === null) {
         return false;
       }
-      if (value !== "pending") {
+      // A code already used by email can still be paired with a chat.
+      if (value !== "pending" && value !== "email") {
         return String(value) === String(chatId);
       }
       await client.set(codeKey(code), String(chatId), { ex: PAIRED_TTL_SECONDS });
@@ -48,6 +50,30 @@ function redisStore(client: NonNullable<typeof redis>): PairingStore {
         return "unknown";
       }
       return value === "pending" ? "pending" : "paired";
+    },
+    claimForEmail: async (code) => {
+      const value = await client.get<string | number>(codeKey(code));
+      if (value === null) {
+        return false;
+      }
+      if (value === "pending") {
+        await client.set(codeKey(code), "email", { ex: PAIRED_TTL_SECONDS });
+      }
+      return true;
+    },
+    queueEmailFile: async (code, file) => {
+      if ((await client.llen(filesKey(code))) < MAX_QUEUED_FILES) {
+        const id = crypto.randomUUID();
+        await client.set(mailKey(id), file.base64, { ex: PAIRED_TTL_SECONDS });
+        const queued = { fileId: `mail:${id}`, name: file.name, mimeType: file.mimeType };
+        await client.rpush(filesKey(code), JSON.stringify(queued));
+        await client.expire(filesKey(code), PAIRED_TTL_SECONDS);
+      }
+    },
+    takeEmailBytes: async (id) => {
+      const base64 = await client.get<string>(mailKey(id));
+      await client.del(mailKey(id));
+      return base64;
     },
     chatForCode: async (code) => {
       const value = await client.get<string | number>(codeKey(code));

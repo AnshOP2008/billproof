@@ -158,6 +158,14 @@ export const manage = {
     },
   },
 
+  "email.send": {
+    en: "Or email receipts (photos or PDFs attached) to",
+    hi: "या रसीदें (फ़ोटो या PDF संलग्न) ईमेल करें:",
+  },
+  "email.limit": {
+    en: "Up to 512 KB per email; forward from Gmail or any mail app.",
+    hi: "हर ईमेल 512 KB तक; Gmail या किसी भी मेल ऐप से फ़ॉरवर्ड करें।",
+  },
   "telegram.heading": { en: "Send from your phone", hi: "अपने फ़ोन से भेजें" },
   "telegram.help": {
     en: "Forward receipt photos to a Telegram bot.",

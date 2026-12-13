@@ -21,6 +21,7 @@ export function TelegramPanel({ reportCurrency }: { readonly reportCurrency: str
   const pairing = useLiveQuery(readPairing) ?? null;
   const code = pairing?.code ?? null;
   const bot = pairing?.bot ?? null;
+  const email = pairing?.email ?? null;
   const [error, setError] = useState("");
   const { state, received } = useTelegramInbox(code, reportCurrency);
 
@@ -71,6 +72,18 @@ export function TelegramPanel({ reportCurrency }: { readonly reportCurrency: str
                 </a>
               )}
               .
+            </p>
+          )}
+          {email === null ? null : (
+            <p>
+              {t("email.send")}{" "}
+              <a
+                href={`mailto:${email}`}
+                className="font-semibold break-all underline underline-offset-2"
+              >
+                {email}
+              </a>
+              . {t("email.limit")}
             </p>
           )}
           <p role="status">
