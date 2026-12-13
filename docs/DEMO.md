@@ -25,3 +25,9 @@ to the AI: there is no photo to read"), so they look right on screen.
 
 If a model is rate limited during the demo, say so: the card names the fallback that answered,
 which is part of the point.
+
+Also worth showing if there is time: on a card, **Check with a second model** with a note ("the
+total is the bottom line"): both readings side by side, "✓ Both agree" or a **Use …** button; the
+**GST input credit** lines in the totals panel; the **agent log** tick box under the downloads
+(ticked: the PDF ends with how the agent handled each receipt; unticked: it does not); and
+turning the network off and reloading: the report still opens, with an offline notice.

@@ -58,6 +58,13 @@ choice was made is in [`ENGINEERING_STORY.md`](ENGINEERING_STORY.md).
 3. Policy flags ([`lib/policy`](../src/lib/policy)) and audit notes
    ([`audit.ts`](../src/lib/receipt/audit.ts)) are added on top; they never change totals.
 
+   A **second opinion** on request ([`second-opinion.ts`](../src/lib/pipeline/second-opinion.ts))
+   re-reads with another model and the person's note ([`hint.ts`](../src/lib/extract/hint.ts): capped,
+   cleaned, framed as where to look) and compares field by field with the same `sameValue` the
+   pipeline uses; nothing changes until the person picks. GST input credit is
+   [`gst-credit.ts`](../src/lib/report/gst-credit.ts); the optional PDF step log is
+   [`agent-log.ts`](../src/lib/report/agent-log.ts); offline is [`public/sw.js`](../public/sw.js).
+
 ## 4. Export and questions (about 2 minutes)
 
 1. [`summary.ts`](../src/lib/report/summary.ts) builds one summary that the CSV

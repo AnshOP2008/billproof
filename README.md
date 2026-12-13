@@ -100,10 +100,11 @@ Screenshots of the live app with the sample trip loaded (11 receipts, report cur
   formula); under the question box choose **हिन्दी** and press **Ask by voice** (Chrome or Edge),
   or type a question in Hindi, and the answer comes back in Hindi with its receipts linked;
   point at any field on a receipt card and the photo outlines where it was printed; remove a
-  receipt and press **Undo**; under Past reports press **Start a new report** and add receipts
+  receipt and press **Undo**; on a receipt card open **Check with a second model**, type a note
+  and compare both readings; untick the agent log under the downloads for a shorter PDF; under Past reports press **Start a new report** and add receipts
   again to see each category **compared with** the last report; the Bengaluru cab card shows its
   **GSTIN with the check digit verified** (the Delhi dhaba shows GST but no GSTIN, so it gets a
-  note: a GST reclaim needs one); switch **Theme** (top right) between System, Light and Dark; choose **भाषा / Language → हिन्दी**
+  note: a GST reclaim needs one), and the totals show the **GST input credit** you can claim; switch **Theme** (top right) between System, Light and Dark; choose **भाषा / Language → हिन्दी**
   (top right) and the whole screen, receipt cards, totals, downloads and panels, reads in Hindi,
   with the same amounts, and stays in Hindi after a reload.
 - **Your receipts stay in your browser** (IndexedDB). Each image goes to an AI model only to be
@@ -143,9 +144,9 @@ The full requirement → test table, with counts and coverage, is in
 | Criterion   | Where to look                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | It works    | One click: **Load sample trip**. The six judge tests above, automated in [`e2e/`](e2e) on a production build; field accuracy 50/50 with real models in [`EVAL.md`](docs/EVAL.md); a provider outage falls through four models, then to typing by hand                                                                                                                                                                                                                             |
-| Use of AI   | Schema-constrained vision reading with a [four-provider chain](src/lib/extract/fallback.ts); [confidence computed from evidence](src/lib/receipt/confidence.ts) with a second read by a different model; a [tool-calling Q&A agent](src/lib/ask/tools.ts); policies turned into [validated rules](src/lib/policy/rules.ts)                                                                                                                                                        |
-| Engineering | 404 unit and property tests at 99.1 % coverage, a settle-up oracle, 64 e2e runs with axe (light, dark and Hindi), a [live smoke script](scripts/verify-live.mjs), Lighthouse 100 in all four categories on desktop (mobile: 100 in three, performance 95–100 over five runs), [CI](.github/workflows/ci.yml) (lint, types, tests, build, audit, gitleaks, e2e), [CodeQL](.github/workflows/codeql.yml), Dependabot, [ADRs](docs/adr/), [engineering log](docs/ENGINEERING_LOG.md) |
-| Usefulness  | Any language and currency, rates for each receipt's own date, a ready-to-file checklist, report details and a budget, tax per currency for reclaims, split costs with fewest payments, spending policies in plain words, receipts from Telegram or the phone camera, a PDF with every receipt image; no sign-up, receipts stay in the browser and details and policy are remembered for next month                                                                                |
+| Use of AI   | Schema-constrained vision reading with a [four-provider chain](src/lib/extract/fallback.ts); [confidence computed from evidence](src/lib/receipt/confidence.ts) with a second read by a different model, and a [second opinion on request](src/lib/pipeline/second-opinion.ts) with the person's note; a [tool-calling Q&A agent](src/lib/ask/tools.ts); policies turned into [validated rules](src/lib/policy/rules.ts)                                                          |
+| Engineering | 417 unit and property tests at 99.1 % coverage, a settle-up oracle, 69 e2e runs with axe (light, dark and Hindi), a [live smoke script](scripts/verify-live.mjs), Lighthouse 100 in all four categories on desktop (mobile: 100 in three, performance 95–100 over five runs), [CI](.github/workflows/ci.yml) (lint, types, tests, build, audit, gitleaks, e2e), [CodeQL](.github/workflows/codeql.yml), Dependabot, [ADRs](docs/adr/), [engineering log](docs/ENGINEERING_LOG.md) |
+| Usefulness  | Any language and currency, rates for each receipt's own date, a ready-to-file checklist, report details and a budget, tax per currency for reclaims, GST input credit per seller GSTIN, works offline once opened, split costs with fewest payments, spending policies in plain words, receipts from Telegram or the phone camera, a PDF with every receipt image; no sign-up, receipts stay in the browser and details and policy are remembered for next month                  |
 | Demo        | [`docs/DEMO.md`](docs/DEMO.md): three minutes, the six judge tests in order, all on the sample trip                                                                                                                                                                                                                                                                                                                                                                               |
 
 ### Why someone comes back next month
@@ -205,9 +206,17 @@ plain words and turned into checked rules, and a Telegram bot for sending receip
   whose own metadata says it was generated or edited by AI, or saved by a photo editor (read from
   the original file before it is re-encoded). They never change totals.
 - **Tax per currency** (VAT, GST, PDV, PPN) over the counted receipts, for reclaiming it.
+- **GST input credit (Indian bills):** the totals panel and the PDF add up the GST you can claim,
+  per seller GSTIN whose check digit is right, and list each bill whose GST cannot be claimed
+  (no GSTIN on the photo, or one that fails its check) with the reason. A property test checks
+  that claimable plus not claimable is always all the GST.
 - **A PDF you can send:** details, every table, the reconciliation line, and an image of every
   receipt at the end. Hindi, Japanese, Cyrillic and Thai names are drawn by the browser's own
   fonts, so nothing is replaced by a placeholder.
+- **The agent's step log in the PDF, your choice:** a tick box under the downloads adds a table
+  of how the agent handled each receipt (which model read it, what the OCR and arithmetic checks
+  found, which rate was used). Untick it for a shorter PDF; the PDF is built in the browser, so
+  either way it makes no request (an e2e test counts the requests).
 - **Take the tour:** a welcome and 23 more stops, each highlighting one part of the screen, saying
   what it is for and what every button there does. Collapsed panels open while they are shown,
   the arrow keys move between stops, parts not on screen yet are skipped, and it can load the
@@ -250,6 +259,15 @@ plain words and turned into checked rules, and a Telegram bot for sending receip
 - **A summary for the approver:** ask "Summarise this report for my manager"; if every number in
   the answer came from the report's tools, one click puts it at the top of the PDF, marked as
   written by AI. It is dropped automatically if any receipt or total changes afterwards.
+- **Not sure about a reading? Ask a second model.** On any receipt card, "Check with a second
+  model" has a different model read the photo again, with an optional note from you ("the total
+  is the bottom line, in yen"). Both readings are shown field by field with "✓ Both agree" or a
+  "Use 28.3" button; nothing changes until you pick, and a picked value is saved as your own
+  correction. The note only tells the model where to look: it is capped, cleaned and framed so
+  the model still reports only what is printed, and the answer goes through the same checks.
+- **Works offline once opened:** a small service worker keeps the app's files, and receipts and
+  rates are already on the device, so on a plane the report opens, can be corrected and exports
+  to PDF, CSV and Excel. A notice says new receipts are read when you are back online.
 - **One trip at a time:** "Start a new report" sets the current report aside under Past reports,
   to reopen, download again or delete later. The next report then shows each category against
   the last one, e.g. "Meals up 20%", rebuilt from the saved receipts by the same code.
@@ -269,12 +287,13 @@ plain words and turned into checked rules, and a Telegram bot for sending receip
 
 ### How the AI is used, and what happens when it is wrong
 
-| AI job                                  | Model (fallbacks)                                                | What code checks                                                                                                                                                                                                                   |
-| --------------------------------------- | ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Read a receipt into fields              | Gemini 3.1 Flash-Lite (Qwen 3.8 on Groq, on Cloudflare; Gemma 4) | zod schema; amounts parsed in code; arithmetic; OCR cross-check (total, tax, date, merchant and currency marks); date checked against the printed digits (day/month order by currency); second read by a different model if unsure |
-| Answer a question about the report      | GPT-OSS 120B on Groq (Gemini)                                    | Maths runs in code tools; any number no tool returned is flagged; receipt links must be real ids                                                                                                                                   |
-| Turn a policy in plain words into rules | Gemini (Groq)                                                    | Rules must fit a zod schema; code evaluates them; rules that fail are named, not dropped silently                                                                                                                                  |
-| Turn a spoken question into text        | No model of ours: the browser's own speech recognition           | The words heard are shown, then asked like a typed question; a Hindi answer's amounts, Devanagari digits included, go through the same number check                                                                                |
+| AI job                                  | Model (fallbacks)                                                 | What code checks                                                                                                                                                                                                                   |
+| --------------------------------------- | ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Read a receipt into fields              | Gemini 3.1 Flash-Lite (Qwen 3.8 on Groq, on Cloudflare; Gemma 4)  | zod schema; amounts parsed in code; arithmetic; OCR cross-check (total, tax, date, merchant and currency marks); date checked against the printed digits (day/month order by currency); second read by a different model if unsure |
+| Second opinion, on request              | A different model from the chain, with the person's optional note | Same schema and checks; the note is capped, cleaned and framed as where to look, not a value; both readings shown side by side; nothing changes until the person picks a value                                                     |
+| Answer a question about the report      | GPT-OSS 120B on Groq (Gemini)                                     | Maths runs in code tools; any number no tool returned is flagged; receipt links must be real ids                                                                                                                                   |
+| Turn a policy in plain words into rules | Gemini (Groq)                                                     | Rules must fit a zod schema; code evaluates them; rules that fail are named, not dropped silently                                                                                                                                  |
+| Turn a spoken question into text        | No model of ours: the browser's own speech recognition            | The words heard are shown, then asked like a typed question; a Hindi answer's amounts, Devanagari digits included, go through the same number check                                                                                |
 
 On ten **real public receipt photos** (dim, crumpled, handwritten; Nepal, Croatia, Poland,
 Indonesia, Ukraine, India, Germany, the US and Thailand) the app counted 8 with the right
@@ -309,6 +328,7 @@ can be typed by hand; the rest of the report keeps working.
   OCR can misread one character, so a failed check asks the person to compare with the photo.
 - HEIC photos work only where the browser can decode them; otherwise the app asks for JPG.
 - A report lives in one browser until you save a backup file; there is no account or cloud sync by design.
+- Offline, saved receipts and reports work, but a new receipt waits for the connection: the AI runs on the server, so its keys never reach the browser.
 - Free model tiers have small rate limits; a busy minute falls through the chain to slower models.
 - Voice questions need a browser with speech recognition (Chrome, Edge, Safari); Firefox has none,
   so the button is hidden there. Chrome sends the audio to Google's speech service to do it.
