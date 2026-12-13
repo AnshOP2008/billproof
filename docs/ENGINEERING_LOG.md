@@ -189,6 +189,14 @@ _Cause:_ each duplicate pair adds its own message, and both messages read the sa
 checklist lists each problem once per receipt. _Test:_ "names a problem once when the same
 receipt repeats two others" in [`readiness.test.ts`](../src/lib/report/readiness.test.ts).
 
+**26. A Hindi answer could have carried an amount past the number check.** _Found:_ while adding
+Hindi answers, by reading the check: it looks for the digits 0-9 only, and a Hindi answer may
+write "२३.८०". _Cause:_ JavaScript's `\d` matches ASCII digits unless the pattern is Unicode-aware,
+so Devanagari amounts were invisible to it and could never be flagged. _Fix:_ Devanagari digits
+are turned into 0-9 before the check, so they are checked and shown like any other amount.
+_Test:_ "checks a Hindi answer's amounts too, even written in Devanagari digits" in
+[`answer.test.ts`](../src/lib/ask/answer.test.ts).
+
 ## Tooling problems and their causes
 
 - **A stale production server was tested by mistake:** a `next start` left running on the e2e

@@ -17,7 +17,7 @@ download. This README is updated in the same commit as the code and describes on
 >
 > - [`docs/FEATURES.md`](docs/FEATURES.md): every feature (must-haves, bonuses, report
 >   finishing, safety), each with the code that does it and the test that proves it.
-> - [`docs/ENGINEERING_LOG.md`](docs/ENGINEERING_LOG.md): 25 real bugs, how each was found, the
+> - [`docs/ENGINEERING_LOG.md`](docs/ENGINEERING_LOG.md): 26 real bugs, how each was found, the
 >   cause, the fix and the test that now guards it.
 > - [`docs/ENGINEERING_STORY.md`](docs/ENGINEERING_STORY.md): the decisions, the hard parts, how
 >   it is tested and how the work was done.
@@ -71,7 +71,7 @@ download. This README is updated in the same commit as the code and describes on
 | 4. Flag unreadable, missing, mismatched and duplicates | [`issues.ts`](src/lib/pipeline/issues.ts), [`duplicates.ts`](src/lib/receipt/duplicates.ts)                                                                    | [`judge-flags.spec.ts`](e2e/judge-flags.spec.ts), [`journey.spec.ts`](e2e/journey.spec.ts)                                                                                                                                                                                                                                |
 | 5. Confidence per field; review and correct            | [`confidence.ts`](src/lib/receipt/confidence.ts), [`field-row.tsx`](src/features/review/field-row.tsx)                                                         | [`confidence.test.ts`](src/lib/receipt/confidence.test.ts), [`journey.spec.ts`](e2e/journey.spec.ts)                                                                                                                                                                                                                      |
 | 6. Ask questions of the report                         | [`lib/ask`](src/lib/ask), [`server/ai/ask-agents.ts`](src/server/ai/ask-agents.ts)                                                                             | [`handle-ask.test.ts`](src/lib/ask/handle-ask.test.ts), [`ask-and-keyboard.spec.ts`](e2e/ask-and-keyboard.spec.ts)                                                                                                                                                                                                        |
-| 7. Export CSV and PDF that add up                      | [`lib/report`](src/lib/report), [`features/export`](src/features/export)                                                                                       | [`summary.test.ts`](src/lib/report/summary.test.ts)                                                                                                                                                                                                                                                                       |
+| 7. Export CSV and PDF that add up                      | [`lib/report`](src/lib/report), [`features/export`](src/features/export)                                                                                       | [`summary.test.ts`](src/lib/report/summary.test.ts); the Excel file too, its SUMIFS total checked against its own rows in [`xlsx.test.ts`](src/lib/report/xlsx.test.ts) (property)                                                                                                                                        |
 | Bonuses: charts, split costs, policies, Telegram       | [`spend-charts.tsx`](src/features/review/spend-charts.tsx), [`lib/settle`](src/lib/settle), [`lib/policy`](src/lib/policy), [`lib/telegram`](src/lib/telegram) | [`settle-up.test.ts`](src/lib/settle/settle-up.test.ts) (oracle), [`evaluate.test.ts`](src/lib/policy/evaluate.test.ts), [`telegram.test.ts`](src/lib/telegram/telegram.test.ts), [`result.test.ts`](src/lib/telegram/result.test.ts), [`telegram.spec.ts`](e2e/telegram.spec.ts), [`policy.spec.ts`](e2e/policy.spec.ts) |
 
 The full requirement → test table, with counts and coverage, is in
@@ -83,7 +83,7 @@ The full requirement → test table, with counts and coverage, is in
 | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | It works    | One click: **Load sample trip**. The six judge tests above, automated in [`e2e/`](e2e) on a production build; field accuracy 50/50 with real models in [`EVAL.md`](docs/EVAL.md); a provider outage falls through four models, then to typing by hand                                                                                                                                                                   |
 | Use of AI   | Schema-constrained vision reading with a [four-provider chain](src/lib/extract/fallback.ts); [confidence computed from evidence](src/lib/receipt/confidence.ts) with a second read by a different model; a [tool-calling Q&A agent](src/lib/ask/tools.ts); policies turned into [validated rules](src/lib/policy/rules.ts)                                                                                              |
-| Engineering | 341 unit and property tests at 99.2 % coverage, a settle-up oracle, 48 e2e runs with axe, a [live smoke script](scripts/verify-live.mjs), Lighthouse 100 in all four categories on desktop (mobile 98/100/100/100), [CI](.github/workflows/ci.yml) (lint, types, tests, build, audit, gitleaks, e2e), [CodeQL](.github/workflows/codeql.yml), Dependabot, [ADRs](docs/adr/), [engineering log](docs/ENGINEERING_LOG.md) |
+| Engineering | 356 unit and property tests at 99.2 % coverage, a settle-up oracle, 53 e2e runs with axe, a [live smoke script](scripts/verify-live.mjs), Lighthouse 100 in all four categories on desktop (mobile 98/100/100/100), [CI](.github/workflows/ci.yml) (lint, types, tests, build, audit, gitleaks, e2e), [CodeQL](.github/workflows/codeql.yml), Dependabot, [ADRs](docs/adr/), [engineering log](docs/ENGINEERING_LOG.md) |
 | Usefulness  | Any language and currency, rates for each receipt's own date, a ready-to-file checklist, report details and a budget, tax per currency for reclaims, split costs with fewest payments, spending policies in plain words, receipts from Telegram or the phone camera, a PDF with every receipt image; no sign-up, receipts stay in the browser and details and policy are remembered for next month                      |
 | Demo        | [`docs/DEMO.md`](docs/DEMO.md): three minutes, the six judge tests in order, all on the sample trip                                                                                                                                                                                                                                                                                                                     |
 
@@ -170,7 +170,16 @@ plain words and turned into checked rules, and a Telegram bot for sending receip
   the answer came from the report's tools, one click puts it at the top of the PDF, marked as
   written by AI. It is dropped automatically if any receipt or total changes afterwards.
 - **One trip at a time:** "Start a new report" sets the current report aside under Past reports,
-  to reopen, download again or delete later.
+  to reopen, download again or delete later. The next report then shows each category against
+  the last one, e.g. "Meals up 20%", rebuilt from the saved receipts by the same code.
+- **Excel workbook:** every receipt, totals by category and a "To check" sheet. The totals are
+  SUMIFS formulas over the receipt rows, stored with the value our code computed, so the file
+  adds up inside Excel too; text is always stored as text, so no cell can run as a formula.
+- **Ask by voice, in English or Hindi:** the microphone button uses the browser's own
+  speech-to-text (no AI provider and no quota; Chrome sends the audio to Google's speech
+  service, as the page says). It is hidden where the browser has none, such as Firefox. A
+  question in Hindi, typed or spoken, is answered in Hindi with the same receipt links, and its
+  amounts go through the same number check, Devanagari digits included.
 - **It learns from your corrections:** set a merchant's category once and its next receipts get it,
   labelled "Remembered from your earlier correction for this merchant".
 - **Backup and restore:** save the whole report (receipts, images, rates, settings) to one file and
