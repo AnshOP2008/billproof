@@ -128,6 +128,7 @@ export function Workspace() {
                   rows={report.rows}
                   titles={titles}
                   budget={checks.budget}
+                  advance={checks.advance}
                 />
                 <ExportButtons
                   report={report}

@@ -4,7 +4,8 @@
  */
 import { useT } from "@/features/i18n/language";
 import type { Category } from "@/lib/receipt/types";
-import type { BudgetStatus } from "@/lib/report/details";
+import type { AdvanceSettlement, BudgetStatus } from "@/lib/report/details";
+import { AdvanceLine } from "./advance-line";
 import type { ReportRow, ReportTotals } from "@/lib/report/totals";
 
 interface TotalsPanelProps {
@@ -12,9 +13,10 @@ interface TotalsPanelProps {
   readonly rows: readonly ReportRow[];
   readonly titles: ReadonlyMap<string, string>;
   readonly budget: BudgetStatus | null;
+  readonly advance: AdvanceSettlement | null;
 }
 
-export function TotalsPanel({ totals, rows, titles, budget }: TotalsPanelProps) {
+export function TotalsPanel({ totals, rows, titles, budget, advance }: TotalsPanelProps) {
   const t = useT();
   const categories = Object.entries(totals.byCategory).filter(
     (entry): entry is [Category, string] => entry[1] !== undefined,
@@ -48,6 +50,7 @@ export function TotalsPanel({ totals, rows, titles, budget }: TotalsPanelProps) 
               })}
         </p>
       )}
+      {advance === null ? null : <AdvanceLine settlement={advance} currency={totals.currency} />}
       {categories.length > 0 ? (
         <dl className="mt-3 grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 text-sm">
           {categories.map(([category, amount]) => (

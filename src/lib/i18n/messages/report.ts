@@ -21,6 +21,22 @@ export const report = {
     en: "{percent}% of the {budget} {currency} budget used, {left} left",
     hi: "{budget} {currency} के बजट का {percent}% इस्तेमाल हुआ, {left} बाकी",
   },
+  "totals.advance": {
+    en: "Advance received: {advance} {currency}",
+    hi: "मिली अग्रिम राशि: {advance} {currency}",
+  },
+  "totals.companyOwes": {
+    en: "The company owes you {balance} {currency}",
+    hi: "कंपनी को आपको {balance} {currency} देने हैं",
+  },
+  "totals.youReturn": {
+    en: "You return {balance} {currency} to the company",
+    hi: "आपको कंपनी को {balance} {currency} लौटाने हैं",
+  },
+  "totals.settled": {
+    en: "The advance covers the report exactly",
+    hi: "अग्रिम राशि रिपोर्ट के बराबर है, कुछ लेना-देना नहीं",
+  },
   "totals.notCounted": { en: "Not counted yet ({count})", hi: "अभी गिनी नहीं गईं ({count})" },
   "totals.receipt": { en: "Receipt", hi: "रसीद" },
 

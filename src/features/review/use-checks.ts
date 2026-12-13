@@ -12,10 +12,10 @@ import { evaluatePolicies, messagesByReceipt } from "@/lib/policy/evaluate";
 import { policyReceiptsFrom } from "@/lib/policy/inputs";
 import { perDiemOverlap, type PerDiemDays } from "@/lib/pipeline/per-diem";
 import { auditNotes, reportLastDay } from "@/lib/receipt/audit";
-import { budgetStatus, type ReportDetails } from "@/lib/report/details";
+import { advanceSettlement, budgetStatus, type ReportDetails } from "@/lib/report/details";
 import { readiness, type Readiness } from "@/lib/report/readiness";
 import type { StoredPolicy } from "@/features/policy/policy-store";
-import type { BudgetStatus } from "@/lib/report/details";
+import type { AdvanceSettlement, BudgetStatus } from "@/lib/report/details";
 
 const NO_POLICY: StoredPolicy = { text: "", rules: [] };
 
@@ -27,6 +27,7 @@ export interface Checks {
   /** Undefined until read from storage, so the form starts with the saved values. */
   readonly details: ReportDetails | undefined;
   readonly budget: BudgetStatus | null;
+  readonly advance: AdvanceSettlement | null;
   readonly readiness: Readiness | null;
 }
 
@@ -99,6 +100,10 @@ export function useChecks(
       details === undefined
         ? null
         : budgetStatus(report.totals.grandTotal, details.budget, currency),
+    advance:
+      details === undefined
+        ? null
+        : advanceSettlement(report.totals.grandTotal, details.advance, currency),
     readiness:
       details === undefined
         ? null

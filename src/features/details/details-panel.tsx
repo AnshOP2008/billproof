@@ -1,5 +1,5 @@
 "use client";
-/** Who the report is from and for, why, when, and the budget it is filed against. */
+/** Who the report is from and for, why, when, the budget and any cash advance received. */
 import { useId, useState } from "react";
 import { useT } from "@/features/i18n/language";
 import { validAmount } from "@/lib/extract/normalise";
@@ -23,6 +23,7 @@ export function DetailsPanel({ details, currency, ready }: DetailsPanelProps) {
   const id = useId();
   const [draft, setDraft] = useState<ReportDetails>(details);
   const budgetInvalid = draft.budget.trim() !== "" && validAmount(draft.budget) === null;
+  const advanceInvalid = draft.advance.trim() !== "" && validAmount(draft.advance) === null;
 
   function update(key: TextKey, value: string) {
     const next = { ...draft, [key]: value };
@@ -67,6 +68,12 @@ export function DetailsPanel({ details, currency, ready }: DetailsPanelProps) {
         {budgetInvalid ? (
           <p className="text-sm font-medium text-red-800 dark:text-red-300">
             {t("details.budgetInvalid")}
+          </p>
+        ) : null}
+        {field("advance", t("details.advance", { currency }), "text", "20000")}
+        {advanceInvalid ? (
+          <p className="text-sm font-medium text-red-800 dark:text-red-300">
+            {t("details.advanceInvalid")}
           </p>
         ) : null}
       </div>

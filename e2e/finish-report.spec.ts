@@ -94,6 +94,11 @@ test("details, budget and checklist finish the report, and the PDF carries them 
   await page.getByLabel(/Budget/).fill("100");
   await expect(checklist).toContainText("Ready: every receipt is checked and counted.");
   await expect(totals).toContainText("59% of the 100.00 EUR budget used, 40.90 left");
+  await page.getByLabel(/Cash advance received/).fill("50");
+  await expect(totals).toContainText("The company owes you 9.10 EUR");
+  await page.getByLabel(/Cash advance received/).fill("80");
+  await expect(totals).toContainText("Advance received: 80.00 EUR");
+  await expect(totals).toContainText("You return 20.90 EUR to the company");
 
   await page.getByLabel("To", { exact: true }).fill("2026-03-04");
   await expect(checklist).toContainText("Audit: Dated after the trip ends (2026-03-04)");
@@ -101,6 +106,7 @@ test("details, budget and checklist finish the report, and the PDF carries them 
   const pdf = await downloadPdf(page);
   expect(pdf).toContain("Prepared by: Asha Rao");
   expect(pdf).toContain("59% of the 100.00 EUR budget used");
+  expect(pdf).toContain("You return 20.90 EUR to the company.");
   expect(pdf).toContain("Tax shown on counted receipts");
   expect(pdf).toContain("Receipt images");
   expect(imageCount(pdf)).toBeGreaterThanOrEqual(1);

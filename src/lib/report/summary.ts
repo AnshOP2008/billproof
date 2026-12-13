@@ -11,7 +11,13 @@ import { computeBalances, fromMinorUnits, type SharedExpense } from "../settle/b
 import { settleUp } from "../settle/settle-up";
 import { perPerson } from "../receipt/attendees";
 import type { Attendees, PolicyFlags } from "./csv";
-import { budgetStatus, detailLines, type ReportDetails } from "./details";
+import {
+  advanceLine,
+  advanceSettlement,
+  budgetStatus,
+  detailLines,
+  type ReportDetails,
+} from "./details";
 import { isCountable, type ReportRow } from "./totals";
 
 export interface SummaryRow {
@@ -49,6 +55,8 @@ export interface ReportSummary {
   /** "Prepared by: …" lines for the header, and the budget line when a budget is set. */
   readonly details: readonly string[];
   readonly budgetLine: string | null;
+  /** Who owes whom after the cash advance, when one is set. */
+  readonly advanceLine: string | null;
   readonly aiSummary: string | null;
   readonly transfers: readonly {
     readonly from: string;
@@ -137,6 +145,7 @@ export function buildSummary({
     taxByCurrency: taxByCurrency(counted, currency),
     details: detailLines(details, currency),
     budgetLine: budgetLineFor(totals.grandTotal, details.budget, currency),
+    advanceLine: advanceLineFor(totals.grandTotal, details.advance, currency),
     transfers: transfersFor(report, sharing),
     reconciliation: [
       `${rows.length} receipts in the report; ${counted.length} counted; ${totals.excludedRows.length} left out and listed with the reason.`,
@@ -213,6 +222,11 @@ function budgetLineFor(grandTotal: string, budget: string, currency: string): st
   return status.over
     ? `Over the ${status.budget} ${currency} budget by ${status.left} ${currency}.`
     : `${status.percent}% of the ${status.budget} ${currency} budget used; ${status.left} ${currency} left.`;
+}
+
+function advanceLineFor(grandTotal: string, advance: string, currency: string): string | null {
+  const settlement = advanceSettlement(grandTotal, advance, currency);
+  return settlement === null ? null : advanceLine(settlement, currency);
 }
 
 /** Tax summed in each receipt currency, and converted at each receipt's own rate. */

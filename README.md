@@ -229,6 +229,8 @@ plain words and turned into checked rules, and a Telegram bot for sending receip
   rate per day; the days (both ends counted) and the total are worked out in code and filed under
   Meals. A meal receipt dated on one of those days is flagged, since the allowance already pays
   for it.
+- **Got a cash advance?** Type it in Report details; the totals panel and the PDF say "The
+  company owes you X" or "You return Y to the company", worked out in exact decimals.
 - **A summary for the approver:** ask "Summarise this report for my manager"; if every number in
   the answer came from the report's tools, one click puts it at the top of the PDF, marked as
   written by AI. It is dropped automatically if any receipt or total changes afterwards.

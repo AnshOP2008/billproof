@@ -49,6 +49,14 @@ export const manage = {
   "details.from": { en: "From", hi: "से" },
   "details.to": { en: "To", hi: "तक" },
   "details.budget": { en: "Budget ({currency}, optional)", hi: "बजट ({currency}, वैकल्पिक)" },
+  "details.advance": {
+    en: "Cash advance received ({currency}, optional)",
+    hi: "पहले मिली नकद अग्रिम राशि ({currency}, वैकल्पिक)",
+  },
+  "details.advanceInvalid": {
+    en: "Enter the advance as an amount, such as 20000 or 1,250.00",
+    hi: "अग्रिम राशि रक़म के रूप में लिखें, जैसे 20000 या 1,250.00",
+  },
   "details.budgetInvalid": {
     en: "Enter the budget as an amount, such as 50000 or 1,250.00",
     hi: "बजट राशि के रूप में लिखें, जैसे 50000 या 1,250.00",
