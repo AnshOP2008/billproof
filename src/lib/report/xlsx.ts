@@ -6,7 +6,7 @@
  */
 import { strToU8, zipSync } from "fflate";
 import { CATEGORY_LABELS, CATEGORIES } from "@/lib/receipt/types";
-import { CSV_COLUMNS, type Attendees, type PolicyFlags } from "./csv";
+import { CSV_COLUMNS, taxIdText, type Attendees, type PolicyFlags } from "./csv";
 import type { Readiness } from "./readiness";
 import type { ReportRow, ReportTotals } from "./totals";
 import { amount, columnName, text, workbookFiles, type Cell, type Sheet } from "./xlsx-sheet";
@@ -41,6 +41,7 @@ function receiptCells(row: ReportRow, input: WorkbookInput, title: string): (Cel
     text((input.policyFlags.get(row.id) ?? []).join("; ")),
     amount(row.originalTax),
     text((input.attendees.get(row.id) ?? []).join("; ")),
+    text(taxIdText(row)),
   ];
 }
 
@@ -64,7 +65,7 @@ function receiptsSheet(input: WorkbookInput, lastRow: number): Sheet {
   };
   return {
     name: RECEIPTS,
-    widths: [28, 26, 12, 16, 14, 10, 12, 12, 16, 18, 40, 30, 14, 24],
+    widths: [28, 26, 12, 16, 14, 10, 12, 12, 16, 18, 40, 30, 14, 24, 30],
     rows: [
       header,
       ...input.rows.map((row) => receiptCells(row, input, input.titles.get(row.id) ?? row.id)),

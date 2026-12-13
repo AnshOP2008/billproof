@@ -13,6 +13,7 @@ import { chargedIn, convertRow } from "./charged";
 import { DECLARED_NOTE } from "./declared";
 import { mileageNote } from "./mileage";
 import { describeIssues, type Issue } from "./issues";
+import { findTaxIds } from "../receipt/tax-id";
 import { checkedValue, effectiveField, type ReceiptRecord } from "./record";
 
 /** Fields that decide the converted amount: all must be trusted before a row is counted. */
@@ -109,6 +110,9 @@ function toRow(
       ...issues.map((issue) => issue.message),
     ],
     ...(heldAsDuplicate && trusted ? { exclusionReason: duplicate.reason } : {}),
+    ...(record.ocrWords === undefined
+      ? {}
+      : { taxIds: findTaxIds(record.ocrWords.map((word) => word.text).join(" ")) }),
   };
 }
 

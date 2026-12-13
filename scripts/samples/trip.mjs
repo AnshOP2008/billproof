@@ -16,7 +16,7 @@ export const TRIP = [
       category: "local_transport",
     },
     lang: "en",
-    header: ["NAMMA AIRPORT CABS", "Kempegowda Intl Airport, Bengaluru", "GSTIN 29ABCDE1234F1Z5"],
+    header: ["NAMMA AIRPORT CABS", "Kempegowda Intl Airport, Bengaluru", "GSTIN 29ABCDE1234F1ZW"],
     meta: ["Date: 02/03/2026  09:15", "Trip #BLR-55817"],
     lines: [line("Airport to Indiranagar (38 km)", "720.00"), line("Toll", "85.00")],
     totals: [line("Subtotal", "805.00"), line("GST 5%", "40.25"), line("TOTAL ₹", "845.25")],

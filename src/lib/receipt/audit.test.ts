@@ -124,3 +124,39 @@ describe("provenance hints", () => {
     expect(notes.has("b")).toBe(false);
   });
 });
+
+describe("tax numbers", () => {
+  it("notes a GSTIN with a wrong check digit, and GST with no GSTIN, but not a good one", () => {
+    const notes = auditNotes(
+      [
+        {
+          ...receipt("wrong", "Dhaba", "2026-03-03"),
+          taxIds: {
+            ids: [{ kind: "GSTIN", value: "27AAPFU0939F1ZW", valid: false }],
+            currency: "INR",
+            hasTax: true,
+          },
+        },
+        {
+          ...receipt("none", "Cab", "2026-03-02"),
+          taxIds: { ids: [], currency: "INR", hasTax: true },
+        },
+        {
+          ...receipt("good", "Cafe", "2026-03-04"),
+          taxIds: {
+            ids: [{ kind: "GSTIN", value: "27AAPFU0939F1ZV", valid: true }],
+            currency: "INR",
+            hasTax: true,
+          },
+        },
+        receipt("no-ocr", "Shop", "2026-03-05"),
+      ],
+      [],
+      NO_TRIP,
+    );
+    expect(notes.get("wrong")?.[0]).toMatch(/fails its check digit/);
+    expect(notes.get("none")?.[0]).toMatch(/no GSTIN was found/);
+    expect(notes.has("good")).toBe(false);
+    expect(notes.has("no-ocr")).toBe(false);
+  });
+});

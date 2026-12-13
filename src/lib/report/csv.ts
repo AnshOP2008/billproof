@@ -28,6 +28,7 @@ export const CSV_COLUMNS = [
   "Policy",
   "Tax (original currency)",
   "Attendees",
+  "Tax ID",
 ] as const;
 
 /** Policy messages per receipt id; empty when no policy is set. */
@@ -36,6 +37,13 @@ const NO_POLICY_FLAGS: PolicyFlags = new Map();
 /** Who attended each meal or event, by receipt id. */
 export type Attendees = ReadonlyMap<string, readonly string[]>;
 const NO_ATTENDEES: Attendees = new Map();
+
+/** "GSTIN 29AAGCB7383J1Z4 (check digit wrong)"; several ids joined by "; ". */
+export function taxIdText(row: ReportRow): string {
+  return (row.taxIds ?? [])
+    .map((id) => `${id.kind} ${id.value}${id.valid ? "" : " (check digit wrong)"}`)
+    .join("; ");
+}
 
 function rowCells(row: ReportRow, policyFlags: PolicyFlags, attendees: Attendees): string[] {
   return [
@@ -53,6 +61,7 @@ function rowCells(row: ReportRow, policyFlags: PolicyFlags, attendees: Attendees
     (policyFlags.get(row.id) ?? []).join("; "),
     row.originalTax ?? "",
     (attendees.get(row.id) ?? []).join("; "),
+    taxIdText(row),
   ];
 }
 

@@ -107,3 +107,43 @@ test("an image saved by a photo editor gets an audit note but is still counted",
   await expect(card).toContainText("Counted: 23.80 EUR", { timeout: 60_000 });
   await expect(card.getByText(/last saved by Adobe Photoshop/).first()).toBeVisible();
 });
+
+// The Bengaluru cab as a model reads it; the GSTIN comes from the real OCR, not the model.
+const CAB = germanReceipt({
+  merchant: { text: "Namma Airport Cabs", legibility: "clear" },
+  date: { text: "2026-03-02", legibility: "clear" },
+  printedDate: "02/03/2026",
+  currency: { text: "INR", legibility: "clear" },
+  total: { text: "845.25", legibility: "clear" },
+  tax: { text: "40.25", legibility: "clear" },
+  subtotal: "805.00",
+  category: { text: "local_transport", legibility: "clear" },
+  language: "English",
+  lineItems: [
+    {
+      description: "Airport to Indiranagar (38 km)",
+      quantity: "1",
+      unitPrice: "720.00",
+      amount: "720.00",
+    },
+    { description: "Toll", quantity: "1", unitPrice: "85.00", amount: "85.00" },
+  ],
+});
+
+test("the GSTIN printed on a receipt is found by OCR and its check digit is checked", async ({
+  page,
+}) => {
+  test.setTimeout(90_000);
+  await page.route("**/api/extract", (route) =>
+    route.fulfill({
+      json: { ok: true, extraction: CAB, provider: "gemini", cached: false, failures: [] },
+    }),
+  );
+  await page.goto("/");
+  await addReceipt(page, "01-cab-bengaluru-inr.jpg");
+  const card = page.locator("article", { hasText: "01-cab-bengaluru-inr.jpg" });
+  const taxNumbers = card.getByRole("list", { name: "Tax numbers on this receipt" });
+  await expect(taxNumbers).toContainText("GSTIN 29ABCDE1234F1ZW", { timeout: 60_000 });
+  await expect(taxNumbers).toContainText("check digit correct");
+  await expect(card.getByText(/no GSTIN was found|fails its check digit/)).toHaveCount(0);
+});

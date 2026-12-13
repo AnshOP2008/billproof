@@ -2,7 +2,7 @@ import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { sumAmounts } from "../money/money";
 import { CATEGORIES } from "../receipt/types";
-import { buildCsv, escapeCell } from "./csv";
+import { buildCsv, escapeCell, taxIdText } from "./csv";
 import { buildTotals, type ReportRow } from "./totals";
 
 const row = (overrides: Partial<ReportRow>): ReportRow => ({
@@ -93,9 +93,20 @@ describe("CSV export (must-have 7)", () => {
     const lines = csv.trimEnd().split("\r\n");
     expect(lines[0]).toContain("Amount (INR)");
     expect(lines).toHaveLength(1 + rows.length + 3);
-    expect(lines.at(-2)).toBe("Total of 2 counted receipts,,,,,,,,43526.95,,,,,");
-    expect(lines.at(-1)).toBe("Receipts left out until reviewed: 2,,,,,,,,,,,,,");
+    expect(lines.at(-2)).toBe("Total of 2 counted receipts,,,,,,,,43526.95,,,,,,");
+    expect(lines.at(-1)).toBe("Receipts left out until reviewed: 2,,,,,,,,,,,,,,");
     expect(csv).toContain("no (needs review),Blurry");
-    expect(lines[0]?.endsWith(",Flags,Policy,Tax (original currency),Attendees")).toBe(true);
+    expect(lines[0]?.endsWith(",Flags,Policy,Tax (original currency),Attendees,Tax ID")).toBe(true);
+  });
+
+  it("names each tax number found, and marks one whose check digit is wrong", () => {
+    const taxIds = [
+      { kind: "GSTIN", value: "27AAPFU0939F1ZV", valid: true },
+      { kind: "VAT", value: "DE136695978", valid: false },
+    ] as const;
+    expect(taxIdText(row({ taxIds }))).toBe(
+      "GSTIN 27AAPFU0939F1ZV; VAT DE136695978 (check digit wrong)",
+    );
+    expect(taxIdText(row({}))).toBe("");
   });
 });

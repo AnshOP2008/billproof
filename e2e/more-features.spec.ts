@@ -298,6 +298,6 @@ test("a business dinner records who was there and shows the cost per person", as
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "Download CSV" }).click();
   const csv = await readFile(await (await download).path(), "utf8");
-  expect(csv).toContain(",Attendees\r\n");
-  expect(csv).toContain(",Me; Priya (Acme); Ken (Acme)\r\n");
+  expect(csv).toContain(",Attendees,Tax ID\r\n");
+  expect(csv).toContain(",Me; Priya (Acme); Ken (Acme),\r\n");
 });

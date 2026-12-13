@@ -6,6 +6,7 @@ import Decimal from "decimal.js";
 import { sumAmounts, toMoneyString } from "../money/money";
 import { weekStart } from "../shared/dates";
 import type { Category } from "../receipt/types";
+import type { TaxId } from "../receipt/tax-id";
 
 export interface ReportRow {
   readonly id: string;
@@ -25,6 +26,8 @@ export interface ReportRow {
   readonly flags: readonly string[];
   /** Why the row is left out of the totals, when the reason is not about the amount itself. */
   readonly exclusionReason?: string;
+  /** GSTIN and VAT numbers found in the OCR text; absent when the OCR check did not run. */
+  readonly taxIds?: readonly TaxId[];
 }
 
 export interface ReportTotals {

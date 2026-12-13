@@ -19,6 +19,7 @@ import { SplitEditor } from "./split-editor";
 import { AttendeesEditor } from "./attendees-editor";
 import { ATTENDEE_CATEGORIES } from "@/lib/receipt/attendees";
 import { StepList } from "./step-list";
+import { TaxIds } from "./tax-ids";
 
 interface ReceiptCardProps {
   readonly record: ReceiptRecord;
@@ -96,6 +97,7 @@ export function ReceiptCard({
               ))}
             </ul>
           ) : null}
+          <TaxIds ids={row?.taxIds} />
           <div data-tour="fields" className="grid gap-2 2xl:grid-cols-2">
             {REVIEWED_FIELDS.map((field) => (
               <FieldRow

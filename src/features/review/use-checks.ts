@@ -54,6 +54,15 @@ export function useChecks(
       merchant: row.merchant,
       date: row.date,
       ...provenanceOf(records, row.id),
+      ...(row.taxIds === undefined
+        ? {}
+        : {
+            taxIds: {
+              ids: row.taxIds,
+              currency: row.originalCurrency,
+              hasTax: row.originalTax !== null && Number(row.originalTax) > 0,
+            },
+          }),
       ...(row.originalTotal !== null && row.originalTax !== null && row.originalCurrency !== null
         ? {
             tax: {

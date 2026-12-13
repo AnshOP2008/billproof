@@ -8,11 +8,14 @@
  *  - old receipt: dated more than 60 days before the report's last day (the trip end, or the
  *    newest receipt), a common deadline for claims and the US IRS "accountable plan" limit;
  *  - unusual tax: the tax read is far from every standard rate for the currency (tax-rates.ts);
+ *  - tax number: a GSTIN or VAT number printed with a wrong check digit, or GST with no GSTIN
+ *    (tax-id.ts);
  *  - image provenance: the file's metadata says it was made or edited by AI, or saved by an
  *    image editor (image/provenance.ts).
  */
 import { daysBetween } from "../shared/dates";
 import { normaliseMerchant } from "./duplicates";
+import { taxIdNote, type TaxId } from "./tax-id";
 import { taxRateNote } from "./tax-rates";
 
 export interface AuditInput {
@@ -25,6 +28,12 @@ export interface AuditInput {
   readonly tax?: { readonly total: string; readonly amount: string; readonly currency: string };
   /** Hints from the image file's metadata about AI generation or editing. */
   readonly provenance?: readonly string[];
+  /** Tax numbers found by the OCR check, with the receipt's currency and whether it shows tax. */
+  readonly taxIds?: {
+    readonly ids: readonly TaxId[];
+    readonly currency: string | null;
+    readonly hasTax: boolean;
+  };
 }
 
 export const NO_RECEIPT_NOTE = "No receipt: entered by hand, so an approver may ask why";
@@ -63,6 +72,11 @@ export function auditNotes(
         : taxRateNote(receipt.tax.total, receipt.tax.amount, receipt.tax.currency);
     if (taxNote !== null) {
       add(receipt.id, taxNote);
+    }
+    const idNote =
+      receipt.taxIds === undefined ? null : taxIdNote(receipt.taxIds.ids, receipt.taxIds);
+    if (idNote !== null) {
+      add(receipt.id, idNote);
     }
     if (receipt.merchant === null || receipt.date === null) {
       return;

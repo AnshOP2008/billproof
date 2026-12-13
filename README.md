@@ -50,7 +50,9 @@ download. This README is updated in the same commit as the code and describes on
   or type a question in Hindi, and the answer comes back in Hindi with its receipts linked;
   point at any field on a receipt card and the photo outlines where it was printed; remove a
   receipt and press **Undo**; under Past reports press **Start a new report** and add receipts
-  again to see each category **compared with** the last report.
+  again to see each category **compared with** the last report; the Bengaluru cab card shows its
+  **GSTIN with the check digit verified** (the Delhi dhaba shows GST but no GSTIN, so it gets a
+  note: a GST reclaim needs one).
 - **Your receipts stay in your browser** (IndexedDB). Each image goes to an AI model only to be
   read; there is no account and no server database of receipts. (Photos sent through the
   optional Telegram bot pass through Telegram; the server only queues their file ids until the
@@ -231,6 +233,9 @@ can be typed by hand; the rest of the report keeps working.
   the CSV keeps the exact text. A currency the ECB does not publish is converted only from an amount typed from a bank statement.
 - The AI-image check reads only what the file says about itself. Metadata is easy to strip, so a
   clean file proves nothing; it catches careless fakes and honest edits, not a determined forger.
+- The tax number check proves a GSTIN or German VAT number is well formed, not that it is
+  registered (that needs the government lookup), and other EU VAT formats are not checked yet.
+  OCR can misread one character, so a failed check asks the person to compare with the photo.
 - HEIC photos work only where the browser can decode them; otherwise the app asks for JPG.
 - A report lives in one browser until you save a backup file; there is no account or cloud sync by design.
 - Free model tiers have small rate limits; a busy minute falls through the chain to slower models.
