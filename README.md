@@ -45,6 +45,12 @@ download. This README is updated in the same commit as the code and describes on
   | [`10-dinner-cropped.jpg`](public/samples/10-dinner-cropped.jpg)                   | Cut off above the total: "Total missing"            | 2          |
   | [`11-gasthaus-photo-again.jpg`](public/samples/11-gasthaus-photo-again.jpg)       | A second, tilted photo of 03: "Possible duplicate"  | 3          |
 
+- **Newest, worth a minute each:** download **Excel** and click the total cell (a live SUMIFS
+  formula); under the question box choose **हिन्दी** and press **Ask by voice** (Chrome or Edge),
+  or type a question in Hindi, and the answer comes back in Hindi with its receipts linked;
+  point at any field on a receipt card and the photo outlines where it was printed; remove a
+  receipt and press **Undo**; under Past reports press **Start a new report** and add receipts
+  again to see each category **compared with** the last report.
 - **Your receipts stay in your browser** (IndexedDB). Each image goes to an AI model only to be
   read; there is no account and no server database of receipts. (Photos sent through the
   optional Telegram bot pass through Telegram; the server only queues their file ids until the
@@ -97,7 +103,9 @@ time, without an account:
 - **Your setup stays:** name, client, purpose, budget and spending policy are saved in the browser
   and apply to the next report.
 - **Past reports stay:** start a new report and the finished one is kept under Past reports, to
-  reopen, download again or delete ([`archive.ts`](src/lib/history/archive.ts)).
+  reopen, download again or delete ([`archive.ts`](src/lib/history/archive.ts)), and the next
+  report shows each category against it, e.g. "Meals up 20%"
+  ([`compare.ts`](src/lib/report/compare.ts)).
 - **Receipts arrive as you spend:** pair Telegram once (7 days) and photos sent from the trip are
   waiting when you open the app; the bot replies with what was counted.
 - **Nothing is retyped:** a receipt read once is cached by its fingerprint for 30 days, and a
@@ -138,7 +146,7 @@ plain words and turned into checked rules, and a Telegram bot for sending receip
 - **A PDF you can send:** details, every table, the reconciliation line, and an image of every
   receipt at the end. Hindi, Japanese, Cyrillic and Thai names are drawn by the browser's own
   fonts, so nothing is replaced by a placeholder.
-- **Take the tour:** a welcome and 22 more stops, each highlighting one part of the screen, saying
+- **Take the tour:** a welcome and 23 more stops, each highlighting one part of the screen, saying
   what it is for and what every button there does. Collapsed panels open while they are shown,
   the arrow keys move between stops, parts not on screen yet are skipped, and it can load the
   sample trip for you.
@@ -193,6 +201,7 @@ plain words and turned into checked rules, and a Telegram bot for sending receip
 | Read a receipt into fields              | Gemini 3.1 Flash-Lite (Qwen 3.8 on Groq, on Cloudflare; Gemma 4) | zod schema; amounts parsed in code; arithmetic; OCR cross-check (total, tax, date, merchant and currency marks); date checked against the printed digits (day/month order by currency); second read by a different model if unsure |
 | Answer a question about the report      | GPT-OSS 120B on Groq (Gemini)                                    | Maths runs in code tools; any number no tool returned is flagged; receipt links must be real ids                                                                                                                                   |
 | Turn a policy in plain words into rules | Gemini (Groq)                                                    | Rules must fit a zod schema; code evaluates them; rules that fail are named, not dropped silently                                                                                                                                  |
+| Turn a spoken question into text        | No model of ours: the browser's own speech recognition           | The words heard are shown, then asked like a typed question; a Hindi answer's amounts, Devanagari digits included, go through the same number check                                                                                |
 
 On ten **real public receipt photos** (dim, crumpled, handwritten; Nepal, Croatia, Poland,
 Indonesia, Ukraine, India, Germany, the US and Thailand) the app counted 8 with the right
@@ -225,6 +234,11 @@ can be typed by hand; the rest of the report keeps working.
 - HEIC photos work only where the browser can decode them; otherwise the app asks for JPG.
 - A report lives in one browser until you save a backup file; there is no account or cloud sync by design.
 - Free model tiers have small rate limits; a busy minute falls through the chain to slower models.
+- Voice questions need a browser with speech recognition (Chrome, Edge, Safari); Firefox has none,
+  so the button is hidden there. Chrome sends the audio to Google's speech service to do it.
+- Hindi is supported for questions and answers, not for the rest of the screen, which is in English.
+- The Excel file stores each total with its formula; Excel recalculates on opening, and a cell
+  edited there changes the totals in that file only, not in the app.
 
 ## Documentation
 
@@ -261,7 +275,8 @@ production build (`npm run build` first).
 
 - **App:** Next.js (App Router), React, TypeScript, Tailwind CSS, Dexie (IndexedDB), zod,
   decimal.js, jsPDF with jspdf-autotable, pdf.js, Tesseract.js (English, German and Japanese
-  data, self-hosted).
+  data, self-hosted), fflate (zips the Excel file, written as plain XML by our code), and the
+  browser's Web Speech API for voice questions.
 - **AI:** Vercel AI SDK; Gemini 3.1 Flash-Lite (Google AI Studio), Qwen 3.8 and GPT-OSS 120B
   (Groq), Qwen 3.8 (Cloudflare Workers AI), Gemma 4 (OpenRouter).
 - **Test data:** the sample trip (rendered by our script) and ten freely licensed receipt

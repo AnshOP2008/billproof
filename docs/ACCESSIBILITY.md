@@ -2,12 +2,13 @@
 
 Target: WCAG 2.2 AA. What is enforced, and how:
 
-| What                                                                                                                                 | How it is checked                                                                                  |
-| ------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------- |
-| No axe violations (WCAG 2.0–2.2 A and AA tags) on the home page and a populated review screen, light and dark, at 390 px and 1280 px | [`e2e/review-a11y.spec.ts`](../e2e/review-a11y.spec.ts), [`e2e/home.spec.ts`](../e2e/home.spec.ts) |
-| Add a receipt, correct its total and download the CSV with the keyboard alone                                                        | [`e2e/ask-and-keyboard.spec.ts`](../e2e/ask-and-keyboard.spec.ts)                                  |
-| A skip link to the main content                                                                                                      | [`e2e/home.spec.ts`](../e2e/home.spec.ts)                                                          |
-| The full `jsx-a11y` strict rule set at zero warnings                                                                                 | [`eslint.config.mjs`](../eslint.config.mjs)                                                        |
+| What                                                                                                                                                                       | How it is checked                                                                                  |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| No axe violations (WCAG 2.0–2.2 A and AA tags) on the home page and a populated review screen, light and dark, at 390 px and 1280 px                                       | [`e2e/review-a11y.spec.ts`](../e2e/review-a11y.spec.ts), [`e2e/home.spec.ts`](../e2e/home.spec.ts) |
+| Add a receipt, correct its total and download the CSV with the keyboard alone                                                                                              | [`e2e/ask-and-keyboard.spec.ts`](../e2e/ask-and-keyboard.spec.ts)                                  |
+| A skip link to the main content                                                                                                                                            | [`e2e/home.spec.ts`](../e2e/home.spec.ts)                                                          |
+| The full `jsx-a11y` strict rule set at zero warnings                                                                                                                       | [`eslint.config.mjs`](../eslint.config.mjs)                                                        |
+| Voice questions are an extra, never the only way: the button is a real button with `aria-pressed`, what was heard is announced in a status region, and typing always works | [`e2e/voice.spec.ts`](../e2e/voice.spec.ts)                                                        |
 
 Design choices that axe cannot check:
 

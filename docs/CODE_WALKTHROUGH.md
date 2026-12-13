@@ -57,11 +57,15 @@ choice was made is in [`ENGINEERING_STORY.md`](ENGINEERING_STORY.md).
 
 1. [`summary.ts`](../src/lib/report/summary.ts) builds one summary that the CSV
    ([`csv.ts`](../src/lib/report/csv.ts)) and the PDF ([`pdf.ts`](../src/features/export/pdf.ts))
-   both use, and re-adds the counted rows to prove the total.
+   both use, and re-adds the counted rows to prove the total. The Excel file
+   ([`xlsx.ts`](../src/lib/report/xlsx.ts) on [`xlsx-sheet.ts`](../src/lib/report/xlsx-sheet.ts))
+   writes its totals as SUMIFS formulas over the same rows, stored with the computed value.
 2. Questions: [`/api/ask`](../src/app/api/ask) → [`ask-agents.ts`](../src/server/ai/ask-agents.ts)
    gives the model three code tools; [`answer.ts`](../src/lib/ask/answer.ts) flags any number no
    tool returned. A fully checked answer can become the PDF summary
-   ([`ai-summary.ts`](../src/lib/report/ai-summary.ts)).
+   ([`ai-summary.ts`](../src/lib/report/ai-summary.ts)). A spoken question is turned into text by
+   the browser ([`voice-button.tsx`](../src/features/ask/voice-button.tsx)) and asked the same way;
+   the agent answers in the question's language.
 
 ## 5. Where to look to judge quality
 

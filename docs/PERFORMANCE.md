@@ -29,7 +29,7 @@ Mobile scores vary by a few points between runs on a shared laptop.
 
 ## What keeps it light
 
-- **Heavy code loads only when used:** jsPDF when someone exports, pdf.js when a PDF is dropped,
+- **Heavy code loads only when used:** jsPDF and the Excel writer when someone exports, pdf.js when a PDF is dropped,
   Tesseract and its language data (self-hosted, English, German, Japanese) when a receipt is
   verified ([`pdf.ts`](../src/features/export/pdf.ts),
   [`pdf-pages.ts`](../src/features/intake/pdf-pages.ts), [`ocr.ts`](../src/features/intake/ocr.ts)).
